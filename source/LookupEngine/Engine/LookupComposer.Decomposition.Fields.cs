@@ -37,6 +37,12 @@ public partial class LookupComposer
                 continue;
             }
 
+            if (_options.DeferEvaluation)
+            {
+                WriteDeferredMember(member, member.FieldType, [], handler: null);
+                continue;
+            }
+
             object? value;
             try
             {

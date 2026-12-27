@@ -177,7 +177,8 @@ public static class SampleDescriptors
 }
 ```
 
-The engine uses `SystemDescriptors.Default`, which describes `bool`, `string`, collections, exceptions, and every other object by its text representation.
+The engine uses `SystemDescriptors.Default`, which describes `bool`, `string`, collections, and exceptions.
+`ObjectDescriptor` describes every other object by its text representation.
 To add your descriptors, combine the sets and assign the result to the `Descriptors` option:
 
 ```C#
@@ -402,6 +403,35 @@ public sealed class DocumentDescriptor(Document document) : Descriptor, IDescrip
     }
 }
 ```
+
+### Deferred list
+
+Set `DeferEvaluation` to `true` to list the members of an object without calling them:
+
+```C#
+var options = new DecomposeOptions { DeferEvaluation = true };
+var members = LookupComposer.DecomposeMembers(data, options);
+
+foreach (var member in members)
+{
+    if (member.EvaluationPolicy == MemberEvaluationPolicy.Deferred && member.MemberInfo is not MethodInfo)
+    {
+        member.Evaluate();
+    }
+}
+```
+
+The preceding code shows the whole list first and evaluates the fields, the properties, and the extensions one by one.
+
+- Each property, field, method, and extension has the state `Deferred`, regardless of `EvaluationPolicy` and the descriptors.
+- A deferred member contains its declared type instead of the value.
+- Disabled and unsupported members keep their state.
+- The engine still reads the items of a collection.
+
+The list contains the methods that `EvaluationPolicy` defers.
+Evaluate a method only if its call has no side effects.
+
+`Decompose` also names the object: `ObjectDescriptor` calls `ToString()`, and the `ToString()` of a record reads its properties.
 
 ### Force evaluation
 

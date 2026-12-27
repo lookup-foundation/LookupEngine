@@ -68,7 +68,7 @@ public partial class LookupComposer
                 }
             }
 
-            if (evaluationOverride == MemberEvaluationPolicy.Deferred)
+            if (_options.DeferEvaluation || evaluationOverride == MemberEvaluationPolicy.Deferred)
             {
                 WriteDeferredMember(member, member.PropertyType, parameters, handler);
                 continue;

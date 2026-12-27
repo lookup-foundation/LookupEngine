@@ -48,6 +48,7 @@ public class DecomposeBenchmark
     private static readonly DecomposeOptions IncludePrivateOptions = new() { IncludePrivateMembers = true };
     private static readonly DecomposeOptions IncludeStaticOptions = new() { IncludeStaticMembers = true };
     private static readonly DecomposeOptions EvaluateMethodsOptions = new() { EvaluationPolicy = MethodEvaluationPolicy.All };
+    private static readonly DecomposeOptions DeferredOptions = new() { DeferEvaluation = true };
     private static readonly DecomposeOptions ExtensionsOptions = new() { EnableExtensions = true };
     private static readonly DecomposeOptions RedirectionOptions = new() { EnableRedirection = true };
 
@@ -121,6 +122,12 @@ public class DecomposeBenchmark
     public DecomposedObject EvaluateMethods()
     {
         return LookupComposer.Decompose(_target, EvaluateMethodsOptions);
+    }
+
+    [Benchmark]
+    public DecomposedObject DeferEvaluation()
+    {
+        return LookupComposer.Decompose(_target, DeferredOptions);
     }
 
     [Benchmark]

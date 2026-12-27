@@ -58,7 +58,7 @@ public partial class LookupComposer
                 continue;
             }
 
-            var allowEvaluation = evaluationOverride switch
+            var allowEvaluation = !_options.DeferEvaluation && evaluationOverride switch
             {
                 MemberEvaluationPolicy.Evaluated => true,
                 MemberEvaluationPolicy.Deferred => false,

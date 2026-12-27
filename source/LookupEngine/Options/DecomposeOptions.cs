@@ -1,3 +1,4 @@
+using LookupEngine.Abstractions;
 using LookupEngine.Abstractions.Configuration;
 using LookupEngine.Abstractions.Decomposition;
 using LookupEngine.Abstractions.Enums;
@@ -61,6 +62,16 @@ public class DecomposeOptions
     ///     for each evaluated value, allowing substitution with a different object.
     /// </summary>
     public bool EnableRedirection { get; set; }
+
+    /// <summary>
+    ///     Gets or sets a value indicating whether the engine lists the members without evaluating them.
+    /// </summary>
+    /// <value>Defaults to <see langword="false" />.</value>
+    /// <remarks>
+    ///     <para>Each property, field, method, and extension is deferred, regardless of <see cref="EvaluationPolicy" /> and the descriptors. <see cref="DecomposedMember.Evaluate" /> evaluates one member.</para>
+    ///     <para>Disabled and unsupported members keep their state. The engine reads the items of a collection.</para>
+    /// </remarks>
+    public bool DeferEvaluation { get; set; }
 
     /// <summary>
     ///     Determines which methods are evaluated eagerly during decomposition.
