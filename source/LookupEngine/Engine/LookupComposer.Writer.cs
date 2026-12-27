@@ -124,6 +124,7 @@ public partial class LookupComposer
             DeclaringTypeName = formatTypeName,
             DeclaringTypeFullName = ReflexionFormater.FormatTypeFullName(MemberDeclaringType, formatTypeName),
             MemberAttributes = ModifiersFormater.FormatAttributes(memberInfo),
+            MemberInfo = memberInfo,
             ComputationTime = TimeDiagnoser.GetElapsed().TotalMilliseconds,
             AllocatedBytes = MemoryDiagnoser.GetAllocatedBytes(),
             Evaluator = evaluator
@@ -144,6 +145,7 @@ public partial class LookupComposer
             DeclaringTypeName = formatTypeName,
             DeclaringTypeFullName = ReflexionFormater.FormatTypeFullName(MemberDeclaringType, formatTypeName),
             MemberAttributes = ModifiersFormater.FormatAttributes(memberInfo),
+            MemberInfo = memberInfo,
             ComputationTime = TimeDiagnoser.GetElapsed().TotalMilliseconds,
             AllocatedBytes = MemoryDiagnoser.GetAllocatedBytes(),
             Evaluator = evaluator
@@ -164,6 +166,7 @@ public partial class LookupComposer
             DeclaringTypeName = formatTypeName,
             DeclaringTypeFullName = ReflexionFormater.FormatTypeFullName(MemberDeclaringType, formatTypeName),
             MemberAttributes = ModifiersFormater.FormatAttributes(memberInfo),
+            MemberInfo = memberInfo,
             ComputationTime = TimeDiagnoser.GetElapsed().TotalMilliseconds,
             AllocatedBytes = MemoryDiagnoser.GetAllocatedBytes()
         };
@@ -201,6 +204,7 @@ public partial class LookupComposer
             DeclaringTypeName = formatTypeName,
             DeclaringTypeFullName = ReflexionFormater.FormatTypeFullName(MemberDeclaringType, formatTypeName),
             MemberAttributes = ModifiersFormater.FormatAttributes(memberInfo),
+            MemberInfo = memberInfo,
             EvaluationPolicy = policy,
             Evaluator = evaluator,
             Value = new DecomposedValue
