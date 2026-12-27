@@ -14,7 +14,7 @@
 
 ## Fixes
 
-- The result of a collection whose enumeration fails contains its members and the items before the failure. The exception takes the place of the next item. `Decompose` and `DecomposeMembers` threw this exception.
+- The result of a collection whose enumeration fails contains its members, the items before the failure, and then the exception. `Decompose` and `DecomposeMembers` threw this exception.
 
 ## Breaking changes
 
