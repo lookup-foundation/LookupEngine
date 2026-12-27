@@ -22,8 +22,7 @@ public sealed class VerifyVersionModule : Module
         var versioning = versioningResult.Value;
 
         var hasRelease = await HasReleaseAsync(context, versioning.Version);
-        hasRelease.ShouldBeFalse(
-            $"Cannot publish version {versioning.Version}. GitHub already has its release. Set the next version as the Releases section of CONTRIBUTING.md describes.");
+        hasRelease.ShouldBeFalse($"Cannot publish version {versioning.Version}. GitHub already has its release. Set the next version as the Releases section of CONTRIBUTING.md describes.");
     }
 
     private static async Task<bool> HasReleaseAsync(IModuleContext context, string version)
@@ -32,8 +31,7 @@ public sealed class VerifyVersionModule : Module
 
         try
         {
-            await context.Tools.GitHub.Client.Repository.Release.Get(repositoryInfo.Owner,
-                repositoryInfo.RepositoryName, version);
+            await context.Tools.GitHub.Client.Repository.Release.Get(repositoryInfo.Owner, repositoryInfo.RepositoryName, version);
             return true;
         }
         catch (NotFoundException)
