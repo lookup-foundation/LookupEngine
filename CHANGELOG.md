@@ -16,6 +16,8 @@
 - The result of a collection whose enumeration fails contains its members and the items before the failure. The exception takes the place of the next item. `Decompose` and `DecomposeMembers` threw this exception.
 - An object whose `ToString()` throws an exception stays in the result under its type name, and so does an exception whose `Message` throws. `Decompose` and `DecomposeMembers` threw this exception.
 - An object stays in the result if the creation of its descriptor fails. `Description` contains the message of the exception. The members of a type whose descriptor failed are `Disabled`, and their value is the exception. `Decompose` and `DecomposeMembers` threw this exception.
+- An exception from `Configure` has the same effect, and no part of the configuration applies. An object whose `TryRedirect` throws stays in the result, and `Description` contains the message of the exception.
+- An object stays in the result if `TryRedirect` returns `false` or a `null` substitute. The `result` of a failed redirection replaced the object, and `null` caused a `NullReferenceException`.
 
 ## Breaking changes
 

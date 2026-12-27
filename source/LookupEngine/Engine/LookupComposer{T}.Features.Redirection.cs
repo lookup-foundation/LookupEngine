@@ -15,7 +15,6 @@
 using System.Diagnostics.CodeAnalysis;
 using LookupEngine.Abstractions.Configuration;
 using LookupEngine.Abstractions.Decomposition;
-using LookupEngine.Exceptions;
 
 // ReSharper disable once CheckNamespace
 namespace LookupEngine;
@@ -24,104 +23,16 @@ namespace LookupEngine;
 public partial class LookupComposer<TContext>
 {
     /// <summary>
-    ///     Redirect the in-context member value to another object
+    ///     Request another object from the in-context descriptor
     /// </summary>
-    private protected override object RedirectValue(object value)
+    private protected override bool TryRedirect(Descriptor descriptor, string target, out object? result)
     {
-        if (!_options.EnableRedirection)
+        // Generic interface is prioritised
+        if (descriptor is IDescriptorRedirector<TContext> redirector)
         {
-            return value;
+            return redirector.TryRedirect(target, _options.Context, out result);
         }
 
-        var redirections = 0;
-        var valueDescriptor = DescribeValue(value);
-        while (redirections++ < MaxRedirections)
-        {
-            var redirected = false;
-
-            // Generic interface is prioritised
-            if (valueDescriptor is IDescriptorRedirector<TContext> genericRedirector)
-            {
-                if (genericRedirector.TryRedirect(string.Empty, _options.Context, out value))
-                {
-                    redirected = true;
-                }
-            }
-            else if (valueDescriptor is IDescriptorRedirector redirector)
-            {
-                if (redirector.TryRedirect(string.Empty, out value))
-                {
-                    redirected = true;
-                }
-            }
-
-            if (!redirected)
-            {
-                break;
-            }
-
-            valueDescriptor = DescribeValue(value);
-        }
-
-        return value;
-    }
-
-    /// <summary>
-    ///     Redirect the decomposed in-context value to another object
-    /// </summary>
-    private protected override object RedirectValue(object value, string target, out Descriptor valueDescriptor, out string? description)
-    {
-        var variant = value as IVariant;
-        if (variant is not null)
-        {
-            value = variant.Value ?? throw new EngineException("Nullable variant must be handled before decomposition");
-        }
-
-        valueDescriptor = DescribeValue(value);
-
-        description = valueDescriptor.Description;
-        if (variant is not null && description is null)
-        {
-            description = variant.Description;
-        }
-
-        if (_options.EnableRedirection)
-        {
-            var redirections = 0;
-            while (redirections++ < MaxRedirections)
-            {
-                var redirected = false;
-
-                // Generic interface is prioritised
-                if (valueDescriptor is IDescriptorRedirector<TContext> genericRedirector)
-                {
-                    if (genericRedirector.TryRedirect(target, _options.Context, out value))
-                    {
-                        redirected = true;
-                    }
-                }
-                else if (valueDescriptor is IDescriptorRedirector redirector)
-                {
-                    if (redirector.TryRedirect(target, out value))
-                    {
-                        redirected = true;
-                    }
-                }
-
-                if (!redirected)
-                {
-                    break;
-                }
-
-                valueDescriptor = DescribeValue(value);
-
-                if (valueDescriptor.Description is not null)
-                {
-                    description = valueDescriptor.Description;
-                }
-            }
-        }
-
-        return value;
+        return base.TryRedirect(descriptor, target, out result);
     }
 }

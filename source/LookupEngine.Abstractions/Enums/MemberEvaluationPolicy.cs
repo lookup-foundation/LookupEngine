@@ -29,7 +29,7 @@ public enum MemberEvaluationPolicy
     Deferred = 1,
 
     /// <summary>
-    ///     The descriptor disables the member, or the descriptor of the declaring type failed.
+    ///     The descriptor disables the member, or the descriptor of the declaring type failed in its constructor or in its configuration.
     /// </summary>
     /// <remarks>If the descriptor failed, the value of the member is the exception of the descriptor.</remarks>
     Disabled = 2,

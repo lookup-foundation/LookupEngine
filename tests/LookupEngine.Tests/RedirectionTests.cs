@@ -9,6 +9,10 @@ namespace LookupEngine.Tests;
 /// </summary>
 public sealed class RedirectionTests
 {
+    private static readonly DescriptorMap LinkDescriptors = new DescriptorMapBuilder()
+        .Add<Link>(static link => new LinkDescriptor(link))
+        .Build();
+
     [Test]
     public async Task Decompose_ExcludingRedirection_ValueStaysOriginalType()
     {
@@ -150,6 +154,102 @@ public sealed class RedirectionTests
             await Assert.That(result.Members).IsNotEmpty();
         }
     }
+
+    [Test]
+    [Arguments(false)]
+    [Arguments(true)]
+    public async Task Decompose_RedirectionFails_ReturnsOriginalObject(bool useContext)
+    {
+        // Arrange
+        var link = new Link(static () => throw new TimeoutException("The host deleted the object"));
+
+        // Act
+        var result = useContext
+            ? LookupComposer.Decompose(link, new DecomposeOptions<EngineTestContext> { Context = new EngineTestContext(), EnableRedirection = true, Descriptors = LinkDescriptors })
+            : LookupComposer.Decompose(link, new DecomposeOptions { EnableRedirection = true, Descriptors = LinkDescriptors });
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(result.RawValue).IsSameReferenceAs(link);
+            await Assert.That(result.Name).IsEqualTo("Link");
+            await Assert.That(result.Description).IsEqualTo("The host deleted the object");
+        }
+    }
+
+    [Test]
+    public async Task Decompose_RedirectionOfPropertyFails_ReturnsAllMembers()
+    {
+        // Arrange
+        var value = new { Size = 2, Link = new Link(static () => throw new TimeoutException("The host deleted the object")) };
+
+        // Act
+        var result = LookupComposer.Decompose(value, new DecomposeOptions { EnableRedirection = true, Descriptors = LinkDescriptors });
+
+        // Assert
+        var link = result.Members.Single(static member => member.Name == "Link").Value;
+        using (Assert.Multiple())
+        {
+            await Assert.That(link.RawValue).IsSameReferenceAs(value.Link);
+            await Assert.That(link.Description).IsEqualTo("The host deleted the object");
+            await Assert.That(result.Members.Single(static member => member.Name == "Size").Value.RawValue).IsEqualTo(2);
+        }
+    }
+
+    [Test]
+    public async Task DecomposeMembers_RedirectionInMiddleOfPathFails_ReadsOriginalObject()
+    {
+        // Arrange
+        var value = new { Size = 2, Link = new Link(static () => throw new TimeoutException()) };
+
+        // Act
+        var members = LookupComposer.DecomposeMembers(value, [MemberPath.Parse("Link.Target"), MemberPath.Parse("Size")], new DecomposeOptions { EnableRedirection = true, Descriptors = LinkDescriptors });
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(members[0].Value.RawValue).IsSameReferenceAs(value.Link.Target);
+            await Assert.That(members[1].Value.RawValue).IsEqualTo(2);
+        }
+    }
+
+    [Test]
+    public async Task Decompose_SecondRedirectionFails_ReturnsLastObject()
+    {
+        // Arrange
+        var lastLink = new Link(static () => throw new TimeoutException("The host deleted the object"));
+        var firstLink = new Link(() => (true, lastLink));
+
+        // Act
+        var result = LookupComposer.DecomposeObject(firstLink, new DecomposeOptions { EnableRedirection = true, Descriptors = LinkDescriptors });
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(result.RawValue).IsSameReferenceAs(lastLink);
+            await Assert.That(result.Description).IsEqualTo("The host deleted the object");
+        }
+    }
+
+    [Test]
+    [Arguments(true, null)]
+    [Arguments(false, null)]
+    [Arguments(false, "Other")]
+    public async Task Decompose_RedirectionWithoutSubstitute_ReturnsOriginalObject(bool isRedirected, string? substitute)
+    {
+        // Arrange
+        var link = new Link(() => (isRedirected, substitute));
+
+        // Act
+        var result = LookupComposer.Decompose(link, new DecomposeOptions { EnableRedirection = true, Descriptors = LinkDescriptors });
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(result.RawValue).IsSameReferenceAs(link);
+            await Assert.That(result.Description).IsNull();
+        }
+    }
 }
 
 [PublicAPI]
@@ -236,5 +336,35 @@ file sealed class RedirectionDescriptor : Descriptor, IDescriptorRedirector, IDe
         };
 
         return true;
+    }
+}
+
+[PublicAPI]
+file sealed class Link(Func<(bool IsRedirected, object? Substitute)> target)
+{
+    public Func<(bool IsRedirected, object? Substitute)> Target { get; } = target;
+}
+
+file sealed class LinkDescriptor : Descriptor, IDescriptorRedirector, IDescriptorRedirector<EngineTestContext>
+{
+    private readonly Link _link;
+
+    public LinkDescriptor(Link link)
+    {
+        _link = link;
+        Name = "Link";
+    }
+
+    public bool TryRedirect(string target, out object result)
+    {
+        result = "Incomplete";
+        var (isRedirected, substitute) = _link.Target();
+        result = substitute!;
+        return isRedirected;
+    }
+
+    public bool TryRedirect(string target, EngineTestContext context, out object result)
+    {
+        return TryRedirect(target, out result);
     }
 }

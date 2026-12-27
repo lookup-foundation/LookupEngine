@@ -7,7 +7,7 @@ The engine runs on hot paths such as interactive object inspectors; it stays fas
 ## Non-negotiables
 
 * Never crash during decomposition. A reflection failure is captured as the member's value and never propagates out of `Decompose`; unwrap `TargetInvocationException` to its inner exception first.
-* Never evaluate a member of a type whose descriptor failed. The descriptor can disable the member, so the member is `Disabled`, and its value is the exception.
+* Never evaluate a member of a type whose descriptor failed in its constructor or in `Configure`. The descriptor can disable the member, so the member is `Disabled`, and its value is the exception.
 * Isolate every call. Each `LookupComposer.Decompose*` call runs on a fresh internal instance; concurrent calls are safe without external synchronization. Never add shared mutable state.
 * Keep the abstractions layer pure. `LookupEngine.Abstractions` stays framework-agnostic with no dependency on the engine. Everything a custom descriptor needs to compile lives there.
 * Synchronous only. Reflection is synchronous; add no `async` or `await`.
