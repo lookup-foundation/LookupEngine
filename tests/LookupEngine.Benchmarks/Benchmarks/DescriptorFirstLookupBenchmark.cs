@@ -20,7 +20,7 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 // ```
 //
 // BenchmarkDotNet v0.15.8, Linux CachyOS
-// AMD Ryzen 9 9950X3D 4.30GHz, 1 CPU, 32 logical and 16 physical cores
+// AMD Ryzen 9 9950X3D 5.31GHz, 1 CPU, 32 logical and 16 physical cores
 // .NET SDK 11.0.101
 //   [Host]     : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
 //   Job-CNUJVU : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
@@ -29,14 +29,14 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 //
 // ```
 //
-// | Method      | Lookup         |      Mean |    Error |    StdDev | Allocated |
-// |-------------|----------------|----------:|---------:|----------:|----------:|
-// | FirstLookup | FirstType      |  61.11 ns | 2.628 ns |  7.498 ns |     120 B |
-// | FirstLookup | LastType       |  64.52 ns | 2.594 ns |  7.441 ns |     120 B |
-// | FirstLookup | DerivedType    | 169.91 ns | 5.285 ns | 14.820 ns |     184 B |
-// | FirstLookup | Collection     | 119.38 ns | 4.486 ns | 12.654 ns |     248 B |
-// | FirstLookup | Miss           | 139.62 ns | 5.948 ns | 16.382 ns |     184 B |
-// | FirstLookup | HierarchyLevel |  71.27 ns | 1.931 ns |  5.220 ns |     184 B |
+// | Method      | Lookup         | Mean      | Error    | StdDev    | Allocated |
+// |------------ |--------------- |----------:|---------:|----------:|----------:|
+// | **FirstLookup** | **FirstType**      |  **63.25 ns** | **3.131 ns** |  **8.832 ns** |     **120 B** |
+// | **FirstLookup** | **LastType**       |  **70.66 ns** | **3.274 ns** |  **9.181 ns** |     **120 B** |
+// | **FirstLookup** | **DerivedType**    | **183.33 ns** | **7.825 ns** | **22.071 ns** |     **184 B** |
+// | **FirstLookup** | **Collection**     | **116.97 ns** | **4.820 ns** | **13.673 ns** |     **248 B** |
+// | **FirstLookup** | **Miss**           | **143.51 ns** | **6.214 ns** | **17.629 ns** |     **184 B** |
+// | **FirstLookup** | **HierarchyLevel** |  **72.37 ns** | **1.967 ns** |  **5.677 ns** |     **184 B** |
 
 /// <summary>
 ///     Measures the first lookup of a type in a <see cref="DescriptorMap" /> of 120 sample types.
