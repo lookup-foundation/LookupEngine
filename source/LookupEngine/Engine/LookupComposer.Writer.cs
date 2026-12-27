@@ -80,12 +80,12 @@ public partial class LookupComposer
         };
     }
 
-    private DecomposedMember CreateEnumerableMember(object? value, int index)
+    private DecomposedMember CreateEnumerableMember(DecomposedValue value, int index)
     {
         return new DecomposedMember
         {
             Depth = _depth,
-            Value = CreateRuntimeValue(nameof(IEnumerable), value),
+            Value = value,
             Name = $"{ReflexionFormater.FormatTypeName(MemberDeclaringType).Replace("[]", string.Empty)}[{index}]",
             MemberAttributes = MemberAttributes.Property,
             DeclaringTypeName = nameof(IEnumerable),
@@ -221,6 +221,43 @@ public partial class LookupComposer
             DeclaringTypeFullName = ReflexionFormater.FormatTypeFullName(MemberDeclaringType, formatTypeName),
             MemberAttributes = attributes,
             EvaluationPolicy = policy
+        };
+    }
+
+    /// <summary>
+    ///     Create the result of a path that ended at the evaluated or disabled member
+    /// </summary>
+    private static DecomposedMember CreateFailedMember(DecomposedMember member, DecomposedValue value)
+    {
+        return new DecomposedMember
+        {
+            Depth = member.Depth,
+            Name = member.Name,
+            Value = value,
+            DeclaringTypeName = member.DeclaringTypeName,
+            DeclaringTypeFullName = member.DeclaringTypeFullName,
+            MemberAttributes = member.MemberAttributes,
+            MemberInfo = member.MemberInfo,
+            ComputationTime = member.ComputationTime,
+            AllocatedBytes = member.AllocatedBytes,
+            EvaluationPolicy = member.EvaluationPolicy
+        };
+    }
+
+    /// <summary>
+    ///     Create the result of a path that ended at a step without a member
+    /// </summary>
+    private DecomposedMember CreateMissingMember(string name, Type type, Exception exception)
+    {
+        var formatTypeName = ReflexionFormater.FormatTypeName(type);
+
+        return new DecomposedMember
+        {
+            Depth = _depth,
+            Name = name,
+            Value = CreateRuntimeValue(name, exception),
+            DeclaringTypeName = formatTypeName,
+            DeclaringTypeFullName = ReflexionFormater.FormatTypeFullName(type, formatTypeName)
         };
     }
 

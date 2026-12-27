@@ -131,12 +131,23 @@ public partial class LookupComposer : IMemberConfigurator
             return CreateDeferredExtension(name, attributes, handler);
         }
 
+        return EvaluateExtension(name, attributes, handler, out _);
+    }
+
+    /// <summary>
+    ///     Evaluate the extension at the current hierarchy level
+    /// </summary>
+    private DecomposedMember EvaluateExtension(string name, MemberAttributes attributes, Func<object?> handler, out bool isEvaluated)
+    {
         try
         {
-            return CreateExtensionMember(EvaluateValue(handler), name, attributes, handler);
+            var member = CreateExtensionMember(EvaluateValue(handler), name, attributes, handler);
+            isEvaluated = true;
+            return member;
         }
         catch (Exception exception)
         {
+            isEvaluated = false;
             return CreateExtensionMember(exception, name, attributes, handler);
         }
     }

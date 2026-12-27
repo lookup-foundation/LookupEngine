@@ -19,15 +19,16 @@ The engine runs on hot paths such as interactive object inspectors; it stays fas
 
 ## Architecture
 
-* `LookupComposer` exposes the whole public engine API with `Decompose` (object and members), `DecomposeObject` (object alone), and `DecomposeMembers` (members alone) entry point
+* `LookupComposer` exposes the whole public engine API with `Decompose` (object and members), `DecomposeObject` (object alone), and `DecomposeMembers` (members alone, or one member for each `MemberPath`) entry point
 * Each call constructs a fresh composer through its `private protected` constructor. That instance is the unit of isolation; all working state lives on it. Any shared cache is immutable or a `ConcurrentDictionary`.
 * Decomposition builds the type hierarchy once and walks it base-to-derived. At each level it resolves the declaring descriptor through `DecomposeOptions.Descriptors`, computes the binding flags once, collects fields, properties, methods, and events in order, and flushes registered extensions; enumerable items are added last, up to `DecomposeOptions.MaxItems`. Per member it applies any descriptor configuration, evaluates now or defers per the options' `DeferEvaluation`, the member's `MemberEvaluationPolicy`, and the options' `MethodEvaluationPolicy`, and records the elapsed time and allocated bytes onto the `DecomposedMember`.
+* The paths of `DecomposeMembers` form a tree in which equal beginnings share a step. A separate composer reads the steps of each object, walks its hierarchy derived-to-base, and stops when every step has a member. A failure ends only the paths that contain the failed step.
 * Evaluation runs inside a guarded `try`/`finally` measured by the internal `TimeDiagnoser` and `MemoryDiagnoser` behind `IEngineDiagnoser`. `EngineException` covers internal engine faults only; it never appears on the value-capture path.
 
 ## Repository map
 
 * `source/LookupEngine.Abstractions/` — the pure contract layer. `Configuration/` holds the descriptor and member-configurator interfaces and the fluent builders, `Decomposition/` holds the Descriptor abstraction, the `DescriptorMap` set that finds a descriptor by type, and the `Variants` factory, `Metadata/` holds the result model, and `Enums/` holds the member flags and evaluation policy.
-* `source/LookupEngine/` — the engine. `Engine/` holds `LookupComposer` and the generic `LookupComposer<TContext>`, split into partials by responsibility; `Descriptors/` holds the built-in descriptors; `Options/` holds LookupComposer's `DecomposeOptions` and `MethodEvaluationPolicy`; `Diagnostic/` holds the time and memory diagnosers; `Formaters/` holds the display formatters; `Exceptions/` holds engine exceptions.
+* `source/LookupEngine/` — the engine. `Engine/` holds `LookupComposer` and the generic `LookupComposer<TContext>`, split into partials by responsibility; `Descriptors/` holds the built-in descriptors; `Options/` holds LookupComposer's `DecomposeOptions` and `MethodEvaluationPolicy`; `Paths/` holds `MemberPath`, its parser, and the tree of its steps; `Diagnostic/` holds the time and memory diagnosers; `Formaters/` holds the display formatters; `Exceptions/` holds engine exceptions.
 * `tests/LookupEngine.Tests/` — the TUnit suite.
 * `tests/LookupEngine.Benchmarks/` — the BenchmarkDotNet console executable.
 * `build/` — the ModularPipelines build. `Pipeline/` holds one folder per stage: `Compilation/`, `Testing/`, `Versioning/`, `Packaging/`, and `Publishing/`.

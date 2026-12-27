@@ -8,6 +8,8 @@
 - Added `DecomposedMember.MemberInfo`, the reflection data of a member. It contains the declared type of a member whose value is `null`.
 - Added `DecomposeOptions.DeferEvaluation`, which lists the members of an object without calling them. `DecomposedMember.Evaluate()` evaluates one member.
 - Added `DecomposeOptions.MaxItems`, the maximum number of items that the engine reads from a collection, and `DecomposedObject.HasMoreItems`, which tells whether the collection has more items.
+- Added `MemberPath` and the overloads of `LookupComposer.DecomposeMembers` that read only the members on the paths, such as `GetLayers()[0].Width`.
+- Added `Descriptor.Aliases`, the other names of an object. A step of a path, such as `["Mark"]`, selects an item by its name or by an alias.
 
 ## Breaking changes
 

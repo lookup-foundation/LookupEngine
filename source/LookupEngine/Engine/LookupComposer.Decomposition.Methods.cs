@@ -28,14 +28,9 @@ public partial class LookupComposer
         var members = MemberDeclaringType.GetMethods(bindingFlags);
         foreach (var member in members)
         {
-            if (member.IsSpecialName)
+            if (!IsSupported(member))
             {
                 continue;
-            }
-
-            if (member is { IsFamily: true, IsSecurityCritical: true })
-            {
-                continue; //Object-critical methods cause CLR exception
             }
 
             var parameters = member.GetParameters();
@@ -74,5 +69,19 @@ public partial class LookupComposer
             TryEvaluate(member, handler, out var value);
             DecomposedMembers.Add(CreateEvaluatedMember(value, member, parameters, handler));
         }
+    }
+
+    /// <summary>
+    ///     Check whether reflection can call the method
+    /// </summary>
+    private static bool IsSupported(MethodInfo member)
+    {
+        if (member.IsSpecialName)
+        {
+            return false;
+        }
+
+        // Object-critical methods cause CLR exception
+        return member is not { IsFamily: true, IsSecurityCritical: true };
     }
 }

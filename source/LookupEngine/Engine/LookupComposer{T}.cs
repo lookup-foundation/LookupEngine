@@ -88,4 +88,31 @@ public partial class LookupComposer
             _ => new LookupComposer<TContext>(value, options).DecomposeInstanceMembers()
         };
     }
+
+    /// <summary>
+    ///     Decomposes only the members that the paths select and passes the execution context to the descriptors.
+    /// </summary>
+    /// <param name="value">The object from which each path starts, or <see langword="null" />.</param>
+    /// <param name="paths">The paths to the members and items.</param>
+    /// <param name="options">Controls which members a path can select, how the engine describes them, and which context the descriptors receive.</param>
+    /// <typeparam name="TContext">The type of the execution context.</typeparam>
+    /// <returns>One member for each path, in the order of <paramref name="paths" />. Paths with the same result share one member.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="paths" /> or one of the paths is <see langword="null" />.</exception>
+    /// <remarks>
+    ///     <para>The <paramref name="options" /> that include members in a decomposition apply to each object on the way, such as <see cref="DecomposeOptions.IncludePrivateMembers" /> and <see cref="DecomposeOptions.EnableExtensions" />. If several types of the hierarchy declare the member, the path selects the member of the most derived type.</para>
+    ///     <para>The engine evaluates each selected member once, regardless of <see cref="DecomposeOptions.EvaluationPolicy" />, <see cref="DecomposeOptions.DeferEvaluation" />, and a deferral by a descriptor. A disabled member keeps its state.</para>
+    ///     <para>If a path ends before its last step, the result is the step at which it ended, and its value is an exception:</para>
+    ///     <list type="bullet">
+    ///         <item><description><see cref="MissingMemberException" /> if the object doesn't have the member or the item.</description></item>
+    ///         <item><description><see cref="InvalidOperationException" /> if the value of the step is <see langword="null" /> or the member is disabled or unsupported.</description></item>
+    ///         <item><description>The exception that the member threw.</description></item>
+    ///     </list>
+    /// </remarks>
+    [Pure]
+    public static List<DecomposedMember> DecomposeMembers<TContext>(object? value, IReadOnlyList<MemberPath> paths, DecomposeOptions<TContext> options)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+
+        return new LookupComposer<TContext>(value ?? typeof(object), options).DecomposePaths(value, paths);
+    }
 }

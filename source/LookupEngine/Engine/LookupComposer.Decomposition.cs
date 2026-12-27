@@ -87,22 +87,12 @@ public partial class LookupComposer
     {
         DecomposedMembers = new List<DecomposedMember>(32);
 
+        var flags = GetInstanceFlags();
         var objectTypeHierarchy = GetTypeHierarchy(objectType);
         for (var i = objectTypeHierarchy.Count - 1; i >= 0; i--)
         {
             MemberDeclaringType = objectTypeHierarchy[i];
             MemberDeclaringDescriptor = DescribeMembers(Input, MemberDeclaringType);
-
-            var flags = BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly;
-            if (_options.IncludeStaticMembers)
-            {
-                flags |= BindingFlags.Static;
-            }
-
-            if (_options.IncludePrivateMembers)
-            {
-                flags |= BindingFlags.NonPublic;
-            }
 
             ConfigureMembers();
             DecomposeFields(flags);
@@ -128,12 +118,7 @@ public partial class LookupComposer
     {
         DecomposedMembers = new List<DecomposedMember>(32);
 
-        var flags = BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly;
-        if (_options.IncludePrivateMembers)
-        {
-            flags |= BindingFlags.NonPublic;
-        }
-
+        var flags = GetStaticFlags();
         var objectTypeHierarchy = GetTypeHierarchy(objectType);
         for (var i = objectTypeHierarchy.Count - 1; i >= 0; i--)
         {
@@ -163,6 +148,41 @@ public partial class LookupComposer
     {
         // An ObjectDescriptor of the value would call ToString(), which reads the members of a record.
         return _options.Descriptors.GetDescriptor(value, type) ?? UndescribedMembers;
+    }
+
+    /// <summary>
+    ///     Get the filter for the members of an object
+    /// </summary>
+    [Pure]
+    private BindingFlags GetInstanceFlags()
+    {
+        var flags = BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly;
+        if (_options.IncludeStaticMembers)
+        {
+            flags |= BindingFlags.Static;
+        }
+
+        if (_options.IncludePrivateMembers)
+        {
+            flags |= BindingFlags.NonPublic;
+        }
+
+        return flags;
+    }
+
+    /// <summary>
+    ///     Get the filter for the static members of a type
+    /// </summary>
+    [Pure]
+    private BindingFlags GetStaticFlags()
+    {
+        var flags = BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly;
+        if (_options.IncludePrivateMembers)
+        {
+            flags |= BindingFlags.NonPublic;
+        }
+
+        return flags;
     }
 
     /// <summary>
