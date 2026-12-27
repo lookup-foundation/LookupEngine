@@ -35,7 +35,7 @@ public sealed class DescriptorMapTests
     }
 
     [Test]
-    public async Task Combine_SetsDescribeDifferentTypes_KeepsAllDescriptors()
+    public async Task Combine_SetsDescribeDifferentTypes_ContainsAllDescriptors()
     {
         // Arrange
         var shapes = new DescriptorMapBuilder().Add<Shape>(static _ => new NamedDescriptor("Shape")).Build();
