@@ -98,8 +98,8 @@ public sealed class DeferredListTests
         eagerOptions.DeferEvaluation = false;
 
         // Act
-        var member = LookupComposer.DecomposeMembers(value, options).Single(member => member.Name == name);
-        var eagerMember = LookupComposer.DecomposeMembers(new DescribedObject(), eagerOptions).Single(member => member.Name == name);
+        var member = LookupComposer.DecomposeMembers(value, options).Single(candidate => candidate.Name == name);
+        var eagerMember = LookupComposer.DecomposeMembers(new DescribedObject(), eagerOptions).Single(candidate => candidate.Name == name);
 
         // Assert
         using (Assert.Multiple())

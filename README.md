@@ -425,11 +425,11 @@ foreach (var member in members)
 The preceding code requests the whole list and then evaluates the members one by one.
 The state of a member tells whether the engine evaluates it without `DeferEvaluation`:
 
-| State                         | Member                                                              |
-|-------------------------------|---------------------------------------------------------------------|
-| `Pending`                     | The engine evaluates the member without `DeferEvaluation`.          |
-| `Deferred`                    | `EvaluationPolicy` or the descriptor defers the member.             |
-| `Disabled` and `Unsupported`  | `DeferEvaluation` has no effect on the member.                      |
+| State                        | Member                                                     |
+|------------------------------|------------------------------------------------------------|
+| `Pending`                    | The engine evaluates the member without `DeferEvaluation`. |
+| `Deferred`                   | `EvaluationPolicy` or the descriptor defers the member.    |
+| `Disabled` and `Unsupported` | `DeferEvaluation` has no effect on the member.             |
 
 - A pending or a deferred member contains its declared type instead of the value.
 - The engine reads the items of a collection.
