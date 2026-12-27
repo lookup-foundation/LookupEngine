@@ -68,6 +68,12 @@ public partial class LookupComposer
                 }
             }
 
+            if (_declaringDescriptorFailure is not null)
+            {
+                DecomposedMembers.Add(CreateUnconfiguredMember(member, parameters, _declaringDescriptorFailure));
+                continue;
+            }
+
             if (_options.DeferEvaluation || evaluationOverride == MemberEvaluationPolicy.Deferred)
             {
                 DecomposedMembers.Add(CreateDeferredMember(member, member.PropertyType, parameters, handler));

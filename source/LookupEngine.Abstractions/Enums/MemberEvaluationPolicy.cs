@@ -29,8 +29,9 @@ public enum MemberEvaluationPolicy
     Deferred = 1,
 
     /// <summary>
-    ///     The member is permanently disabled. Force evaluation reports the disabled result without invoking it.
+    ///     The descriptor disables the member, or the descriptor of the declaring type failed.
     /// </summary>
+    /// <remarks>If the descriptor failed, the value of the member is the exception of the descriptor.</remarks>
     Disabled = 2,
 
     /// <summary>

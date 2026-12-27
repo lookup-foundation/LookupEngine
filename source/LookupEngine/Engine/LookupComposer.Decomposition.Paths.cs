@@ -90,12 +90,14 @@ public partial class LookupComposer
     /// </summary>
     private void DecomposeMemberSteps(List<MemberPathNode> steps, Type objectType, List<Type> objectTypeHierarchy)
     {
+        Exception? failure = null;
         var isStatic = Input is Type;
         var flags = isStatic ? GetStaticFlags() : GetInstanceFlags();
         for (var i = 0; i < objectTypeHierarchy.Count && steps.Count > 0; i++)
         {
             SetHierarchyLevel(objectTypeHierarchy, i);
-            MemberDeclaringDescriptor = DescribeMembers(isStatic ? null : Input, MemberDeclaringType);
+            MemberDeclaringDescriptor = DescribeMembers(isStatic ? null : Input, MemberDeclaringType, out _declaringDescriptorFailure);
+            failure ??= _declaringDescriptorFailure;
 
             ConfigureMembers();
             for (var j = 0; j < steps.Count;)
@@ -113,7 +115,15 @@ public partial class LookupComposer
 
         foreach (var step in steps)
         {
-            FailMissingStep(step, objectType);
+            if (failure is null)
+            {
+                FailMissingStep(step, objectType);
+            }
+            else
+            {
+                // The failed descriptor can add an extension with the name of the step.
+                step.Fail(CreateMissingMember(step.Step.ToString(), objectType, failure));
+            }
         }
     }
 
@@ -131,6 +141,12 @@ public partial class LookupComposer
         if (FindMember(step.Step.Member!, flags) is not var (member, parameters, handler, isDisabled))
         {
             return false;
+        }
+
+        if (_declaringDescriptorFailure is not null)
+        {
+            CompleteStep(step, CreateUnconfiguredMember(member, parameters, _declaringDescriptorFailure), isEvaluated: false);
+            return true;
         }
 
         if (isDisabled)
@@ -240,7 +256,7 @@ public partial class LookupComposer
         var descriptorType = MemberDeclaringDescriptor.GetType();
         for (var i = objectTypeHierarchy.Count - 1; i > level; i--)
         {
-            if (DescribeMembers(Input is Type ? null : Input, objectTypeHierarchy[i]).GetType() == descriptorType)
+            if (DescribeMembers(Input is Type ? null : Input, objectTypeHierarchy[i], out _).GetType() == descriptorType)
             {
                 return i;
             }

@@ -92,7 +92,7 @@ public partial class LookupComposer
         for (var i = objectTypeHierarchy.Count - 1; i >= 0; i--)
         {
             MemberDeclaringType = objectTypeHierarchy[i];
-            MemberDeclaringDescriptor = DescribeMembers(Input, MemberDeclaringType);
+            MemberDeclaringDescriptor = DescribeMembers(Input, MemberDeclaringType, out _declaringDescriptorFailure);
 
             ConfigureMembers();
             DecomposeFields(flags);
@@ -123,7 +123,7 @@ public partial class LookupComposer
         for (var i = objectTypeHierarchy.Count - 1; i >= 0; i--)
         {
             MemberDeclaringType = objectTypeHierarchy[i];
-            MemberDeclaringDescriptor = DescribeMembers(value: null, MemberDeclaringType);
+            MemberDeclaringDescriptor = DescribeMembers(value: null, MemberDeclaringType, out _declaringDescriptorFailure);
 
             ConfigureMembers();
             DecomposeFields(flags);
@@ -140,14 +140,34 @@ public partial class LookupComposer
     [Pure]
     private protected Descriptor DescribeValue(object? value, Type? type = null)
     {
-        return _options.Descriptors.GetDescriptor(value, type) ?? new ObjectDescriptor(value);
+        var descriptor = CreateDescriptor(value, type, out var failure);
+        if (failure is not null)
+        {
+            return new ObjectDescriptor(value) { Description = new ExceptionDescriptor(failure).Name };
+        }
+
+        return descriptor ?? new ObjectDescriptor(value);
     }
 
     [Pure]
-    private Descriptor DescribeMembers(object? value, Type type)
+    private Descriptor DescribeMembers(object? value, Type type, out Exception? failure)
     {
         // An ObjectDescriptor of the value would call ToString(), which reads the members of a record.
-        return _options.Descriptors.GetDescriptor(value, type) ?? UndescribedMembers;
+        return CreateDescriptor(value, type, out failure) ?? UndescribedMembers;
+    }
+
+    private Descriptor? CreateDescriptor(object? value, Type? type, out Exception? failure)
+    {
+        try
+        {
+            failure = null;
+            return _options.Descriptors.GetDescriptor(value, type);
+        }
+        catch (Exception exception)
+        {
+            failure = exception;
+            return null;
+        }
     }
 
     /// <summary>

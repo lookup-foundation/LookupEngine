@@ -229,6 +229,7 @@ The other paths return their values:
 | The first `MaxItems` items don't contain the key                         | `MissingMemberException`        |
 | The value of the step is `null`, or the member is disabled or unsupported | `InvalidOperationException`     |
 | The member throws an exception                                           | The exception of the member     |
+| The [descriptor of the type fails](#failed-descriptors)                  | The exception of the descriptor |
 
 ## Descriptors
 
@@ -291,6 +292,15 @@ var descriptors = new DescriptorMapBuilder()
 ```
 
 Describing an object is implemented with interfaces.
+
+### Failed descriptors
+
+A descriptor fails if its constructor or its factory throws an exception, for example for an object that its host deleted.
+`ObjectDescriptor` then describes the object, and `Description` contains the message of the exception.
+
+A failed descriptor can't configure the members of its type, and it can disable one of them.
+The engine evaluates no member of this type: each of them has the state `Disabled`, and its value is the exception.
+The members of the other types in the hierarchy keep their values.
 
 ### Aliases
 
