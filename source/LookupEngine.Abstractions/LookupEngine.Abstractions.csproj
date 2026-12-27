@@ -27,4 +27,8 @@
         <PackageReference Include="System.Text.Json" Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <InternalsVisibleTo Include="LookupEngine"/>
+    </ItemGroup>
+
 </Project>

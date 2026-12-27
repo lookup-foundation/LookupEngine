@@ -21,21 +21,22 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 // ```
 //
 // BenchmarkDotNet v0.15.8, Linux CachyOS
-// AMD Ryzen 9 9950X3D 5.30GHz, 1 CPU, 32 logical and 16 physical cores
+// AMD Ryzen 9 9950X3D 5.31GHz, 1 CPU, 32 logical and 16 physical cores
 // .NET SDK 11.0.101
 //   [Host]     : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
 //   DefaultJob : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
 //
 // ```
 //
-// | Method              | Mean        | Error     | StdDev    | Ratio | Gen0   | Gen1   | Allocated | Alloc Ratio |
-// |-------------------- |------------:|----------:|----------:|------:|-------:|-------:|----------:|------------:|
-// | MembersOfEachObject | 24,876.1 ns | 167.18 ns | 156.38 ns | 1.000 | 1.2207 | 0.1221 |   64506 B |        1.00 |
-// | MembersByPaths      |  1,166.7 ns |   5.29 ns |   4.95 ns | 0.047 | 0.0820 |      - |    4184 B |        0.06 |
-// | ItemFromList        | 18,973.3 ns |  92.64 ns |  86.66 ns | 0.763 | 1.3733 | 0.1526 |   70133 B |        1.09 |
-// | ItemByIndex         |    798.4 ns |   3.54 ns |   3.32 ns | 0.032 | 0.0515 |      - |    2592 B |        0.04 |
-// | ItemByKey           |  3,184.3 ns |  12.01 ns |  11.24 ns | 0.128 | 0.2327 |      - |   11792 B |        0.18 |
-// | Parse               |    110.2 ns |   0.39 ns |   0.35 ns | 0.004 | 0.0144 |      - |     728 B |        0.01 |
+// | Method              |        Mean |     Error |    StdDev | Ratio |   Gen0 |   Gen1 | Allocated | Alloc Ratio |
+// |---------------------|------------:|----------:|----------:|------:|-------:|-------:|----------:|------------:|
+// | MembersOfEachObject | 24,729.6 ns | 206.65 ns | 193.30 ns | 1.000 | 1.2207 | 0.1221 |   64621 B |        1.00 |
+// | MembersByPaths      |  1,170.9 ns |   7.52 ns |   6.67 ns | 0.047 | 0.0820 |      - |    4192 B |        0.06 |
+// | ItemFromList        | 19,023.3 ns | 205.65 ns | 182.30 ns | 0.769 | 1.3733 | 0.1526 |   70133 B |        1.09 |
+// | ItemByIndex         |    779.5 ns |   4.92 ns |   4.60 ns | 0.032 | 0.0515 |      - |    2592 B |        0.04 |
+// | ItemByKey           |  3,251.0 ns |  18.50 ns |  15.45 ns | 0.131 | 0.2327 |      - |   11792 B |        0.18 |
+// | EntryByKey          |  9,288.3 ns |  59.35 ns |  49.56 ns | 0.376 | 0.8545 |      - |   43505 B |        0.67 |
+// | Parse               |    109.2 ns |   0.49 ns |   0.46 ns | 0.004 | 0.0144 |      - |     728 B |        0.01 |
 
 /// <summary>
 ///     Compares the values that paths select with the same values from the complete list of members of each object.
@@ -56,6 +57,9 @@ public class MemberPathBenchmark
 
     private readonly MemberPath[] _indexPaths = [MemberPath.Parse("[50].Major")];
     private readonly MemberPath[] _keyPaths = [MemberPath.Parse("['50.0'].Major")];
+
+    private readonly Dictionary<int, Version> _entries = Enumerable.Range(0, 100).ToDictionary(static index => index, static index => new Version(index, 0));
+    private readonly MemberPath[] _entryPaths = [MemberPath.Parse("['50'].Value")];
 
     [Benchmark(Baseline = true)]
     public object MembersOfEachObject()
@@ -90,6 +94,12 @@ public class MemberPathBenchmark
     public List<DecomposedMember> ItemByKey()
     {
         return LookupComposer.DecomposeMembers(_versions, _keyPaths, Options);
+    }
+
+    [Benchmark]
+    public List<DecomposedMember> EntryByKey()
+    {
+        return LookupComposer.DecomposeMembers(_entries, _entryPaths, Options);
     }
 
     [Benchmark]

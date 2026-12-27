@@ -46,6 +46,19 @@ public sealed class DescriptorMapBuilder
     }
 
     /// <summary>
+    ///     Registers the descriptors of the objects of all closed types of a generic type.
+    /// </summary>
+    /// <param name="type">The described open generic type.</param>
+    /// <param name="factoryType">The open generic type of the factories. It derives from <see cref="DescriptorFactory" /> and has the type parameters of <paramref name="type" />.</param>
+    /// <returns>The <see cref="DescriptorMapBuilder" /> for chaining.</returns>
+    /// <remarks>The factories describe a value. The descriptor of an interface or of <see cref="object" /> configures the members of the type.</remarks>
+    internal DescriptorMapBuilder Add(Type type, Type factoryType)
+    {
+        _factories.Add(type, new GenericDescriptorFactory(factoryType));
+        return this;
+    }
+
+    /// <summary>
     ///     Creates the set of the registered descriptors.
     /// </summary>
     /// <returns>An immutable <see cref="DescriptorMap" />.</returns>

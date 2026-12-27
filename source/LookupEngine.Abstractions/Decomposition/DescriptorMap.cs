@@ -160,7 +160,7 @@ public sealed class DescriptorMap
 
     private TypeMatch FindMatch(Type type)
     {
-        if (_factories.TryGetValue(type, out var ownFactory))
+        if (_factories.TryGetValue(type, out var ownFactory) && ownFactory is not GenericDescriptorFactory)
         {
             return new TypeMatch(valueFactory: ownFactory, declaredTypeFactory: ownFactory);
         }
@@ -169,9 +169,19 @@ public sealed class DescriptorMap
         var collectionFactory = isCollection ? FindInterface(type, collectionsOnly: true) : null;
         var interfaceFactory = collectionFactory ?? FindInterface(type, collectionsOnly: false);
         var valueFactory = isCollection ? FindBaseType(type, collectionsOnly: true) ?? collectionFactory : null;
-        valueFactory ??= FindBaseType(type, collectionsOnly: false) ?? interfaceFactory ?? _rootFactory;
+        valueFactory ??= FindGenericType(type) ?? FindBaseType(type, collectionsOnly: false) ?? interfaceFactory ?? _rootFactory;
 
         return new TypeMatch(valueFactory, declaredTypeFactory: interfaceFactory ?? _rootFactory);
+    }
+
+    private DescriptorFactory? FindGenericType(Type type)
+    {
+        if (type is { IsGenericType: true, ContainsGenericParameters: false } && _factories.TryGetValue(type.GetGenericTypeDefinition(), out var factory))
+        {
+            return ((GenericDescriptorFactory)factory).CreateFactory(type);
+        }
+
+        return null;
     }
 
     private DescriptorFactory? FindBaseType(Type type, bool collectionsOnly)

@@ -255,7 +255,7 @@ public static class SampleDescriptors
 ```
 
 The engine uses `SystemDescriptors.Default`.
-This set describes `bool`, `string`, collections, and exceptions.
+This set describes `bool`, `string`, collections, dictionary entries, and exceptions.
 `ObjectDescriptor` describes every other object by its text representation.
 If `ToString()` of the object or `Message` of an exception fails, the engine shows the type name.
 To add your descriptors, combine the sets and assign the result to the `Descriptors` option:
@@ -334,6 +334,10 @@ public sealed class LayerDescriptor : Descriptor
 ```
 
 The engine reads `Aliases` only for a step with a key, up to the first item that has it.
+
+The key of a dictionary entry is an alias of the entry.
+The path `Prices["one"]` selects the entry with the key `one`.
+If the key isn't a text, the alias is its text in the invariant culture, for example `Prices["1.5"]`.
 
 ### IDescriptorConfigurator
 
