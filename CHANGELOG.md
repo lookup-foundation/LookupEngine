@@ -12,6 +12,10 @@
 - Added `MemberPath` and the overloads of `LookupComposer.DecomposeMembers` that read only the members on the paths, for example `GetLayers()[0].Width`.
 - Added `Descriptor.Aliases`, the other names of an object. The step `["Glass"]` of a path selects an item by its name or by an alias.
 
+## Fixes
+
+- The result of a collection whose enumeration fails contains its members, the items before the failure, and then the exception. `Decompose` and `DecomposeMembers` threw this exception.
+
 ## Breaking changes
 
 - `DecomposeOptions.Descriptors` of the type `DescriptorMap` replaces `DecomposeOptions.TypeResolver`. Register each branch of the `switch` expression with `DescriptorMapBuilder.Add<T>` and combine the set with `SystemDescriptors.Default`.
