@@ -167,9 +167,9 @@ public partial class LookupComposer
     }
 
     /// <summary>
-    ///     Create the member of a type whose descriptor failed
+    ///     Create the member whose configuration failed
     /// </summary>
-    /// <remarks>The failed descriptor can disable the member, so the engine never evaluates it.</remarks>
+    /// <remarks>The failed configuration can disable the member. The engine never evaluates it.</remarks>
     private DecomposedMember CreateUnconfiguredMember(MemberInfo memberInfo, ParameterInfo[] parameters, Exception failure)
     {
         var formatTypeName = ReflexionFormater.FormatTypeName(MemberDeclaringType);

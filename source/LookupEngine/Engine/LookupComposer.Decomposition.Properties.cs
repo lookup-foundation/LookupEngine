@@ -35,7 +35,13 @@ public partial class LookupComposer
             }
 
             var parameters = member.CanRead ? member.GetMethod!.GetParameters() : [];
-            TryLookupMember(member.Name, parameters, out var handler, out var evaluationOverride);
+            FindConfiguration(member.Name, parameters, out var handler, out var evaluationOverride, out var conditionFailure);
+
+            if (conditionFailure is not null)
+            {
+                DecomposedMembers.Add(CreateUnconfiguredMember(member, parameters, conditionFailure));
+                continue;
+            }
 
             if (evaluationOverride == MemberEvaluationPolicy.Disabled)
             {

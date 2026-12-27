@@ -1,4 +1,5 @@
 using LookupEngine.Abstractions;
+using LookupEngine.Abstractions.Decomposition;
 
 namespace LookupEngine.Paths;
 
@@ -27,6 +28,11 @@ internal sealed class MemberPathNode
     ///     The member that the step selected, or the failure that ended the path at this step or before it
     /// </summary>
     public DecomposedMember? Result { get; set; }
+
+    /// <summary>
+    ///     The variant whose value <see cref="Result" /> contains
+    /// </summary>
+    public IVariant? Variant { get; set; }
 
     /// <summary>
     ///     Add the steps of the path and return the last of them

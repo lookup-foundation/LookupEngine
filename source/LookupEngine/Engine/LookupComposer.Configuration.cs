@@ -155,53 +155,44 @@ public partial class LookupComposer : IMemberConfigurator
             return CreateDeferredExtension(name, attributes, handler, MemberEvaluationPolicy.Pending);
         }
 
-        return EvaluateExtension(name, attributes, handler, out _);
-    }
-
-    /// <summary>
-    ///     Evaluate the extension at the current hierarchy level
-    /// </summary>
-    private DecomposedMember EvaluateExtension(string name, MemberAttributes attributes, Func<object?> handler, out bool isEvaluated)
-    {
-        try
-        {
-            var member = CreateExtensionMember(EvaluateValue(handler), name, attributes, handler);
-            isEvaluated = true;
-            return member;
-        }
-        catch (Exception exception)
-        {
-            isEvaluated = false;
-            return CreateExtensionMember(exception, name, attributes, handler);
-        }
+        TryEvaluate(handler, out var value);
+        return CreateExtensionMember(value, name, attributes, handler);
     }
 
     /// <summary>
     ///     Find the member configuration matching the member name and runtime parameters
     /// </summary>
-    private bool TryLookupMember(string name, ParameterInfo[] parameters, out Func<object?>? handler, out MemberEvaluationPolicy? evaluationPolicy)
+    /// <remarks>If a <see cref="MemberResolverBuilder.When" /> condition throws, the search ends with this exception as the <paramref name="failure" />.</remarks>
+    private void FindConfiguration(string name, ParameterInfo[] parameters, out Func<object?>? handler, out MemberEvaluationPolicy? evaluationPolicy, out Exception? failure)
     {
         handler = null;
         evaluationPolicy = null;
+        failure = null;
 
         if (!_memberRegistrations.TryGetValue(name, out var registrations))
         {
-            return false;
+            return;
         }
 
         foreach (var registration in registrations)
         {
-            if (registration.Predicate is not null && !registration.Predicate.Invoke(parameters))
+            try
             {
-                continue;
+                if (registration.Predicate is not null && !registration.Predicate.Invoke(parameters))
+                {
+                    continue;
+                }
+            }
+            catch (Exception exception)
+            {
+                failure = exception;
+                return;
             }
 
             handler = registration.Handler;
             evaluationPolicy = registration.EvaluationPolicy;
-            return true;
+            return;
         }
-
-        return false;
     }
 
     private protected void AddMemberRegistration(string name, Func<ParameterInfo[], bool>? predicate, Func<object?>? handler, MemberEvaluationPolicy? evaluationPolicy)

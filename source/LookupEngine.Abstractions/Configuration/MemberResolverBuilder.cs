@@ -42,6 +42,7 @@ public struct MemberResolverBuilder
     ///     Without this call, the configuration applies to all overloads.
     /// </summary>
     /// <param name="predicate">Evaluated against the runtime parameter list of each overload.</param>
+    /// <remarks>If the predicate throws an exception, the member is <see cref="MemberEvaluationPolicy.Disabled" /> and has the exception as its value.</remarks>
     public MemberResolverBuilder When(Func<ParameterInfo[], bool> predicate)
     {
         _predicate = predicate;
