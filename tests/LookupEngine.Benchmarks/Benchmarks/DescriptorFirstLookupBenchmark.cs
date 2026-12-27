@@ -29,14 +29,14 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 //
 // ```
 //
-// | Method      | Lookup         | Mean      | Error     | StdDev   | Allocated |
-// |------------ |--------------- |----------:|----------:|---------:|----------:|
-// | **FirstLookup** | **FirstType**      |  **93.29 ns** |  **5.946 ns** | **16.48 ns** |     **128 B** |
-// | **FirstLookup** | **LastType**       |  **99.61 ns** |  **6.350 ns** | **17.81 ns** |     **128 B** |
-// | **FirstLookup** | **DerivedType**    | **232.87 ns** | **12.146 ns** | **34.85 ns** |     **192 B** |
-// | **FirstLookup** | **Collection**     | **186.51 ns** | **11.705 ns** | **32.82 ns** |     **256 B** |
-// | **FirstLookup** | **Miss**           | **182.81 ns** |  **6.745 ns** | **18.58 ns** |     **192 B** |
-// | **FirstLookup** | **HierarchyLevel** | **104.70 ns** |  **5.814 ns** | **16.21 ns** |     **192 B** |
+// | Method      | Lookup         |      Mean |     Error |   StdDev | Allocated |
+// |-------------|----------------|----------:|----------:|---------:|----------:|
+// | FirstLookup | FirstType      |  93.29 ns |  5.946 ns | 16.48 ns |     128 B |
+// | FirstLookup | LastType       |  99.61 ns |  6.350 ns | 17.81 ns |     128 B |
+// | FirstLookup | DerivedType    | 232.87 ns | 12.146 ns | 34.85 ns |     192 B |
+// | FirstLookup | Collection     | 186.51 ns | 11.705 ns | 32.82 ns |     256 B |
+// | FirstLookup | Miss           | 182.81 ns |  6.745 ns | 18.58 ns |     192 B |
+// | FirstLookup | HierarchyLevel | 104.70 ns |  5.814 ns | 16.21 ns |     192 B |
 
 /// <summary>
 ///     Measures the first lookup of a type in a <see cref="DescriptorMap" /> of 120 sample types.
