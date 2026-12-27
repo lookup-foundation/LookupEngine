@@ -22,7 +22,7 @@ public partial class LookupComposer
     /// <summary>
     ///     Add enumerable items to the decomposition
     /// </summary>
-    /// <remarks>The exception of a failed enumeration takes the place of the next item.</remarks>
+    /// <remarks>If the enumeration fails, the last item is the exception.</remarks>
     private void AddEnumerableItems()
     {
         if (_options.MaxItems == 0 || Input is not IEnumerable enumerable)
