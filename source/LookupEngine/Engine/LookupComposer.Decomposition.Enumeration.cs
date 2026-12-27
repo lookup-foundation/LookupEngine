@@ -22,6 +22,7 @@ public partial class LookupComposer
     /// <summary>
     ///     Add enumerable items to the decomposition
     /// </summary>
+    /// <remarks>The exception of a failed enumeration takes the place of the next item.</remarks>
     private void AddEnumerableItems()
     {
         if (_options.MaxItems == 0 || Input is not IEnumerable enumerable)
@@ -29,12 +30,10 @@ public partial class LookupComposer
             return;
         }
 
-        var enumerator = enumerable.GetEnumerator();
-
         var index = 0;
         try
         {
-            while (enumerator.MoveNext())
+            foreach (var item in enumerable)
             {
                 if (index == _options.MaxItems)
                 {
@@ -42,16 +41,13 @@ public partial class LookupComposer
                     break;
                 }
 
-                DecomposedMembers.Add(CreateEnumerableMember(CreateRuntimeValue(nameof(IEnumerable), enumerator.Current), index));
+                DecomposedMembers.Add(CreateEnumerableMember(CreateRuntimeValue(nameof(IEnumerable), item), index));
                 index++;
             }
         }
-        finally
+        catch (Exception exception)
         {
-            if (enumerator is IDisposable disposable)
-            {
-                disposable.Dispose();
-            }
+            DecomposedMembers.Add(CreateEnumerableMember(CreateRuntimeValue(nameof(IEnumerable), exception), index));
         }
     }
 }

@@ -1,5 +1,6 @@
 using System.Collections;
 using LookupEngine.Descriptors;
+using TUnit.Assertions.Enums;
 
 namespace LookupEngine.Tests;
 
@@ -171,6 +172,54 @@ public sealed class EnumerableTests
             await Assert.That(enumerableMembers[0].Name).IsEqualTo($"{nameof(List<>)}<{nameof(String)}>[0]");
             await Assert.That(enumerableMembers[1].Name).IsEqualTo($"{nameof(List<>)}<{nameof(String)}>[1]");
             await Assert.That(enumerableMembers[2].Name).IsEqualTo($"{nameof(List<>)}<{nameof(String)}>[2]");
+        }
+    }
+
+    [Test]
+    [Arguments(FailingCall.GetEnumerator, 0)]
+    [Arguments(FailingCall.MoveNext, 2)]
+    [Arguments(FailingCall.Current, 2)]
+    [Arguments(FailingCall.Dispose, 3)]
+    public async Task Decompose_EnumerationFails_ReturnsMembersItemsAndException(FailingCall failingCall, int expectedItems)
+    {
+        // Arrange
+        var collection = new FailingCollection(failingCall);
+
+        // Act
+        var result = LookupComposer.Decompose(collection);
+        var members = LookupComposer.DecomposeMembers(collection);
+
+        // Assert
+        var items = result.Members.Where(static member => member.DeclaringTypeName == nameof(IEnumerable)).ToList();
+        using (Assert.Multiple())
+        {
+            await Assert.That(result.Members.Single(static member => member.Name == nameof(FailingCollection.Size)).Value.RawValue).IsEqualTo(3);
+            await Assert.That(items.Take(expectedItems).Select(static item => item.Value.Name)).IsEquivalentTo(Enumerable.Range(0, expectedItems).Select(static item => item.ToString()), CollectionOrdering.Matching);
+            await Assert.That(items).Count().IsEqualTo(expectedItems + 1);
+            await Assert.That(items[^1].Name).EndsWith($"[{expectedItems}]");
+            await Assert.That(items[^1].Value.RawValue).IsTypeOf<TimeoutException>();
+            await Assert.That(items[^1].Value.Name).IsEqualTo(failingCall.ToString());
+            await Assert.That(members.Select(static member => member.Name)).IsEquivalentTo(result.Members.Select(static member => member.Name), CollectionOrdering.Matching);
+        }
+    }
+
+    [Test]
+    [Arguments(1, 1, true)]
+    [Arguments(2, 3, false)]
+    public async Task Decompose_LimitedEnumerationFails_ReturnsExceptionOfRequestedItem(int maxItems, int expectedItems, bool hasMoreItems)
+    {
+        // Arrange
+        var options = new DecomposeOptions { MaxItems = maxItems };
+
+        // Act
+        var result = LookupComposer.Decompose(new FailingCollection(FailingCall.MoveNext), options);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(result.Members.Count(static member => member.DeclaringTypeName == nameof(IEnumerable))).IsEqualTo(expectedItems);
+            await Assert.That(result.Members[^1].Value.RawValue is TimeoutException).IsEqualTo(!hasMoreItems);
+            await Assert.That(result.HasMoreItems).IsEqualTo(hasMoreItems);
         }
     }
 
@@ -355,6 +404,51 @@ file sealed class DisposableEnumerable : IEnumerable<int>
         public void Dispose()
         {
             parent.IsDisposed = true;
+        }
+    }
+}
+
+public enum FailingCall
+{
+    GetEnumerator,
+    MoveNext,
+    Current,
+    Dispose
+}
+
+[PublicAPI]
+file sealed class FailingCollection(FailingCall failingCall) : IEnumerable
+{
+    public int Size => 3;
+
+    public IEnumerator GetEnumerator()
+    {
+        return failingCall == FailingCall.GetEnumerator ? throw new TimeoutException(nameof(FailingCall.GetEnumerator)) : new FailingEnumerator(failingCall);
+    }
+
+    private sealed class FailingEnumerator(FailingCall failingCall) : IEnumerator, IDisposable
+    {
+        private int _index = -1;
+
+        public object Current => failingCall == FailingCall.Current && _index == 2 ? throw new TimeoutException(nameof(FailingCall.Current)) : _index;
+
+        public bool MoveNext()
+        {
+            _index++;
+            return failingCall == FailingCall.MoveNext && _index == 2 ? throw new TimeoutException(nameof(FailingCall.MoveNext)) : _index < 3;
+        }
+
+        public void Reset()
+        {
+            _index = -1;
+        }
+
+        public void Dispose()
+        {
+            if (failingCall == FailingCall.Dispose)
+            {
+                throw new TimeoutException(nameof(FailingCall.Dispose));
+            }
         }
     }
 }

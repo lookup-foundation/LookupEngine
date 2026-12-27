@@ -177,6 +177,9 @@ if (decomposition.HasMoreItems)
 The engine requests one item past the limit to set `HasMoreItems`.
 If `MaxItems` is 0, the engine leaves the collection unread, and `HasMoreItems` is `false`.
 
+If the enumeration of the collection fails, the result contains the items before the failure.
+The exception takes the place of the next item.
+
 ### Member paths
 
 To read a few values of an object, name them with paths.
