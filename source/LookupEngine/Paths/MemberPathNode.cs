@@ -1,5 +1,5 @@
 using LookupEngine.Abstractions;
-using LookupEngine.Abstractions.Configuration;
+using LookupEngine.Abstractions.Decomposition;
 
 namespace LookupEngine.Paths;
 

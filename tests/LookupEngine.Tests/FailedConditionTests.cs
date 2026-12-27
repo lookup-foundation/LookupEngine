@@ -37,7 +37,7 @@ public sealed class FailedConditionTests
         var expectedPolicy = deferEvaluation ? MemberEvaluationPolicy.Pending : MemberEvaluationPolicy.Evaluated;
         using (Assert.Multiple())
         {
-            foreach (var name in (string[])["Close()", nameof(Shop.Owner)])
+            foreach (var name in (string[])[nameof(Shop.Close), nameof(Shop.Owner)])
             {
                 var member = result.Members.Single(member => member.Name == name);
                 await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Disabled);
@@ -54,7 +54,7 @@ public sealed class FailedConditionTests
     public async Task Decompose_ConditionFailsForOneOverload_ResolvesOtherOverload()
     {
         // Arrange
-        var options = new DecomposeOptions { Descriptors = Descriptors };
+        var options = new DecomposeOptions { EvaluationPolicy = MethodEvaluationPolicy.All, Descriptors = Descriptors };
 
         // Act
         var members = LookupComposer.DecomposeMembers(new Shop(), options);

@@ -162,7 +162,7 @@ public partial class LookupComposer : IMemberConfigurator
     /// <summary>
     ///     Find the member configuration matching the member name and runtime parameters
     /// </summary>
-    /// <param name="failure">The exception of a <see cref="MemberResolverBuilder.When" /> condition. It ends the search.</param>
+    /// <remarks>If a <see cref="MemberResolverBuilder.When" /> condition throws, the search ends with this exception as the <paramref name="failure" />.</remarks>
     private void FindConfiguration(string name, ParameterInfo[] parameters, out Func<object?>? handler, out MemberEvaluationPolicy? evaluationPolicy, out Exception? failure)
     {
         handler = null;
