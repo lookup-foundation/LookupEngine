@@ -48,4 +48,10 @@ public sealed class DecomposedObject
     ///     The evaluated members of this object. Empty when the object was decomposed without members.
     /// </summary>
     public List<DecomposedMember> Members { get; init; } = [];
+
+    /// <summary>
+    ///     Gets or initializes a value indicating whether the object is a collection with more items than <see cref="Members" /> contains.
+    /// </summary>
+    /// <remarks>The option <c>MaxItems</c> of the decomposition limits the number of items. If the limit is 0, the value is <see langword="false" />.</remarks>
+    public bool HasMoreItems { get; init; }
 }

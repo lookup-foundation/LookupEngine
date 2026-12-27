@@ -74,6 +74,25 @@ public class DecomposeOptions
     public bool DeferEvaluation { get; set; }
 
     /// <summary>
+    ///     Gets or sets the maximum number of items that the engine reads from a collection.
+    /// </summary>
+    /// <value>Defaults to <see cref="int.MaxValue" />.</value>
+    /// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
+    /// <remarks>
+    ///     <para>The engine requests one more item to set <see cref="DecomposedObject.HasMoreItems" />.</para>
+    ///     <para>If the value is 0, the result contains only the members of the collection itself.</para>
+    /// </remarks>
+    public int MaxItems
+    {
+        get;
+        set
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(value);
+            field = value;
+        }
+    } = int.MaxValue;
+
+    /// <summary>
     ///     Determines which methods are evaluated eagerly during decomposition.
     ///     Methods that do not match the policy are deferred and included with an evaluation handle.
     ///     Defaults to <see cref="MethodEvaluationPolicy.None" />, which defers all methods.

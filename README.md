@@ -158,6 +158,25 @@ foreach (var member in decomposition.Members)
 `MemberInfo` is `null` for an extension and for an item of a collection.
 The JSON of a result doesn't contain it.
 
+### Large collections
+
+A collection adds each of its items to the result.
+By default, the engine reads the whole collection.
+To limit the number of items, set `MaxItems`:
+
+```C#
+var options = new DecomposeOptions { MaxItems = 50 };
+var decomposition = LookupComposer.Decompose(collection, options);
+
+if (decomposition.HasMoreItems)
+{
+    Console.WriteLine("The collection has more than 50 items");
+}
+```
+
+The engine requests one item past the limit to set `HasMoreItems`.
+If `MaxItems` is 0, the engine leaves the collection unread, and `HasMoreItems` is `false`.
+
 ## Descriptors
 
 Descriptors describe exactly how the engine should handle types, parametric methods, and provide additional metadata for the object.
@@ -426,7 +445,7 @@ The preceding code shows the whole list first and evaluates the fields, the prop
 - Each property, field, method, and extension has the state `Deferred`, regardless of `EvaluationPolicy` and the descriptors.
 - A deferred member contains its declared type instead of the value.
 - Disabled and unsupported members keep their state.
-- The engine still reads the items of a collection.
+- The engine reads the items of a collection, up to `MaxItems`.
 
 The list contains the methods that `EvaluationPolicy` defers.
 Evaluate a method only if its call has no side effects.

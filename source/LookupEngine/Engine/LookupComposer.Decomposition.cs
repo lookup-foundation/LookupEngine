@@ -30,12 +30,11 @@ public partial class LookupComposer
     [Pure]
     private DecomposedObject DecomposeInstance()
     {
-        _decomposedObject = DecomposeInstanceObject();
+        Input = RedirectValue(Input, out var instanceDescriptor, out var instanceDescription);
+
         var objectType = Input.GetType();
         var members = DecomposeInstanceMembers(objectType);
-        _decomposedObject.Members.AddRange(members);
-
-        return _decomposedObject;
+        return CreateInstanceDecomposition(Input, objectType, instanceDescriptor, instanceDescription, members);
     }
 
     /// <summary>
@@ -47,7 +46,7 @@ public partial class LookupComposer
         Input = RedirectValue(Input, out var instanceDescriptor, out var instanceDescription);
 
         var objectType = Input.GetType();
-        return CreateInstanceDecomposition(Input, objectType, instanceDescriptor, instanceDescription);
+        return CreateInstanceDecomposition(Input, objectType, instanceDescriptor, instanceDescription, members: []);
     }
 
     /// <summary>
@@ -56,11 +55,9 @@ public partial class LookupComposer
     [Pure]
     private DecomposedObject DecomposeStatic(Type type)
     {
-        _decomposedObject = DecomposeStaticObject(type);
+        var staticDescriptor = DescribeValue(value: null, type);
         var members = DecomposeStaticMembers(type);
-        _decomposedObject.Members.AddRange(members);
-
-        return _decomposedObject;
+        return CreateStaticDecomposition(type, staticDescriptor, members);
     }
 
     /// <summary>
@@ -70,7 +67,7 @@ public partial class LookupComposer
     private DecomposedObject DecomposeStaticObject(Type type)
     {
         var staticDescriptor = DescribeValue(value: null, type);
-        return CreateStaticDecomposition(type, staticDescriptor);
+        return CreateStaticDecomposition(type, staticDescriptor, members: []);
     }
 
     /// <summary>
