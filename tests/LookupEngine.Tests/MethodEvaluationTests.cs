@@ -26,8 +26,8 @@ public sealed class MethodEvaluationTests
         var member = result.Members.First(member => member.Name == nameof(EvaluableObject.GetText));
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
-            await Assert.That(member.Evaluator).IsNotNull();
+            await Assert.That(member.State).IsEqualTo(MemberState.Deferred);
+            await Assert.That(member.CanEvaluate).IsTrue();
             await Assert.That(member.ComputationTime).IsEqualTo(0);
             await Assert.That(member.Value.RawValue).IsNull();
             await Assert.That(member.Value.TypeName).IsEqualTo(nameof(String));
@@ -48,8 +48,8 @@ public sealed class MethodEvaluationTests
         var member = result.Members.First(member => member.Name == nameof(EvaluableObject.GetText));
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
-            await Assert.That(member.Evaluator).IsNotNull();
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
+            await Assert.That(member.CanEvaluate).IsTrue();
             await Assert.That(member.Value.RawValue).IsEqualTo("Text");
         }
     }
@@ -68,7 +68,7 @@ public sealed class MethodEvaluationTests
         var member = result.Members.First(member => member.Name == nameof(EvaluableObject.GetText));
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
             await Assert.That(member.Value.RawValue).IsEqualTo("Text");
         }
     }
@@ -85,7 +85,7 @@ public sealed class MethodEvaluationTests
 
         // Assert
         var member = result.Members.First(member => member.Name == nameof(EvaluableObject.GetText));
-        await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+        await Assert.That(member.State).IsEqualTo(MemberState.Deferred);
     }
 
     [Test]
@@ -123,8 +123,8 @@ public sealed class MethodEvaluationTests
         var baseMember = result.Members.First(member => member.Name == nameof(ToString));
         using (Assert.Multiple())
         {
-            await Assert.That(ownMember.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
-            await Assert.That(baseMember.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+            await Assert.That(ownMember.State).IsEqualTo(MemberState.Evaluated);
+            await Assert.That(baseMember.State).IsEqualTo(MemberState.Deferred);
         }
     }
 
@@ -146,8 +146,8 @@ public sealed class MethodEvaluationTests
         var filteredMember = filteredResult.Members.First(member => member.Name == nameof(ToString));
         using (Assert.Multiple())
         {
-            await Assert.That(universalMember.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
-            await Assert.That(filteredMember.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+            await Assert.That(universalMember.State).IsEqualTo(MemberState.Evaluated);
+            await Assert.That(filteredMember.State).IsEqualTo(MemberState.Deferred);
         }
     }
 
@@ -168,7 +168,7 @@ public sealed class MethodEvaluationTests
         var member = result.Members.First(member => member.Name == nameof(VoidMethodObject.Run));
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+            await Assert.That(member.State).IsEqualTo(MemberState.Deferred);
             await Assert.That(member.Value.TypeName).IsEqualTo("Void");
             await Assert.That(data.InvocationCount).IsEqualTo(0);
         }
@@ -195,8 +195,8 @@ public sealed class MethodEvaluationTests
         var evaluatedMember = result.Members.First(member => member.Name == nameof(ReturnTypesObject.GetNumber));
         using (Assert.Multiple())
         {
-            await Assert.That(excludedMember.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
-            await Assert.That(evaluatedMember.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(excludedMember.State).IsEqualTo(MemberState.Deferred);
+            await Assert.That(evaluatedMember.State).IsEqualTo(MemberState.Evaluated);
             await Assert.That(evaluatedMember.Value.RawValue).IsEqualTo(42);
         }
     }
@@ -221,7 +221,7 @@ public sealed class MethodEvaluationTests
         var member = result.Members.First(member => member.Name == nameof(VoidMethodObject.Run));
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
             await Assert.That(member.Value.RawValue).IsNull();
             await Assert.That(member.Value.TypeName).IsEqualTo("Void");
             await Assert.That(member.Value.TypeFullName).IsEqualTo("System.Void");
@@ -248,8 +248,8 @@ public sealed class MethodEvaluationTests
         using (Assert.Multiple())
         {
             await Assert.That(defaultResult.Members.Where(decomposedMembers => decomposedMembers.Name.StartsWith(nameof(ParametricObject.WithParameter)))).IsEmpty();
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Unsupported);
-            await Assert.That(member.Evaluator).IsNull();
+            await Assert.That(member.State).IsEqualTo(MemberState.Unsupported);
+            await Assert.That(member.CanEvaluate).IsFalse();
             await Assert.That(member.Value.RawValue).IsNull();
         }
     }
@@ -269,8 +269,8 @@ public sealed class MethodEvaluationTests
         // Assert
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
-            await Assert.That(member.Evaluator).IsNotNull();
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
+            await Assert.That(member.CanEvaluate).IsTrue();
             await Assert.That(member.Value.RawValue).IsEqualTo(42);
             await Assert.That(member.Value.TypeName).IsEqualTo(nameof(Int32));
             await Assert.That(member.ComputationTime).IsGreaterThanOrEqualTo(0);
@@ -294,7 +294,7 @@ public sealed class MethodEvaluationTests
         // Assert
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
             await Assert.That(member.Value.RawValue).IsNull();
             await Assert.That(member.Value.TypeName).IsEqualTo("Void");
             await Assert.That(member.Value.TypeFullName).IsEqualTo("System.Void");
@@ -319,12 +319,12 @@ public sealed class MethodEvaluationTests
 
         // Assert
         var member = result.Members.First(member => member.Name.StartsWith(nameof(ResolvableObject.ResolvableMethod)));
-        await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+        await Assert.That(member.State).IsEqualTo(MemberState.Deferred);
 
         member.Evaluate();
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
             await Assert.That(member.Value.RawValue).IsEqualTo("Resolved");
             await Assert.That(member.Value.Description).IsEqualTo("Value description");
         }
@@ -348,12 +348,12 @@ public sealed class MethodEvaluationTests
 
         // Assert
         var member = result.Members.First(member => member.Name.StartsWith(nameof(ResolvableObject.ContextMethod)));
-        await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+        await Assert.That(member.State).IsEqualTo(MemberState.Deferred);
 
         member.Evaluate();
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
             await Assert.That(member.Value.RawValue).IsEqualTo("Test context");
         }
     }
@@ -372,7 +372,7 @@ public sealed class MethodEvaluationTests
         // Assert
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(member.State).IsEqualTo(MemberState.Failed);
             await Assert.That(member.Value.RawValue).IsTypeOf<InvalidOperationException>();
             await Assert.That(member.Value.TypeName).Contains(nameof(Exception));
         }
@@ -396,7 +396,7 @@ public sealed class MethodEvaluationTests
 
         // Assert
         var member = result.Members.First(member => member.Name == nameof(RedirectReturningObject.GetValue));
-        await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+        await Assert.That(member.State).IsEqualTo(MemberState.Deferred);
 
         member.Evaluate();
         using (Assert.Multiple())
@@ -421,8 +421,8 @@ public sealed class MethodEvaluationTests
         // Assert
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
-            await Assert.That(member.Evaluator).IsNotNull();
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
+            await Assert.That(member.CanEvaluate).IsTrue();
             await Assert.That(member.Value.RawValue).IsEqualTo("Text");
         }
     }
@@ -442,8 +442,8 @@ public sealed class MethodEvaluationTests
         // Assert
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
-            await Assert.That(member.Evaluator).IsNotNull();
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
+            await Assert.That(member.CanEvaluate).IsTrue();
             await Assert.That(member.Value.RawValue).IsEqualTo("Text");
         }
     }
@@ -460,8 +460,8 @@ public sealed class MethodEvaluationTests
         // Assert
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
-            await Assert.That(member.Evaluator).IsNotNull();
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
+            await Assert.That(member.CanEvaluate).IsTrue();
             await Assert.That(member.Value.RawValue).IsEqualTo(0);
         }
 
@@ -486,10 +486,10 @@ public sealed class MethodEvaluationTests
         var member = deserialized!.Members.First(member => member.Name == nameof(EvaluableObject.GetText));
         using (Assert.Multiple())
         {
-            await Assert.That(json).Contains($"\"{nameof(DecomposedMember.EvaluationPolicy)}\": 1");
-            await Assert.That(json).DoesNotContain(nameof(DecomposedMember.Evaluator));
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
-            await Assert.That(member.Evaluator).IsNull();
+            await Assert.That(json).Contains($"\"{nameof(DecomposedMember.State)}\": 3");
+            await Assert.That(json).DoesNotContain(nameof(DecomposedMember.CanEvaluate));
+            await Assert.That(member.State).IsEqualTo(MemberState.Deferred);
+            await Assert.That(member.CanEvaluate).IsFalse();
             await Assert.That(member.Value.TypeName).IsEqualTo(nameof(String));
         }
     }

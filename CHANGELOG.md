@@ -7,7 +7,8 @@
 - The descriptor of an interface configures the members of every type in the hierarchy that implements the interface.
 - Added `DecomposedMember.MemberInfo`, the reflection data of a member. It contains the declared type of a member whose value is `null`.
 - Added `DecomposeOptions.DeferEvaluation`. The option lists the members of an object without calling them. `DecomposedMember.Evaluate()` evaluates one member.
-- Added `MemberEvaluationPolicy.Pending`, the state of a listed member that the engine evaluates without `DeferEvaluation`.
+- Added `MemberState.Pending`, the state of a listed member that the engine evaluates without `DeferEvaluation`.
+- Added `MemberState.Failed`, the state of a member that threw an exception. A member that returned an exception is `Evaluated`.
 - Added `DecomposeOptions.MaxItems`, the maximum number of items that the engine reads from a collection. `DecomposedObject.HasMoreItems` tells whether the collection has more items.
 - Added `MemberPath` and the overloads of `LookupComposer.DecomposeMembers` that read only the members on the paths, for example `GetLayers()[0].Width`.
 - Added `Descriptor.Aliases`, the other names of an object. The step `["Glass"]` of a path selects an item by its name or by an alias.
@@ -27,6 +28,8 @@
 ## Breaking changes
 
 - `DecomposeOptions.Descriptors` of the type `DescriptorMap` replaces `DecomposeOptions.TypeResolver`. Register each branch of the `switch` expression with `DescriptorMapBuilder.Add<T>` and combine the set with `SystemDescriptors.Default`.
+- `MemberState` replaces `MemberEvaluationPolicy`. `DecomposedMember.State` replaces `DecomposedMember.EvaluationPolicy`. The states have other numbers in JSON.
+- `DecomposedMember.CanEvaluate` replaces the check `Evaluator is not null`. The property `Evaluator` is deleted.
 - The descriptor of an interface or of `object` adds an extension only to the first type in the hierarchy that it matches. The extension also appeared in each derived type.
 - The result contains the `Name` of a descriptor unchanged. The engine replaced a `Name` that starts with the namespace of the described type with the type name. If the type doesn't override `ToString()`, set `Name` to `null` instead of `value.ToString()`.
 

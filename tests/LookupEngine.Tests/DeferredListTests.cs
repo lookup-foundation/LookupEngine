@@ -32,7 +32,7 @@ public sealed class DeferredListTests
         {
             await Assert.That(value.GetGetterCalls()).IsEqualTo(0);
             await Assert.That(properties).Count().IsEqualTo(propertyCount);
-            await Assert.That(properties).All(static member => member is { EvaluationPolicy: MemberEvaluationPolicy.Pending, Value.TypeName: nameof(Int32) });
+            await Assert.That(properties).All(static member => member is { State: MemberState.Pending, Value.TypeName: nameof(Int32) });
         }
     }
 
@@ -53,7 +53,7 @@ public sealed class DeferredListTests
         {
             await Assert.That(value.GetGetterCalls()).IsEqualTo(1);
             await Assert.That(evaluatedMember.Value.RawValue).IsEqualTo(1);
-            await Assert.That(members.Where(static member => member.EvaluationPolicy == MemberEvaluationPolicy.Evaluated)).IsEquivalentTo([evaluatedMember]);
+            await Assert.That(members.Where(static member => member.State == MemberState.Evaluated)).IsEquivalentTo([evaluatedMember]);
         }
     }
 
@@ -76,20 +76,20 @@ public sealed class DeferredListTests
     }
 
     [Test]
-    [Arguments(nameof(DescribedObject.Field), MemberEvaluationPolicy.Evaluated, MemberEvaluationPolicy.Pending)]
-    [Arguments(nameof(DescribedObject.Property), MemberEvaluationPolicy.Evaluated, MemberEvaluationPolicy.Pending)]
-    [Arguments(nameof(DescribedObject.ResolvedProperty), MemberEvaluationPolicy.Evaluated, MemberEvaluationPolicy.Pending)]
-    [Arguments(nameof(DescribedObject.DeferredProperty), MemberEvaluationPolicy.Deferred, MemberEvaluationPolicy.Deferred)]
-    [Arguments(nameof(DescribedObject.Method), MemberEvaluationPolicy.Evaluated, MemberEvaluationPolicy.Pending)]
-    [Arguments(nameof(DescribedObject.EvaluatedMethod), MemberEvaluationPolicy.Evaluated, MemberEvaluationPolicy.Pending)]
-    [Arguments(nameof(DescribedObject.MethodOutsidePolicy), MemberEvaluationPolicy.Deferred, MemberEvaluationPolicy.Deferred)]
-    [Arguments(nameof(DescribedObject.DeferredMethod), MemberEvaluationPolicy.Deferred, MemberEvaluationPolicy.Deferred)]
-    [Arguments(nameof(DescribedObject.DisabledMethod), MemberEvaluationPolicy.Disabled, MemberEvaluationPolicy.Disabled)]
-    [Arguments("MethodWithParameter (Int32)", MemberEvaluationPolicy.Unsupported, MemberEvaluationPolicy.Unsupported)]
-    [Arguments("Extension", MemberEvaluationPolicy.Evaluated, MemberEvaluationPolicy.Pending)]
-    [Arguments("DeferredExtension", MemberEvaluationPolicy.Deferred, MemberEvaluationPolicy.Deferred)]
-    [Arguments("DisabledExtension", MemberEvaluationPolicy.Disabled, MemberEvaluationPolicy.Disabled)]
-    public async Task DecomposeMembers_EveryMemberKind_ReturnsStateOfPolicyAndDescriptor(string name, MemberEvaluationPolicy stateWithoutOption, MemberEvaluationPolicy stateWithOption)
+    [Arguments(nameof(DescribedObject.Field), MemberState.Evaluated, MemberState.Pending)]
+    [Arguments(nameof(DescribedObject.Property), MemberState.Evaluated, MemberState.Pending)]
+    [Arguments(nameof(DescribedObject.ResolvedProperty), MemberState.Evaluated, MemberState.Pending)]
+    [Arguments(nameof(DescribedObject.DeferredProperty), MemberState.Deferred, MemberState.Deferred)]
+    [Arguments(nameof(DescribedObject.Method), MemberState.Evaluated, MemberState.Pending)]
+    [Arguments(nameof(DescribedObject.EvaluatedMethod), MemberState.Evaluated, MemberState.Pending)]
+    [Arguments(nameof(DescribedObject.MethodOutsidePolicy), MemberState.Deferred, MemberState.Deferred)]
+    [Arguments(nameof(DescribedObject.DeferredMethod), MemberState.Deferred, MemberState.Deferred)]
+    [Arguments(nameof(DescribedObject.DisabledMethod), MemberState.Disabled, MemberState.Disabled)]
+    [Arguments("MethodWithParameter (Int32)", MemberState.Unsupported, MemberState.Unsupported)]
+    [Arguments("Extension", MemberState.Evaluated, MemberState.Pending)]
+    [Arguments("DeferredExtension", MemberState.Deferred, MemberState.Deferred)]
+    [Arguments("DisabledExtension", MemberState.Disabled, MemberState.Disabled)]
+    public async Task DecomposeMembers_EveryMemberKind_ReturnsStateOfPolicyAndDescriptor(string name, MemberState stateWithoutOption, MemberState stateWithOption)
     {
         // Arrange
         var value = new DescribedObject();
@@ -105,8 +105,8 @@ public sealed class DeferredListTests
         using (Assert.Multiple())
         {
             await Assert.That(value.Calls).IsEmpty();
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(stateWithOption);
-            await Assert.That(eagerMember.EvaluationPolicy).IsEqualTo(stateWithoutOption);
+            await Assert.That(member.State).IsEqualTo(stateWithOption);
+            await Assert.That(eagerMember.State).IsEqualTo(stateWithoutOption);
         }
     }
 
@@ -126,10 +126,10 @@ public sealed class DeferredListTests
         var member = deserialized!.Members.Single(static member => member.Name == nameof(RecordObject.Counted));
         using (Assert.Multiple())
         {
-            await Assert.That(json).Contains($"\"{nameof(DecomposedMember.EvaluationPolicy)}\":\"Pending\"");
-            await Assert.That(JsonSerializer.Serialize(result)).Contains($"\"{nameof(DecomposedMember.EvaluationPolicy)}\":4");
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Pending);
-            await Assert.That(member.Evaluator).IsNull();
+            await Assert.That(json).Contains($"\"{nameof(DecomposedMember.State)}\":\"Pending\"");
+            await Assert.That(JsonSerializer.Serialize(result)).Contains($"\"{nameof(DecomposedMember.State)}\":2");
+            await Assert.That(member.State).IsEqualTo(MemberState.Pending);
+            await Assert.That(member.CanEvaluate).IsFalse();
         }
     }
 
@@ -143,14 +143,14 @@ public sealed class DeferredListTests
 
         // Act
         var members = LookupComposer.DecomposeMembers(new DescribedObject(), options);
-        foreach (var member in members.Where(static member => member.Evaluator is not null))
+        foreach (var member in members.Where(static member => member.CanEvaluate))
         {
             member.Evaluate();
         }
 
         // Assert
         var eagerMembers = LookupComposer.DecomposeMembers(new DescribedObject(), eagerOptions);
-        foreach (var member in eagerMembers.Where(static member => member.EvaluationPolicy == MemberEvaluationPolicy.Deferred))
+        foreach (var member in eagerMembers.Where(static member => member.State == MemberState.Deferred))
         {
             member.Evaluate();
         }
@@ -159,7 +159,7 @@ public sealed class DeferredListTests
     }
 
     [Test]
-    public async Task DecomposeMembers_DisabledAndUnsupportedMembers_HaveNoEvaluator()
+    public async Task DecomposeMembers_DisabledAndUnsupportedMembers_CannotBeEvaluated()
     {
         // Arrange
         var options = CreateOptions();
@@ -168,13 +168,13 @@ public sealed class DeferredListTests
         var members = LookupComposer.DecomposeMembers(new DescribedObject(), options);
 
         // Assert
-        var disabledMembers = members.Where(static member => member.EvaluationPolicy == MemberEvaluationPolicy.Disabled).ToArray();
-        var unsupportedMembers = members.Where(static member => member.EvaluationPolicy == MemberEvaluationPolicy.Unsupported).ToArray();
+        var disabledMembers = members.Where(static member => member.State == MemberState.Disabled).ToArray();
+        var unsupportedMembers = members.Where(static member => member.State == MemberState.Unsupported).ToArray();
         using (Assert.Multiple())
         {
             await Assert.That(disabledMembers.Select(static member => member.Name)).IsEquivalentTo([nameof(DescribedObject.DisabledMethod), "DisabledExtension"]);
             await Assert.That(unsupportedMembers.Select(static member => member.Name)).IsEquivalentTo([$"{nameof(DescribedObject.MethodWithParameter)} (Int32)"]);
-            await Assert.That(disabledMembers.Concat(unsupportedMembers)).All(static member => member.Evaluator is null);
+            await Assert.That(disabledMembers.Concat(unsupportedMembers)).All(static member => !member.CanEvaluate);
         }
     }
 
@@ -192,7 +192,7 @@ public sealed class DeferredListTests
         using (Assert.Multiple())
         {
             await Assert.That(items.Select(static member => member.Value.Name)).IsEquivalentTo(["10", "20"], CollectionOrdering.Matching);
-            await Assert.That(items).All(static member => member is { EvaluationPolicy: MemberEvaluationPolicy.Evaluated, Evaluator: null });
+            await Assert.That(items).All(static member => member is { State: MemberState.Evaluated, CanEvaluate: false });
         }
     }
 
@@ -207,7 +207,7 @@ public sealed class DeferredListTests
 
         // Assert
         var member = result.Members.Single(static member => member.Name == nameof(DateTime.Now));
-        await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Pending);
+        await Assert.That(member.State).IsEqualTo(MemberState.Pending);
     }
 
     [Test]
@@ -227,13 +227,13 @@ public sealed class DeferredListTests
         // Act
         var members = LookupComposer.DecomposeMembers(new RecordObject(), options);
         var extension = members.Single(static member => member.Name == "Version");
-        var policy = extension.EvaluationPolicy;
+        var policy = extension.State;
         extension.Evaluate();
 
         // Assert
         using (Assert.Multiple())
         {
-            await Assert.That(policy).IsEqualTo(MemberEvaluationPolicy.Pending);
+            await Assert.That(policy).IsEqualTo(MemberState.Pending);
             await Assert.That(extension.Value.RawValue).IsEqualTo(7);
         }
     }
@@ -253,9 +253,9 @@ public sealed class DeferredListTests
         };
     }
 
-    private static (string Name, object? Value, MemberEvaluationPolicy Policy, int Depth) DescribeMember(DecomposedMember member)
+    private static (string Name, object? Value, MemberState Policy, int Depth) DescribeMember(DecomposedMember member)
     {
-        return (member.Name, member.Value.RawValue, member.EvaluationPolicy, member.Depth);
+        return (member.Name, member.Value.RawValue, member.State, member.Depth);
     }
 }
 

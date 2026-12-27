@@ -24,14 +24,14 @@ namespace LookupEngine.Abstractions.Configuration;
 public struct ExtensionBuilder
 {
     private readonly string _name;
-    private readonly Action<string, MemberAttributes, Func<object?>, MemberEvaluationPolicy?> _registerCallback;
-    private readonly Action<string, MemberAttributes, MemberEvaluationPolicy> _registerResultCallback;
+    private readonly Action<string, MemberAttributes, Func<object?>, MemberState?> _registerCallback;
+    private readonly Action<string, MemberAttributes, MemberState> _registerResultCallback;
     private MemberAttributes _attributes = MemberAttributes.Extension;
 
     /// <summary>
     ///     Initializes the builder with the extension name and the engine registration callbacks.
     /// </summary>
-    public ExtensionBuilder(string name, Action<string, MemberAttributes, Func<object?>, MemberEvaluationPolicy?> registerCallback, Action<string, MemberAttributes, MemberEvaluationPolicy> registerResultCallback)
+    public ExtensionBuilder(string name, Action<string, MemberAttributes, Func<object?>, MemberState?> registerCallback, Action<string, MemberAttributes, MemberState> registerResultCallback)
     {
         _name = name;
         _registerCallback = registerCallback;
@@ -85,7 +85,7 @@ public struct ExtensionBuilder
     /// <param name="handler">Returns the resolved value for this extension.</param>
     public readonly void Defer(Func<IVariant> handler)
     {
-        _registerCallback(_name, _attributes, handler, MemberEvaluationPolicy.Deferred);
+        _registerCallback(_name, _attributes, handler, MemberState.Deferred);
     }
 
     /// <summary>
@@ -94,7 +94,7 @@ public struct ExtensionBuilder
     /// <param name="handler">Returns the resolved value for this extension.</param>
     public readonly void Defer(Func<object?> handler)
     {
-        _registerCallback(_name, _attributes, handler, MemberEvaluationPolicy.Deferred);
+        _registerCallback(_name, _attributes, handler, MemberState.Deferred);
     }
 
     /// <summary>
@@ -107,7 +107,7 @@ public struct ExtensionBuilder
         {
             handler.Invoke();
             return null;
-        }, MemberEvaluationPolicy.Deferred);
+        }, MemberState.Deferred);
     }
 
     /// <summary>
@@ -115,7 +115,7 @@ public struct ExtensionBuilder
     /// </summary>
     public readonly void NotSupported()
     {
-        _registerResultCallback(_name, _attributes, MemberEvaluationPolicy.Unsupported);
+        _registerResultCallback(_name, _attributes, MemberState.Unsupported);
     }
 
     /// <summary>
@@ -123,6 +123,6 @@ public struct ExtensionBuilder
     /// </summary>
     public readonly void Disable()
     {
-        _registerResultCallback(_name, _attributes, MemberEvaluationPolicy.Disabled);
+        _registerResultCallback(_name, _attributes, MemberState.Disabled);
     }
 }

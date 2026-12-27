@@ -35,7 +35,7 @@ public partial class LookupComposer
             }
 
             var parameters = member.CanRead ? member.GetMethod!.GetParameters() : [];
-            FindConfiguration(member.Name, parameters, out var handler, out var evaluationOverride, out var conditionFailure);
+            FindConfiguration(member.Name, parameters, out var handler, out var configuredState, out var conditionFailure);
 
             if (conditionFailure is not null)
             {
@@ -43,7 +43,7 @@ public partial class LookupComposer
                 continue;
             }
 
-            if (evaluationOverride == MemberEvaluationPolicy.Disabled)
+            if (configuredState == MemberState.Disabled)
             {
                 DecomposedMembers.Add(CreateDisabledMember(member, member.PropertyType, parameters));
                 continue;
@@ -80,20 +80,20 @@ public partial class LookupComposer
                 continue;
             }
 
-            if (evaluationOverride == MemberEvaluationPolicy.Deferred)
+            if (configuredState == MemberState.Deferred)
             {
-                DecomposedMembers.Add(CreateDeferredMember(member, member.PropertyType, parameters, handler, MemberEvaluationPolicy.Deferred));
+                DecomposedMembers.Add(CreateDeferredMember(member, member.PropertyType, parameters, handler, MemberState.Deferred));
                 continue;
             }
 
             if (_options.DeferEvaluation)
             {
-                DecomposedMembers.Add(CreateDeferredMember(member, member.PropertyType, parameters, handler, MemberEvaluationPolicy.Pending));
+                DecomposedMembers.Add(CreateDeferredMember(member, member.PropertyType, parameters, handler, MemberState.Pending));
                 continue;
             }
 
-            TryEvaluate(member, handler, out var value);
-            DecomposedMembers.Add(CreateEvaluatedMember(value, member, parameters, handler));
+            var state = Evaluate(member, handler, out var value);
+            DecomposedMembers.Add(CreateEvaluatedMember(value, state, member, parameters, handler));
         }
     }
 }

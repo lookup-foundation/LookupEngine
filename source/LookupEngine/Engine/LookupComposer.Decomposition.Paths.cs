@@ -61,7 +61,7 @@ public partial class LookupComposer
             }
             else if (step.Step.Key is not null && step.Step.Key == parent.Variant?.Description)
             {
-                CompleteStep(step, parent.Result!, isEvaluated: true);
+                CompleteStep(step, parent.Result!);
             }
             else
             {
@@ -143,20 +143,20 @@ public partial class LookupComposer
 
         if ((conditionFailure ?? _declaringDescriptorFailure) is { } failure)
         {
-            CompleteStep(step, CreateUnconfiguredMember(member, parameters, failure), isEvaluated: false);
+            CompleteStep(step, CreateUnconfiguredMember(member, parameters, failure));
             return true;
         }
 
         if (isDisabled)
         {
             var returnType = member is PropertyInfo property ? property.PropertyType : ((MethodInfo)member).ReturnType;
-            CompleteStep(step, CreateDisabledMember(member, returnType, parameters), isEvaluated: true);
+            CompleteStep(step, CreateDisabledMember(member, returnType, parameters));
             return true;
         }
 
-        var isEvaluated = TryEvaluate(member, handler, out var value);
+        var state = Evaluate(member, handler, out var value);
         step.Variant = value as IVariant;
-        CompleteStep(step, CreateEvaluatedMember(value, member, parameters, handler), isEvaluated);
+        CompleteStep(step, CreateEvaluatedMember(value, state, member, parameters, handler));
         return true;
     }
 
@@ -192,8 +192,8 @@ public partial class LookupComposer
                     continue;
             }
 
-            FindConfiguration(name, parameters, out var handler, out var evaluationOverride, out var conditionFailure);
-            var isDisabled = evaluationOverride == MemberEvaluationPolicy.Disabled;
+            FindConfiguration(name, parameters, out var handler, out var configuredState, out var conditionFailure);
+            var isDisabled = configuredState == MemberState.Disabled;
             if (!isReadable && handler is null && !isDisabled && conditionFailure is null)
             {
                 continue;
@@ -226,7 +226,7 @@ public partial class LookupComposer
 
         foreach (var registration in _extensionRegistrations)
         {
-            var (name, attributes, handler, evaluationPolicy) = registration;
+            var (name, attributes, handler, configuredState) = registration;
             if (name != step.Step.Member || !IsIncluded(registration))
             {
                 continue;
@@ -235,13 +235,13 @@ public partial class LookupComposer
             SetHierarchyLevel(objectTypeHierarchy, GetExtensionLevel(objectTypeHierarchy, level));
             if (handler is null)
             {
-                CompleteStep(step, CreateExtensionResultMember(name, attributes, evaluationPolicy), isEvaluated: true);
+                CompleteStep(step, CreateExtensionResultMember(name, attributes, configuredState));
             }
             else
             {
-                var isEvaluated = TryEvaluate(handler, out var value);
+                var state = Evaluate(handler, out var value);
                 step.Variant = value as IVariant;
-                CompleteStep(step, CreateExtensionMember(value, name, attributes, handler), isEvaluated);
+                CompleteStep(step, CreateExtensionMember(value, state, name, attributes, handler));
             }
 
             SetHierarchyLevel(objectTypeHierarchy, level);
@@ -293,7 +293,7 @@ public partial class LookupComposer
         // The members of an item can change the collection, so its enumeration ends before them.
         foreach (var (step, item) in selectedItems)
         {
-            CompleteStep(step, item, isEvaluated: true);
+            CompleteStep(step, item);
         }
 
         foreach (var step in steps)
@@ -347,7 +347,7 @@ public partial class LookupComposer
                 }
 
                 value ??= CreateRuntimeValue(nameof(IEnumerable), item);
-                member ??= CreateEnumerableMember(value, index);
+                member ??= CreateEnumerableMember(value, index, MemberState.Evaluated);
                 step.Variant = item as IVariant;
                 selectedItems.Add((step, member));
                 remainingSteps.RemoveAt(i);
@@ -412,7 +412,7 @@ public partial class LookupComposer
     /// <summary>
     ///     Set the selected member as the result of the step and decompose the next steps from its value
     /// </summary>
-    private void CompleteStep(MemberPathNode step, DecomposedMember member, bool isEvaluated)
+    private void CompleteStep(MemberPathNode step, DecomposedMember member)
     {
         step.Result = member;
         if (step.Children.Count == 0)
@@ -420,19 +420,20 @@ public partial class LookupComposer
             return;
         }
 
-        if (!isEvaluated)
-        {
-            step.FailChildren(CreateFailedMember(member, member.Value));
-            return;
-        }
-
-        if (member is { EvaluationPolicy: MemberEvaluationPolicy.Evaluated, Value.RawValue: { } value })
+        if (member is { State: MemberState.Evaluated, Value.RawValue: { } value })
         {
             CreateComposer(value).DecomposeSteps(step);
             return;
         }
 
-        var reason = member.EvaluationPolicy == MemberEvaluationPolicy.Evaluated ? "returned null" : $"has the state {member.EvaluationPolicy}";
+        // The value of a failed member and of a member with a failed configuration is the exception.
+        if (member.Value.RawValue is not null)
+        {
+            step.FailChildren(CreateFailedMember(member, member.Value));
+            return;
+        }
+
+        var reason = member.State == MemberState.Evaluated ? "returned null" : $"has the state {member.State}";
         var exception = new InvalidOperationException($"The step '{step}' {reason}");
         step.FailChildren(CreateFailedMember(member, CreateRuntimeValue(member.Name, exception)));
     }

@@ -32,7 +32,7 @@ public class DecomposeOptions
 
     /// <summary>
     ///     When <see langword="true" />, includes members with
-    ///     <see cref="MemberEvaluationPolicy.Unsupported" /> or <see cref="MemberEvaluationPolicy.Disabled" /> status.
+    ///     <see cref="MemberState.Unsupported" /> or <see cref="MemberState.Disabled" /> status.
     /// </summary>
     public bool IncludeUnsupported { get; set; }
 
@@ -69,8 +69,8 @@ public class DecomposeOptions
     /// <value>Defaults to <see langword="false" />.</value>
     /// <remarks>
     ///     <para>
-    ///         A property, a field, a method, or an extension is <see cref="MemberEvaluationPolicy.Pending" />.
-    ///         If <see cref="EvaluationPolicy" /> or the descriptor defers the member, its state is <see cref="MemberEvaluationPolicy.Deferred" />.
+    ///         A property, a field, a method, or an extension is <see cref="MemberState.Pending" />.
+    ///         If <see cref="EvaluationPolicy" /> or the descriptor defers the member, its state is <see cref="MemberState.Deferred" />.
     ///         <see cref="DecomposedMember.Evaluate" /> evaluates one member.
     ///     </para>
     ///     <para>The option has no effect on disabled members, unsupported members, and the items of a collection.</para>
@@ -114,7 +114,7 @@ public class DecomposeOptions
     ///     <para>
     ///         If the creation of a descriptor throws an exception, <see cref="ObjectDescriptor" /> describes the object.
     ///         <see cref="Descriptor.Description" /> contains the message of the exception.
-    ///         If the creation or <see cref="IDescriptorConfigurator.Configure" /> throws, the members of the described type are <see cref="MemberEvaluationPolicy.Disabled" /> and have the exception as their value.
+    ///         If the creation or <see cref="IDescriptorConfigurator.Configure" /> throws, the members of the described type are <see cref="MemberState.Disabled" /> and have the exception as their value.
     ///     </para>
     /// </remarks>
     public DescriptorMap Descriptors

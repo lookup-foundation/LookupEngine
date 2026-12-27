@@ -27,13 +27,13 @@ namespace LookupEngine.Abstractions.Configuration;
 public struct MemberResolverBuilder<TContext>
 {
     private readonly string _name;
-    private readonly Action<string, Func<ParameterInfo[], bool>?, Func<TContext, object?>?, MemberEvaluationPolicy?> _callback;
+    private readonly Action<string, Func<ParameterInfo[], bool>?, Func<TContext, object?>?, MemberState?> _callback;
     private Func<ParameterInfo[], bool>? _predicate;
 
     /// <summary>
     ///     Initializes the builder with the member name and the engine callback.
     /// </summary>
-    public MemberResolverBuilder(string name, Action<string, Func<ParameterInfo[], bool>?, Func<TContext, object?>?, MemberEvaluationPolicy?> callback)
+    public MemberResolverBuilder(string name, Action<string, Func<ParameterInfo[], bool>?, Func<TContext, object?>?, MemberState?> callback)
     {
         _name = name;
         _callback = callback;
@@ -44,7 +44,7 @@ public struct MemberResolverBuilder<TContext>
     ///     Without this call, the configuration applies to all overloads.
     /// </summary>
     /// <param name="predicate">Evaluated against the runtime parameter list of each overload.</param>
-    /// <remarks>If the predicate throws an exception, the member is <see cref="MemberEvaluationPolicy.Disabled" /> and has the exception as its value.</remarks>
+    /// <remarks>If the predicate throws an exception, the member is <see cref="MemberState.Disabled" /> and has the exception as its value.</remarks>
     public MemberResolverBuilder<TContext> When(Func<ParameterInfo[], bool> predicate)
     {
         _predicate = predicate;
@@ -75,7 +75,7 @@ public struct MemberResolverBuilder<TContext>
     /// </summary>
     public readonly void Defer(Func<TContext, IVariant> handler)
     {
-        _callback(_name, _predicate, handler, MemberEvaluationPolicy.Deferred);
+        _callback(_name, _predicate, handler, MemberState.Deferred);
     }
 
     /// <summary>
@@ -84,7 +84,7 @@ public struct MemberResolverBuilder<TContext>
     /// </summary>
     public readonly void Defer(Func<TContext, object?> handler)
     {
-        _callback(_name, _predicate, handler, MemberEvaluationPolicy.Deferred);
+        _callback(_name, _predicate, handler, MemberState.Deferred);
     }
 
     /// <summary>
@@ -93,7 +93,7 @@ public struct MemberResolverBuilder<TContext>
     /// </summary>
     public readonly void Defer()
     {
-        _callback(_name, _predicate, null, MemberEvaluationPolicy.Deferred);
+        _callback(_name, _predicate, null, MemberState.Deferred);
     }
 
     /// <summary>
@@ -102,7 +102,7 @@ public struct MemberResolverBuilder<TContext>
     /// </summary>
     public readonly void Evaluate(Func<TContext, IVariant> handler)
     {
-        _callback(_name, _predicate, handler, MemberEvaluationPolicy.Evaluated);
+        _callback(_name, _predicate, handler, MemberState.Evaluated);
     }
 
     /// <summary>
@@ -111,7 +111,7 @@ public struct MemberResolverBuilder<TContext>
     /// </summary>
     public readonly void Evaluate(Func<TContext, object?> handler)
     {
-        _callback(_name, _predicate, handler, MemberEvaluationPolicy.Evaluated);
+        _callback(_name, _predicate, handler, MemberState.Evaluated);
     }
 
     /// <summary>
@@ -120,7 +120,7 @@ public struct MemberResolverBuilder<TContext>
     /// </summary>
     public readonly void Evaluate()
     {
-        _callback(_name, _predicate, null, MemberEvaluationPolicy.Evaluated);
+        _callback(_name, _predicate, null, MemberState.Evaluated);
     }
 
     /// <summary>
@@ -128,6 +128,6 @@ public struct MemberResolverBuilder<TContext>
     /// </summary>
     public readonly void Disable()
     {
-        _callback(_name, _predicate, null, MemberEvaluationPolicy.Disabled);
+        _callback(_name, _predicate, null, MemberState.Disabled);
     }
 }

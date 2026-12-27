@@ -138,7 +138,7 @@ public sealed class FailedDescriptorTests
         {
             await Assert.That(result.Description).IsNull();
             await Assert.That(baseMembers.Select(static member => member.Name)).IsEquivalentTo(["Id", "Number", "Delete", "ToString"]);
-            await Assert.That(baseMembers.All(static member => member is { EvaluationPolicy: MemberEvaluationPolicy.Disabled, Evaluator: null, Value.RawValue: TimeoutException })).IsTrue();
+            await Assert.That(baseMembers.All(static member => member is { State: MemberState.Disabled, CanEvaluate: false, Value.RawValue: TimeoutException })).IsTrue();
             await Assert.That(wall.DeleteCalls).IsEqualTo(0);
         }
     }

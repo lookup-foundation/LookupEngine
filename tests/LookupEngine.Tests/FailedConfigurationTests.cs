@@ -108,7 +108,7 @@ public sealed class FailedConfigurationTests
     private static async Task AssertMembersAreDisabled(List<DecomposedMember> members, Door door)
     {
         await Assert.That(members.Select(static member => member.Name)).IsEquivalentTo([nameof(Door.Height), nameof(Door.Delete)]);
-        await Assert.That(members.All(static member => member is { EvaluationPolicy: MemberEvaluationPolicy.Disabled, Evaluator: null, Value.RawValue: TimeoutException })).IsTrue();
+        await Assert.That(members.All(static member => member is { State: MemberState.Disabled, CanEvaluate: false, Value.RawValue: TimeoutException })).IsTrue();
         await Assert.That(door.DeleteCalls).IsEqualTo(0);
     }
 
