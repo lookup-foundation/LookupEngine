@@ -146,7 +146,13 @@ public partial class LookupComposer : IMemberConfigurator
 
             if (policy == MemberEvaluationPolicy.Deferred)
             {
-                WriteDeferredExtension(name, attributes, handler);
+                WriteDeferredExtension(name, attributes, handler, MemberEvaluationPolicy.Deferred);
+                return;
+            }
+
+            if (_options.DeferEvaluation)
+            {
+                WriteDeferredExtension(name, attributes, handler, MemberEvaluationPolicy.Pending);
                 return;
             }
 

@@ -433,7 +433,9 @@ public sealed class DescriptorMapTests
     public async Task GetDescriptor_TypeOfCollectibleAssembly_AllowsUnload()
     {
         // Arrange
-        var map = SystemDescriptors.Default;
+        var map = new DescriptorMapBuilder()
+            .Add<object?>(static value => new ObjectDescriptor(value))
+            .Build();
 
         // Act
         var assembly = DescribeCollectibleObject(map);
@@ -460,8 +462,8 @@ public sealed class DescriptorMapTests
             await Assert.That(map.GetDescriptor("Text")).IsTypeOf<StringDescriptor>();
             await Assert.That(map.GetDescriptor(new List<int>())).IsTypeOf<EnumerableDescriptor>();
             await Assert.That(map.GetDescriptor(new ArgumentException())).IsTypeOf<ExceptionDescriptor>();
-            await Assert.That(map.GetDescriptor(1)).IsTypeOf<ObjectDescriptor>();
-            await Assert.That(map.GetDescriptor(null)).IsTypeOf<ObjectDescriptor>();
+            await Assert.That(map.GetDescriptor(1)).IsNull();
+            await Assert.That(map.GetDescriptor(null)).IsNull();
         }
     }
 

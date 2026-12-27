@@ -13,6 +13,7 @@
 // UNINTERRUPTED OR ERROR FREE.
 
 using System.Reflection;
+using LookupEngine.Abstractions.Enums;
 
 // ReSharper disable once CheckNamespace
 namespace LookupEngine;
@@ -34,6 +35,12 @@ public partial class LookupComposer
         {
             if (member.IsSpecialName)
             {
+                continue;
+            }
+
+            if (_options.DeferEvaluation)
+            {
+                WriteDeferredMember(member, member.FieldType, [], handler: null, MemberEvaluationPolicy.Pending);
                 continue;
             }
 

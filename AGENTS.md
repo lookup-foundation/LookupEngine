@@ -22,6 +22,7 @@ Interactive object inspectors call the engine on their hot paths.
 * Expose the engine only through the `Decompose`, `DecomposeObject`, and `DecomposeMembers` methods of `LookupComposer`.
 * Build the type hierarchy and the binding flags once for an object. Add the members of the base type first and, in each type, the fields, the properties, the methods, the events, and the extensions. Add the items of a collection last.
 * Resolve the descriptor of each type in the hierarchy separately through `DecomposeOptions.Descriptors`. The `MemberEvaluationPolicy` of a descriptor overrides the `MethodEvaluationPolicy` of the options.
+* Evaluate no member with `DecomposeOptions.DeferEvaluation`. A member that the engine evaluates without this option is `Pending`.
 * Measure each evaluation with `TimeDiagnoser` and `MemoryDiagnoser` inside `try`/`finally` and write the results to the `DecomposedMember`.
 * Throw `EngineException` only for a fault of the engine, never as the value of a member.
 

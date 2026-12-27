@@ -47,13 +47,13 @@ public sealed class DecomposedMember
 
     /// <summary>
     ///     Time elapsed while evaluating this member, in milliseconds.
-    ///     Zero for deferred, disabled, and unsupported members.
+    ///     Zero for pending, deferred, disabled, and unsupported members.
     /// </summary>
     public double ComputationTime { get; set; }
 
     /// <summary>
     ///     Bytes allocated on the managed heap while evaluating this member.
-    ///     Zero for deferred, disabled, and unsupported members.
+    ///     Zero for pending, deferred, disabled, and unsupported members.
     /// </summary>
     public long AllocatedBytes { get; set; }
 
@@ -69,7 +69,7 @@ public sealed class DecomposedMember
 
     /// <summary>
     ///     Engine-provided handle that evaluates this member on demand.
-    ///     Present for deferred and evaluated members; <see langword="null" /> for disabled and unsupported members.
+    ///     Present for pending, deferred, and evaluated members; <see langword="null" /> for disabled and unsupported members.
     /// </summary>
     [JsonIgnore]
     public Action<DecomposedMember>? Evaluator { get; set; }

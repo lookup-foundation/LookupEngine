@@ -22,6 +22,8 @@ namespace LookupEngine;
 
 public partial class LookupComposer
 {
+    private static readonly ObjectDescriptor UndescribedMembers = new(value: null);
+
     /// <summary>
     ///     Decompose the object instance and its structure
     /// </summary>
@@ -92,7 +94,7 @@ public partial class LookupComposer
         for (var i = objectTypeHierarchy.Count - 1; i >= 0; i--)
         {
             MemberDeclaringType = objectTypeHierarchy[i];
-            MemberDeclaringDescriptor = DescribeValue(Input, MemberDeclaringType);
+            MemberDeclaringDescriptor = DescribeMembers(Input, MemberDeclaringType);
 
             var flags = BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly;
             if (_options.IncludeStaticMembers)
@@ -139,7 +141,7 @@ public partial class LookupComposer
         for (var i = objectTypeHierarchy.Count - 1; i >= 0; i--)
         {
             MemberDeclaringType = objectTypeHierarchy[i];
-            MemberDeclaringDescriptor = DescribeValue(value: null, MemberDeclaringType);
+            MemberDeclaringDescriptor = DescribeMembers(value: null, MemberDeclaringType);
 
             ConfigureMembers();
             DecomposeFields(flags);
@@ -153,13 +155,17 @@ public partial class LookupComposer
         return DecomposedMembers;
     }
 
-    /// <summary>
-    ///     Create the descriptor of the value, or of the members that the type declares
-    /// </summary>
     [Pure]
     private protected Descriptor DescribeValue(object? value, Type? type = null)
     {
         return _options.Descriptors.GetDescriptor(value, type) ?? new ObjectDescriptor(value);
+    }
+
+    [Pure]
+    private Descriptor DescribeMembers(object? value, Type type)
+    {
+        // An ObjectDescriptor of the value calls ToString(). The ToString() of a record reads its members.
+        return _options.Descriptors.GetDescriptor(value, type) ?? UndescribedMembers;
     }
 
     /// <summary>

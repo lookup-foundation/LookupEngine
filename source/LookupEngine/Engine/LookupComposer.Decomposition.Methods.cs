@@ -67,7 +67,13 @@ public partial class LookupComposer
 
             if (!allowEvaluation)
             {
-                WriteDeferredMember(member, member.ReturnType, parameters, handler);
+                WriteDeferredMember(member, member.ReturnType, parameters, handler, MemberEvaluationPolicy.Deferred);
+                continue;
+            }
+
+            if (_options.DeferEvaluation)
+            {
+                WriteDeferredMember(member, member.ReturnType, parameters, handler, MemberEvaluationPolicy.Pending);
                 continue;
             }
 
