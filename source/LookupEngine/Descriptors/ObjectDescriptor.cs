@@ -25,8 +25,16 @@ public sealed class ObjectDescriptor : Descriptor
     ///     Initializes a new instance of the <see cref="ObjectDescriptor" /> class.
     /// </summary>
     /// <param name="value">The object to describe, or <see langword="null" /> for a static type.</param>
+    /// <remarks>If <see cref="object.ToString()" /> of the object throws an exception, <see cref="Descriptor.Name" /> is <see langword="null" />, and the engine shows the type name.</remarks>
     public ObjectDescriptor(object? value)
     {
-        Name = value?.ToString();
+        try
+        {
+            Name = value?.ToString();
+        }
+        catch (Exception)
+        {
+            Name = null;
+        }
     }
 }

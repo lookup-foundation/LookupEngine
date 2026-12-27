@@ -1,3 +1,6 @@
+using System.Collections;
+using TUnit.Assertions.Enums;
+
 namespace LookupEngine.Tests;
 
 /// <summary>
@@ -123,6 +126,81 @@ public sealed class ErrorHandlingTests
             await Assert.That(property2!.Value.RawValue).IsTypeOf<ArgumentException>();
         }
     }
+
+    [Test]
+    public async Task Decompose_ToStringThrows_ReturnsObjectWithTypeName()
+    {
+        // Arrange
+        var value = new FailingTextObject();
+
+        // Act
+        var result = LookupComposer.Decompose(value);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(result.Name).IsEqualTo(result.TypeName);
+            await Assert.That(result.RawValue).IsSameReferenceAs(value);
+            await Assert.That(result.Members.Single(static member => member.Name == nameof(FailingTextObject.Number)).Value.RawValue).IsEqualTo(1);
+        }
+    }
+
+    [Test]
+    public async Task Decompose_ToStringOfPropertyThrows_ReturnsObjectWithTypeName()
+    {
+        // Arrange
+        var holder = new FailingTextHolder();
+
+        // Act
+        var result = LookupComposer.Decompose(holder);
+
+        // Assert
+        var member = result.Members.Single(static member => member.Name == nameof(FailingTextHolder.Value));
+        using (Assert.Multiple())
+        {
+            await Assert.That(member.Value.Name).IsEqualTo(member.Value.TypeName);
+            await Assert.That(member.Value.RawValue).IsSameReferenceAs(holder.Value);
+            await Assert.That(result.Members.Single(static member => member.Name == nameof(FailingTextHolder.Size)).Value.RawValue).IsEqualTo(2);
+        }
+    }
+
+    [Test]
+    public async Task Decompose_ToStringOfItemThrows_ReturnsAllItems()
+    {
+        // Arrange
+        var item = new FailingTextObject();
+
+        // Act
+        var result = LookupComposer.Decompose(new List<object> { "First", item, "Last" });
+
+        // Assert
+        var items = result.Members.Where(static member => member.DeclaringTypeName == nameof(IEnumerable)).ToList();
+        using (Assert.Multiple())
+        {
+            await Assert.That(items.Select(static member => member.Value.RawValue!)).IsEquivalentTo(new object[] { "First", item, "Last" }, CollectionOrdering.Matching);
+            await Assert.That(items[1].Value.Name).IsEqualTo(items[1].Value.TypeName);
+        }
+    }
+
+    [Test]
+    [Arguments(nameof(FailingMessageHolder.Value))]
+    [Arguments(nameof(FailingMessageHolder.Size))]
+    public async Task Decompose_MessageOfExceptionThrows_ReturnsExceptionWithTypeName(string memberName)
+    {
+        // Arrange
+        var holder = new FailingMessageHolder();
+
+        // Act
+        var result = LookupComposer.Decompose(holder);
+
+        // Assert
+        var value = result.Members.Single(member => member.Name == memberName).Value;
+        using (Assert.Multiple())
+        {
+            await Assert.That(value.Name).IsEqualTo(value.TypeName);
+            await Assert.That(value.RawValue).IsSameReferenceAs(holder.Value);
+        }
+    }
 }
 
 // [PublicAPI]
@@ -157,4 +235,34 @@ file sealed class MultipleThrowingObject
 {
     public string ThrowingProperty1 => throw new InvalidOperationException("First exception");
     public string ThrowingProperty2 => throw new ArgumentException("Second exception");
+}
+
+[PublicAPI]
+file sealed class FailingMessageHolder
+{
+    public FailingMessageException Value { get; } = new();
+    public int Size => throw Value;
+}
+
+file sealed class FailingMessageException : Exception
+{
+    public override string Message => throw new TimeoutException();
+}
+
+[PublicAPI]
+file sealed class FailingTextObject
+{
+    public int Number => 1;
+
+    public override string ToString()
+    {
+        throw new TimeoutException();
+    }
+}
+
+[PublicAPI]
+file sealed class FailingTextHolder
+{
+    public FailingTextObject Value { get; } = new();
+    public int Size => 2;
 }
