@@ -22,11 +22,11 @@ namespace LookupEngine;
 public partial class LookupComposer
 {
     /// <summary>
-    ///     Create a fresh composer for deferred member evaluation
+    ///     Create a fresh composer of the object with the same options
     /// </summary>
-    private protected virtual LookupComposer CreateEvaluationComposer()
+    private protected virtual LookupComposer CreateComposer(object value)
     {
-        return new LookupComposer(Input, _options);
+        return new LookupComposer(value, _options);
     }
 
     /// <summary>
@@ -34,19 +34,7 @@ public partial class LookupComposer
     /// </summary>
     internal void EvaluateDeferredMember(DecomposedMember target, MemberInfo member, Func<object?>? handler)
     {
-        object? value;
-        try
-        {
-            value = handler is not null ? EvaluateValue(handler) : EvaluateMember(member);
-        }
-        catch (TargetInvocationException exception)
-        {
-            value = exception.InnerException;
-        }
-        catch (Exception exception)
-        {
-            value = exception;
-        }
+        TryEvaluate(member, handler, out var value);
 
         target.Value = CreateMemberValue(member, value);
         target.ComputationTime = TimeDiagnoser.GetElapsed().TotalMilliseconds;
@@ -59,20 +47,53 @@ public partial class LookupComposer
     /// </summary>
     internal void EvaluateDeferredExtension(DecomposedMember target, string name, Func<object?> handler)
     {
-        object? value;
+        TryEvaluate(handler, out var value);
+
+        target.Value = CreateRuntimeValue(name, value);
+        target.ComputationTime = TimeDiagnoser.GetElapsed().TotalMilliseconds;
+        target.AllocatedBytes = MemoryDiagnoser.GetAllocatedBytes();
+        target.EvaluationPolicy = MemberEvaluationPolicy.Evaluated;
+    }
+
+    /// <summary>
+    ///     Evaluate a member through its handler or by reflection
+    /// </summary>
+    /// <returns><see langword="false" /> if the member threw the exception that <paramref name="value" /> contains.</returns>
+    private bool TryEvaluate(MemberInfo member, Func<object?>? handler, out object? value)
+    {
         try
         {
-            value = EvaluateValue(handler);
+            value = handler is not null ? EvaluateValue(handler) : EvaluateMember(member);
+            return true;
+        }
+        catch (TargetInvocationException exception)
+        {
+            value = exception.InnerException;
         }
         catch (Exception exception)
         {
             value = exception;
         }
 
-        target.Value = CreateRuntimeValue(name, value);
-        target.ComputationTime = TimeDiagnoser.GetElapsed().TotalMilliseconds;
-        target.AllocatedBytes = MemoryDiagnoser.GetAllocatedBytes();
-        target.EvaluationPolicy = MemberEvaluationPolicy.Evaluated;
+        return false;
+    }
+
+    /// <summary>
+    ///     Evaluate an extension through its handler
+    /// </summary>
+    /// <returns><see langword="false" /> if the handler threw the exception that <paramref name="value" /> contains.</returns>
+    private bool TryEvaluate(Func<object?> handler, out object? value)
+    {
+        try
+        {
+            value = EvaluateValue(handler);
+            return true;
+        }
+        catch (Exception exception)
+        {
+            value = exception;
+            return false;
+        }
     }
 
     /// <summary>

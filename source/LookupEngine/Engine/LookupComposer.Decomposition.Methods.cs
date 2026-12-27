@@ -43,7 +43,7 @@ public partial class LookupComposer
 
             if (evaluationOverride == MemberEvaluationPolicy.Disabled)
             {
-                WriteDisabledMember(member, member.ReturnType, parameters);
+                DecomposedMembers.Add(CreateDisabledMember(member, member.ReturnType, parameters));
                 continue;
             }
 
@@ -54,7 +54,7 @@ public partial class LookupComposer
                     continue;
                 }
 
-                WriteUnsupportedMember(member, member.ReturnType, parameters);
+                DecomposedMembers.Add(CreateUnsupportedMember(member, member.ReturnType, parameters));
                 continue;
             }
 
@@ -67,25 +67,12 @@ public partial class LookupComposer
 
             if (!allowEvaluation)
             {
-                WriteDeferredMember(member, member.ReturnType, parameters, handler);
+                DecomposedMembers.Add(CreateDeferredMember(member, member.ReturnType, parameters, handler));
                 continue;
             }
 
-            object? value;
-            try
-            {
-                value = handler is not null ? EvaluateValue(handler) : EvaluateValue(member);
-            }
-            catch (TargetInvocationException exception)
-            {
-                value = exception.InnerException;
-            }
-            catch (Exception exception)
-            {
-                value = exception;
-            }
-
-            WriteDecompositionMember(value, member, parameters, target => CreateEvaluationComposer().EvaluateDeferredMember(target, member, handler));
+            TryEvaluate(member, handler, out var value);
+            DecomposedMembers.Add(CreateEvaluatedMember(value, member, parameters, handler));
         }
     }
 }

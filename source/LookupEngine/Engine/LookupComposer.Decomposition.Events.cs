@@ -22,7 +22,7 @@ public partial class LookupComposer
 #if NETFRAMEWORK
             // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract
 #endif
-            WriteEventMember(ReflexionFormater.FormatTypeName(member.EventHandlerType ?? typeof(object)), member);
+            DecomposedMembers.Add(CreateEventMember(ReflexionFormater.FormatTypeName(member.EventHandlerType ?? typeof(object)), member));
         }
     }
 }

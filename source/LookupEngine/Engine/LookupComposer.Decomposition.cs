@@ -109,7 +109,7 @@ public partial class LookupComposer
             DecomposeProperties(flags);
             DecomposeMethods(flags);
             DecomposeEvents(flags);
-            FlushExtensions(hasNextLevel: i > 0);
+            DecomposeExtensions(hasNextLevel: i > 0);
 
             _depth--;
         }
@@ -144,7 +144,7 @@ public partial class LookupComposer
             DecomposeFields(flags);
             DecomposeProperties(flags);
             DecomposeMethods(flags);
-            FlushExtensions(hasNextLevel: i > 0);
+            DecomposeExtensions(hasNextLevel: i > 0);
 
             _depth--;
         }

@@ -19,10 +19,10 @@ namespace LookupEngine;
 public partial class LookupComposer<TContext>
 {
     /// <summary>
-    ///     Create a fresh in-context composer for deferred member evaluation
+    ///     Create a fresh in-context composer of the object with the same options
     /// </summary>
-    private protected override LookupComposer CreateEvaluationComposer()
+    private protected override LookupComposer CreateComposer(object value)
     {
-        return new LookupComposer<TContext>(Input, _options);
+        return new LookupComposer<TContext>(value, _options);
     }
 }
