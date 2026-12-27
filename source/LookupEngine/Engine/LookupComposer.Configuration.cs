@@ -86,7 +86,7 @@ public partial class LookupComposer : IMemberConfigurator
     /// </summary>
     /// <remarks>
     ///     The descriptor of an interface or of <see cref="object" /> configures several hierarchy levels.
-    ///     Its extension is added only at the first of them.
+    ///     The result contains its extension only at the first of them.
     /// </remarks>
     private void DecomposeExtensions(bool hasNextLevel)
     {
@@ -145,9 +145,14 @@ public partial class LookupComposer : IMemberConfigurator
             return CreateExtensionResultMember(name, attributes, evaluationPolicy);
         }
 
-        if (_options.DeferEvaluation || evaluationPolicy == MemberEvaluationPolicy.Deferred)
+        if (evaluationPolicy == MemberEvaluationPolicy.Deferred)
         {
-            return CreateDeferredExtension(name, attributes, handler);
+            return CreateDeferredExtension(name, attributes, handler, MemberEvaluationPolicy.Deferred);
+        }
+
+        if (_options.DeferEvaluation)
+        {
+            return CreateDeferredExtension(name, attributes, handler, MemberEvaluationPolicy.Pending);
         }
 
         return EvaluateExtension(name, attributes, handler, out _);

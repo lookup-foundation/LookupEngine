@@ -59,7 +59,7 @@ public sealed class ItemLimitTests
     }
 
     [Test]
-    public async Task Decompose_LimitOfZero_LeavesCollectionUnread()
+    public async Task Decompose_LimitOfZero_DoesNotReadCollection()
     {
         // Arrange
         var collection = new CountedCollection(itemCount: null);
@@ -113,7 +113,7 @@ public sealed class ItemLimitTests
     }
 
     [Test]
-    public async Task MaxItems_NegativeValue_ThrowsAndKeepsLimit()
+    public async Task MaxItems_NegativeValue_ThrowsWithoutChangingLimit()
     {
         // Arrange
         var options = new DecomposeOptions { MaxItems = 5 };
@@ -128,7 +128,7 @@ public sealed class ItemLimitTests
     }
 
     [Test]
-    public async Task Serialize_LimitedCollection_KeepsHasMoreItems()
+    public async Task Serialize_LimitedCollection_RestoresHasMoreItems()
     {
         // Arrange
         var options = new DecomposeOptions { MaxItems = 1 };

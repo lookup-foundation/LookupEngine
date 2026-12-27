@@ -98,9 +98,9 @@ public partial class LookupComposer
     /// <returns>One member for each path, in the order of <paramref name="paths" />. Paths with the same result share one member.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="paths" /> or one of the paths is <see langword="null" />.</exception>
     /// <remarks>
-    ///     <para>The <paramref name="options" /> that include members in a decomposition apply to each object on the way, such as <see cref="DecomposeOptions.IncludePrivateMembers" /> and <see cref="DecomposeOptions.EnableExtensions" />. If several types of the hierarchy declare the member, the path selects the member of the most derived type.</para>
-    ///     <para>The engine evaluates each selected member once, regardless of <see cref="DecomposeOptions.EvaluationPolicy" />, <see cref="DecomposeOptions.DeferEvaluation" />, and a deferral by a descriptor. A disabled member keeps its state.</para>
-    ///     <para>If a path ends before its last step, the result is the step at which it ended, and its value is an exception:</para>
+    ///     <para>The <paramref name="options" /> that include members in a decomposition apply to each object on the path, for example <see cref="DecomposeOptions.IncludePrivateMembers" />. If several types of the hierarchy declare the member, the path selects the member of the most derived type.</para>
+    ///     <para>The engine evaluates each selected member once, regardless of <see cref="DecomposeOptions.EvaluationPolicy" />, <see cref="DecomposeOptions.DeferEvaluation" />, and a deferral by a descriptor. The engine doesn't evaluate a disabled member.</para>
+    ///     <para>If a path ends before its last step, the result is the step at which it ended. The value of this step is an exception:</para>
     ///     <list type="bullet">
     ///         <item><description><see cref="MissingMemberException" /> if the object doesn't have the member or the item.</description></item>
     ///         <item><description><see cref="InvalidOperationException" /> if the value of the step is <see langword="null" /> or the member is disabled or unsupported.</description></item>

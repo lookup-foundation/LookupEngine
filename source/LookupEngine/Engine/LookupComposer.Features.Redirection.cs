@@ -56,7 +56,7 @@ public partial class LookupComposer
     /// <summary>
     ///     Redirect the value until its descriptor returns no other object
     /// </summary>
-    /// <remarks>If a redirection fails, the last object stays, and the message of the exception describes it.</remarks>
+    /// <remarks>If a redirection throws, the result is the last object with the message of the exception as its description.</remarks>
     private object FollowRedirections(object value, string target, ref Descriptor valueDescriptor, ref string? description)
     {
         for (var redirections = 0; redirections < MaxRedirections; redirections++)

@@ -26,7 +26,7 @@ public interface IDescriptorConfigurator : IDescriptorCollector
     /// <param name="configuration">Builder for registering member handlers, policy overrides, and extensions.</param>
     /// <remarks>
     ///     If the method throws an exception, no part of the configuration applies.
-    ///     The members of the described type are <see cref="LookupEngine.Abstractions.Enums.MemberEvaluationPolicy.Disabled" />, and their value is the exception.
+    ///     The members of the described type are <see cref="LookupEngine.Abstractions.Enums.MemberEvaluationPolicy.Disabled" /> and have the exception as their value.
     /// </remarks>
     void Configure(IMemberConfigurator configuration);
 }

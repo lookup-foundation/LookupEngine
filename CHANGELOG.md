@@ -1,28 +1,30 @@
 # 3.0.0
 
 - `LookupEngine` and `LookupEngine.Abstractions` are published as NuGet packages to GitHub Packages. The packages contain the XML documentation, the debug symbols, and the link to the source.
-- Updated `System.Text.Json` to 10.0.16 on .NET Framework 4.8, which fixes a vulnerability of high severity ([GHSA-mr7c-36pq-2g89](https://github.com/advisories/GHSA-mr7c-36pq-2g89)).
+- Updated `System.Text.Json` to 10.0.16 on .NET Framework 4.8. Version 10.0.12 has a vulnerability of high severity ([GHSA-mr7c-36pq-2g89](https://github.com/advisories/GHSA-mr7c-36pq-2g89)).
 - Added `DescriptorMap`, an immutable set of descriptors. `DescriptorMapBuilder` registers the descriptors by type, and `DescriptorMap.Combine` merges the sets of several packages. For the same type, the later set wins.
 - Added `SystemDescriptors.Default`, the set of the built-in descriptors.
 - The descriptor of an interface configures the members of every type in the hierarchy that implements the interface.
 - Added `DecomposedMember.MemberInfo`, the reflection data of a member. It contains the declared type of a member whose value is `null`.
-- Added `DecomposeOptions.DeferEvaluation`, which lists the members of an object without calling them. `DecomposedMember.Evaluate()` evaluates one member.
-- Added `DecomposeOptions.MaxItems`, the maximum number of items that the engine reads from a collection, and `DecomposedObject.HasMoreItems`, which tells whether the collection has more items.
-- Added `MemberPath` and the overloads of `LookupComposer.DecomposeMembers` that read only the members on the paths, such as `GetLayers()[0].Width`.
-- Added `Descriptor.Aliases`, the other names of an object. A step of a path, such as `["Mark"]`, selects an item by its name or by an alias.
+- Added `DecomposeOptions.DeferEvaluation`. The option lists the members of an object without calling them. `DecomposedMember.Evaluate()` evaluates one member.
+- Added `MemberEvaluationPolicy.Pending`, the state of a listed member that the engine evaluates without `DeferEvaluation`.
+- Added `DecomposeOptions.MaxItems`, the maximum number of items that the engine reads from a collection. `DecomposedObject.HasMoreItems` tells whether the collection has more items.
+- Added `MemberPath` and the overloads of `LookupComposer.DecomposeMembers` that read only the members on the paths, for example `GetLayers()[0].Width`.
+- Added `Descriptor.Aliases`, the other names of an object. The step `["Glass"]` of a path selects an item by its name or by an alias.
 
 ## Fixes
 
 - The result of a collection whose enumeration fails contains its members and the items before the failure. The exception takes the place of the next item. `Decompose` and `DecomposeMembers` threw this exception.
-- An object whose `ToString()` throws an exception stays in the result under its type name, and so does an exception whose `Message` throws. `Decompose` and `DecomposeMembers` threw this exception.
-- An object stays in the result if the creation of its descriptor fails. `Description` contains the message of the exception. The members of a type whose descriptor failed are `Disabled`, and their value is the exception. `Decompose` and `DecomposeMembers` threw this exception.
-- An exception from `Configure` has the same effect, and no part of the configuration applies. An object whose `TryRedirect` throws stays in the result, and `Description` contains the message of the exception.
-- An object stays in the result if `TryRedirect` returns `false` or a `null` substitute. The `result` of a failed redirection replaced the object, and `null` caused a `NullReferenceException`.
+- If `ToString()` of an object or `Message` of an exception throws, the result contains the object under its type name. `Decompose` and `DecomposeMembers` threw this exception.
+- If the creation of a descriptor throws, `ObjectDescriptor` describes the object. `Description` contains the message of the exception. The members of the described type are `Disabled` and have the exception as their value. `Decompose` and `DecomposeMembers` threw this exception.
+- If `Configure` of a descriptor throws, no part of the configuration applies. The members of the described type are `Disabled` and have the exception as their value. `Decompose` and `DecomposeMembers` threw this exception.
+- If `TryRedirect` of a descriptor throws, the result contains the original object. `Description` contains the message of the exception. `Decompose` and `DecomposeMembers` threw this exception.
+- If `TryRedirect` returns `false` or a `null` substitute, the result contains the original object. The `result` of a failed redirection replaced the object. A `null` substitute caused a `NullReferenceException`.
 
 ## Breaking changes
 
 - `DecomposeOptions.Descriptors` of the type `DescriptorMap` replaces `DecomposeOptions.TypeResolver`. Register each branch of the `switch` expression with `DescriptorMapBuilder.Add<T>` and combine the set with `SystemDescriptors.Default`.
-- An extension that one descriptor adds at several levels of the type hierarchy appears once, at the base type.
+- The descriptor of an interface or of `object` adds an extension only to the first type in the hierarchy that it matches. The extension also appeared in each derived type.
 
 # 2.0.6
 

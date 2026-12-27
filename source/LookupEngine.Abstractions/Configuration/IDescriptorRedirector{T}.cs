@@ -29,8 +29,8 @@ public interface IDescriptorRedirector<in TContext>
     /// <param name="result">The substitute object when redirection succeeds.</param>
     /// <returns><see langword="true" /> if a substitute was resolved; otherwise <see langword="false" />.</returns>
     /// <remarks>
-    ///     The described value stays in the result if the method returns <see langword="false" /> or a <see langword="null" /> substitute.
-    ///     It also stays if the method throws an exception, and the message of the exception describes it.
+    ///     If the method returns <see langword="false" /> or a <see langword="null" /> substitute, the result contains the described value.
+    ///     If the method throws an exception, the result contains the described value with the message of the exception as its description.
     /// </remarks>
     bool TryRedirect(string target, TContext context, out object result);
 }

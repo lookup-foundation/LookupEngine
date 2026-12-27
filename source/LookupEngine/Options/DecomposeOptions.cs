@@ -68,8 +68,12 @@ public class DecomposeOptions
     /// </summary>
     /// <value>Defaults to <see langword="false" />.</value>
     /// <remarks>
-    ///     <para>Each property, field, method, and extension is deferred, regardless of <see cref="EvaluationPolicy" /> and the descriptors. <see cref="DecomposedMember.Evaluate" /> evaluates one member.</para>
-    ///     <para>Disabled and unsupported members keep their state. The engine reads the items of a collection.</para>
+    ///     <para>
+    ///         A property, a field, a method, or an extension is <see cref="MemberEvaluationPolicy.Pending" />.
+    ///         If <see cref="EvaluationPolicy" /> or the descriptor defers the member, its state is <see cref="MemberEvaluationPolicy.Deferred" />.
+    ///         <see cref="DecomposedMember.Evaluate" /> evaluates one member.
+    ///     </para>
+    ///     <para>The option has no effect on disabled members, unsupported members, and the items of a collection.</para>
     /// </remarks>
     public bool DeferEvaluation { get; set; }
 
@@ -108,9 +112,9 @@ public class DecomposeOptions
     /// <remarks>
     ///     <para>If the set describes neither an object nor <see cref="object" />, <see cref="ObjectDescriptor" /> describes the object.</para>
     ///     <para>
-    ///         If the creation of a descriptor throws an exception, <see cref="ObjectDescriptor" /> describes the object, and <see cref="Descriptor.Description" /> contains the message of the exception.
-    ///         The members of a type whose descriptor failed are <see cref="MemberEvaluationPolicy.Disabled" />, and their value is the exception.
-    ///         They also have this state if <see cref="IDescriptorConfigurator.Configure" /> throws.
+    ///         If the creation of a descriptor throws an exception, <see cref="ObjectDescriptor" /> describes the object.
+    ///         <see cref="Descriptor.Description" /> contains the message of the exception.
+    ///         If the creation or <see cref="IDescriptorConfigurator.Configure" /> throws, the members of the described type are <see cref="MemberEvaluationPolicy.Disabled" /> and have the exception as their value.
     ///     </para>
     /// </remarks>
     public DescriptorMap Descriptors

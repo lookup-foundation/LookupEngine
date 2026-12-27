@@ -61,7 +61,7 @@ public partial class LookupComposer
             }
             else if (step.Step.Key is not null && step.Step.Key == parent.Result?.Value.Description)
             {
-                // The engine unwraps the only variant of a member, and the variant keeps its description.
+                // The engine unwraps the only variant of a member. The description of the result is the key of the variant.
                 CompleteStep(step, parent.Result, isEvaluated: true);
             }
             else
@@ -317,7 +317,7 @@ public partial class LookupComposer
     /// <summary>
     ///     Move the steps that select an item from the remaining steps to the selected items
     /// </summary>
-    /// <returns>The number of the read items and the failure of the first descriptor that can't provide the names of its item.</returns>
+    /// <returns>The number of the read items and the exception of the first descriptor that failed to return the names of its item.</returns>
     private (int ReadItems, Exception? ItemFailure) SelectItems(IEnumerable enumerable, List<MemberPathNode> remainingSteps, List<(MemberPathNode Step, DecomposedMember Item)> selectedItems)
     {
         var index = 0;

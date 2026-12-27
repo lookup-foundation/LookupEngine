@@ -162,11 +162,11 @@ public sealed class RedirectionTests
     {
         // Arrange
         var link = new Link(static () => throw new TimeoutException("The host deleted the object"));
+        var options = new DecomposeOptions { EnableRedirection = true, Descriptors = LinkDescriptors };
+        var contextOptions = new DecomposeOptions<EngineTestContext> { Context = new EngineTestContext(), EnableRedirection = true, Descriptors = LinkDescriptors };
 
         // Act
-        var result = useContext
-            ? LookupComposer.Decompose(link, new DecomposeOptions<EngineTestContext> { Context = new EngineTestContext(), EnableRedirection = true, Descriptors = LinkDescriptors })
-            : LookupComposer.Decompose(link, new DecomposeOptions { EnableRedirection = true, Descriptors = LinkDescriptors });
+        var result = useContext ? LookupComposer.Decompose(link, contextOptions) : LookupComposer.Decompose(link, options);
 
         // Assert
         using (Assert.Multiple())
