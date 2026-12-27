@@ -1,6 +1,5 @@
 using LookupEngine.Abstractions.Configuration;
 using LookupEngine.Abstractions.Decomposition;
-using LookupEngine.Descriptors;
 using LookupEngine.Options;
 
 namespace LookupEngine.Tests;
@@ -17,14 +16,9 @@ public sealed class ResolverTests
         var data = new ResolvableObject();
         var options = new DecomposeOptions
         {
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    ResolvableObject => new ResolverDescriptor(),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<ResolvableObject>(static _ => new ResolverDescriptor())
+                .Build()
         };
 
         // Act
@@ -47,27 +41,17 @@ public sealed class ResolverTests
         var context = new EngineTestContext();
         var options = new DecomposeOptions
         {
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    ResolvableObject => new ResolverDescriptor(),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<ResolvableObject>(static _ => new ResolverDescriptor())
+                .Build()
         };
 
         var contextOptions = new DecomposeOptions<EngineTestContext>
         {
             Context = context,
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    ResolvableObject => new ResolverDescriptor(),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<ResolvableObject>(static _ => new ResolverDescriptor())
+                .Build()
         };
 
         // Act
@@ -94,15 +78,10 @@ public sealed class ResolverTests
         var options = new DecomposeOptions
         {
             EvaluationPolicy = MethodEvaluationPolicy.All,
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    DescribedContainerObject => new DescribingResolverDescriptor(),
-                    DescribedValueObject => sharedDescriptor,
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<DescribedContainerObject>(static _ => new DescribingResolverDescriptor())
+                .Add<DescribedValueObject>(_ => sharedDescriptor)
+                .Build()
         };
 
         // Act

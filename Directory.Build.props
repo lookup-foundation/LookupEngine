@@ -29,6 +29,7 @@
     <!-- Polyfill configuration -->
     <PropertyGroup>
         <PolyUseEmbeddedAttribute>true</PolyUseEmbeddedAttribute>
+        <PolyArgumentExceptions>true</PolyArgumentExceptions>
     </PropertyGroup>
 
     <!-- Global usings -->

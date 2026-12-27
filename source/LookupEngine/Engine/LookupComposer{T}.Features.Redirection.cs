@@ -34,7 +34,7 @@ public partial class LookupComposer<TContext>
         }
 
         var redirections = 0;
-        var valueDescriptor = _options.TypeResolver.Invoke(value, null);
+        var valueDescriptor = DescribeValue(value);
         while (redirections++ < MaxRedirections)
         {
             var redirected = false;
@@ -60,7 +60,7 @@ public partial class LookupComposer<TContext>
                 break;
             }
 
-            valueDescriptor = _options.TypeResolver.Invoke(value, null);
+            valueDescriptor = DescribeValue(value);
         }
 
         return value;
@@ -77,7 +77,7 @@ public partial class LookupComposer<TContext>
             value = variant.Value ?? throw new EngineException("Nullable variant must be handled before decomposition");
         }
 
-        valueDescriptor = _options.TypeResolver.Invoke(value, null);
+        valueDescriptor = DescribeValue(value);
 
         description = valueDescriptor.Description;
         if (variant is not null && description is null)
@@ -113,7 +113,7 @@ public partial class LookupComposer<TContext>
                     break;
                 }
 
-                valueDescriptor = _options.TypeResolver.Invoke(value, null);
+                valueDescriptor = DescribeValue(value);
 
                 if (valueDescriptor.Description is not null)
                 {

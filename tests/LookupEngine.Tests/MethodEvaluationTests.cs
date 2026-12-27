@@ -4,7 +4,6 @@ using LookupEngine.Abstractions;
 using LookupEngine.Abstractions.Configuration;
 using LookupEngine.Abstractions.Decomposition;
 using LookupEngine.Abstractions.Enums;
-using LookupEngine.Descriptors;
 using LookupEngine.Options;
 
 namespace LookupEngine.Tests;
@@ -310,14 +309,9 @@ public sealed class MethodEvaluationTests
         var data = new ResolvableObject();
         var options = new DecomposeOptions
         {
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    ResolvableObject => new ResolverDescriptor(),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<ResolvableObject>(static _ => new ResolverDescriptor())
+                .Build()
         };
 
         // Act
@@ -344,14 +338,9 @@ public sealed class MethodEvaluationTests
         var contextOptions = new DecomposeOptions<EvaluationTestContext>
         {
             Context = new EvaluationTestContext(),
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    ResolvableObject => new ResolverDescriptor(),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<ResolvableObject>(static _ => new ResolverDescriptor())
+                .Build()
         };
 
         // Act
@@ -397,14 +386,9 @@ public sealed class MethodEvaluationTests
         var options = new DecomposeOptions
         {
             EnableRedirection = true,
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    RedirectSourceObject => new SourceRedirectionDescriptor(),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<RedirectSourceObject>(static _ => new SourceRedirectionDescriptor())
+                .Build()
         };
 
         // Act

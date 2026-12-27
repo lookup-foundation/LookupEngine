@@ -1,5 +1,4 @@
 using LookupEngine.Abstractions.Decomposition;
-using LookupEngine.Descriptors;
 
 namespace LookupEngine.Tests;
 
@@ -151,11 +150,9 @@ public sealed class NullHandlingTests
         var testObject = new NullDescriptorNameObject();
         var options = new DecomposeOptions
         {
-            TypeResolver = (obj, _) => obj switch
-            {
-                NullDescriptorNameObject => new NullNameDescriptor(),
-                _ => new ObjectDescriptor(obj)
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<NullDescriptorNameObject>(static _ => new NullNameDescriptor())
+                .Build()
         };
 
         // Act

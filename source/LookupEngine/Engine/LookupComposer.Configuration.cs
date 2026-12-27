@@ -25,9 +25,11 @@ namespace LookupEngine;
 public partial class LookupComposer : IMemberConfigurator
 {
     private static readonly ConcurrentDictionary<(Type Descriptor, Type Interface), bool> ImplementationOwnerCache = new();
-    private readonly List<Action> _extensionQueue = [];
+    private readonly List<(string Name, Action Write)> _extensionQueue = [];
 
     private readonly Dictionary<string, List<MemberRegistration>> _memberRegistrations = new();
+
+    private HashSet<(Type Descriptor, string Name)>? _writtenExtensions;
 
     /// <summary>
     ///     Configures an existing member of the described type by name
@@ -62,16 +64,35 @@ public partial class LookupComposer : IMemberConfigurator
     /// <summary>
     ///     Evaluate and write the queued extension members after the real members
     /// </summary>
-    private void FlushExtensions()
+    /// <remarks>
+    ///     The descriptor of an interface or of <see cref="object" /> configures several hierarchy levels.
+    ///     Its extension is written only at the first of them.
+    /// </remarks>
+    private void FlushExtensions(bool hasNextLevel)
     {
-        if (!_options.EnableExtensions)
+        if (!_options.EnableExtensions || _extensionQueue.Count == 0)
         {
             return;
         }
 
-        foreach (var registration in _extensionQueue)
+        var descriptorType = MemberDeclaringDescriptor.GetType();
+        foreach (var (name, write) in _extensionQueue)
         {
-            registration.Invoke();
+            if (_writtenExtensions is null || !_writtenExtensions.Contains((descriptorType, name)))
+            {
+                write.Invoke();
+            }
+        }
+
+        if (!hasNextLevel)
+        {
+            return;
+        }
+
+        _writtenExtensions ??= [];
+        foreach (var (name, _) in _extensionQueue)
+        {
+            _writtenExtensions.Add((descriptorType, name));
         }
     }
 
@@ -116,7 +137,7 @@ public partial class LookupComposer : IMemberConfigurator
 
     private protected void EnqueueExtension(string name, MemberAttributes attributes, Func<object?> handler, MemberEvaluationPolicy? policy)
     {
-        _extensionQueue.Add(() =>
+        _extensionQueue.Add((name, () =>
         {
             if ((attributes & MemberAttributes.Static) != 0 && !_options.IncludeStaticMembers)
             {
@@ -138,12 +159,12 @@ public partial class LookupComposer : IMemberConfigurator
             {
                 WriteExtensionMember(exception, name, attributes, target => CreateEvaluationComposer().EvaluateDeferredExtension(target, name, handler));
             }
-        });
+        }));
     }
 
     private protected void EnqueueExtensionResult(string name, MemberAttributes attributes, MemberEvaluationPolicy policy)
     {
-        _extensionQueue.Add(() =>
+        _extensionQueue.Add((name, () =>
         {
             if (!_options.IncludeUnsupported)
             {
@@ -156,7 +177,7 @@ public partial class LookupComposer : IMemberConfigurator
             }
 
             WriteExtensionResultMember(name, attributes, policy);
-        });
+        }));
     }
 
     /// <summary>
