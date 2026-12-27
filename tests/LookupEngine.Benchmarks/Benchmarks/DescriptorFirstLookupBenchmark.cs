@@ -20,8 +20,8 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 // ```
 //
 // BenchmarkDotNet v0.15.8, Linux CachyOS
-// AMD Ryzen 9 9950X3D 5.30GHz, 1 CPU, 32 logical and 16 physical cores
-// .NET SDK 10.0.115
+// AMD Ryzen 9 9950X3D 5.16GHz, 1 CPU, 32 logical and 16 physical cores
+// .NET SDK 11.0.101
 //   [Host]     : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
 //   Job-CNUJVU : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
 //
@@ -29,14 +29,14 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 //
 // ```
 //
-// | Method          | Lookup             |          Mean |         Error |       StdDev |        Median | Allocated |
-// |-----------------|--------------------|--------------:|--------------:|-------------:|--------------:|----------:|
-// | **FirstLookup** | **FirstType**      |  **89.34 ns** |  **3.628 ns** | **10.11 ns** |  **88.16 ns** | **128 B** |
-// | **FirstLookup** | **LastType**       | **114.46 ns** |  **8.311 ns** | **24.11 ns** | **108.55 ns** | **128 B** |
-// | **FirstLookup** | **DerivedType**    | **212.04 ns** |  **6.410 ns** | **18.08 ns** | **213.13 ns** | **192 B** |
-// | **FirstLookup** | **Collection**     | **186.60 ns** | **15.976 ns** | **45.32 ns** | **170.58 ns** | **256 B** |
-// | **FirstLookup** | **Miss**           | **189.28 ns** |  **8.111 ns** | **23.40 ns** | **187.13 ns** | **192 B** |
-// | **FirstLookup** | **HierarchyLevel** | **100.56 ns** |  **5.396 ns** | **14.59 ns** |  **95.70 ns** | **192 B** |
+// | Method      | Lookup         |      Mean |     Error |   StdDev | Allocated |
+// |-------------|----------------|----------:|----------:|---------:|----------:|
+// | FirstLookup | FirstType      |  93.29 ns |  5.946 ns | 16.48 ns |     128 B |
+// | FirstLookup | LastType       |  99.61 ns |  6.350 ns | 17.81 ns |     128 B |
+// | FirstLookup | DerivedType    | 232.87 ns | 12.146 ns | 34.85 ns |     192 B |
+// | FirstLookup | Collection     | 186.51 ns | 11.705 ns | 32.82 ns |     256 B |
+// | FirstLookup | Miss           | 182.81 ns |  6.745 ns | 18.58 ns |     192 B |
+// | FirstLookup | HierarchyLevel | 104.70 ns |  5.814 ns | 16.21 ns |     192 B |
 
 /// <summary>
 ///     Measures the first lookup of a type in a <see cref="DescriptorMap" /> of 120 sample types.
