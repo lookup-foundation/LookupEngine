@@ -9,7 +9,7 @@ public sealed class StaticTypeTests
     public async Task Decompose_StaticType_ReturnsStaticMembers()
     {
         // Arrange
-        var type = typeof(DateOnly);
+        var type = typeof(TimeZoneInfo);
         var options = new DecomposeOptions
         {
             IncludeStaticMembers = true
@@ -23,7 +23,7 @@ public sealed class StaticTypeTests
         {
             await Assert.That(result).IsNotNull();
             await Assert.That(result.Members).IsNotEmpty();
-            await Assert.That(result.Members.Any(member => member.Name == nameof(DateOnly.MaxValue))).IsTrue();
+            await Assert.That(result.Members.Any(member => member.Name == nameof(TimeZoneInfo.Utc))).IsTrue();
         }
     }
 
@@ -31,7 +31,7 @@ public sealed class StaticTypeTests
     public async Task Decompose_StaticTypeWithoutOption_StillIncludesStaticMembers()
     {
         // Arrange
-        var type = typeof(DateOnly);
+        var type = typeof(TimeZoneInfo);
 
         // Act
         var result = LookupComposer.Decompose(type);
@@ -40,7 +40,7 @@ public sealed class StaticTypeTests
         using (Assert.Multiple())
         {
             await Assert.That(result.Members).IsNotEmpty();
-            await Assert.That(result.Members.Any(member => member.Name == nameof(DateOnly.MaxValue))).IsTrue();
+            await Assert.That(result.Members.Any(member => member.Name == nameof(TimeZoneInfo.Utc))).IsTrue();
         }
     }
 
