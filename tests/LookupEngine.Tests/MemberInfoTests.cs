@@ -134,7 +134,7 @@ public sealed class MemberInfoTests
     }
 
     [Test]
-    public async Task Evaluate_DeferredMember_KeepsMemberInfo()
+    public async Task Evaluate_DeferredMember_DoesNotReplaceMemberInfo()
     {
         // Arrange
         var options = new DecomposeOptions { Descriptors = CreateDescriptors() };
