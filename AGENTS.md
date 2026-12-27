@@ -37,6 +37,6 @@ The engine runs on hot paths such as interactive object inspectors; it stays fas
 ## Build and verify
 
 * Compile: `dotnet build -c Release`.
-* Test: `dotnet test`.
+* Test: `dotnet test`. Only Windows runs the tests on .NET Framework 4.8; the Windows job of the `Compile solution` workflow covers a change made on Linux.
 * Run the checks of the `Compile solution` workflow: `dotnet run --project build -c Release -- compile test pack`.
 * Run the benchmarks: set a Job.Dry and run `dotnet run -c Release --project tests/LookupEngine.Benchmarks`.

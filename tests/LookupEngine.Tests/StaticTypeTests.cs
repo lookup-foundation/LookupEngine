@@ -130,18 +130,17 @@ public sealed class StaticTypeTests
     }
 
     [Test]
-    public async Task Decompose_EnumType_HandlesCorrectly()
+    public async Task Decompose_EnumTypeWithFields_ReturnsValues()
     {
         // Arrange
-        var type = typeof(DayOfWeek);
-        var result = LookupComposer.Decompose(type);
+        var options = new DecomposeOptions { IncludeFields = true };
+
+        // Act
+        var result = LookupComposer.Decompose(typeof(DayOfWeek), options);
 
         // Assert
-        using (Assert.Multiple())
-        {
-            await Assert.That(result).IsNotNull();
-            await Assert.That(result.Members).IsNotEmpty();
-        }
+        var values = result.Members.Select(static member => member.Value.RawValue).OfType<DayOfWeek>();
+        await Assert.That(values).IsEquivalentTo([DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday]);
     }
 
     [Test]
