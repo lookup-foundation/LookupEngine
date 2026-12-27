@@ -1,12 +1,12 @@
 using System.Reflection;
 using LookupEngine.Abstractions.Enums;
 
-namespace LookupEngine.Formaters;
+namespace LookupEngine.Formatters;
 
 /// <summary>
 ///     Converts reflection metadata into <see cref="MemberAttributes" /> flags.
 /// </summary>
-internal static class ModifiersFormater
+internal static class ModifiersFormatter
 {
     internal static MemberAttributes FormatAttributes(MemberInfo member)
     {

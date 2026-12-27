@@ -17,7 +17,7 @@ using System.Reflection;
 using LookupEngine.Abstractions;
 using LookupEngine.Abstractions.Decomposition;
 using LookupEngine.Abstractions.Enums;
-using LookupEngine.Formaters;
+using LookupEngine.Formatters;
 
 // ReSharper disable once CheckNamespace
 namespace LookupEngine;
@@ -43,7 +43,7 @@ public partial class LookupComposer
     /// </summary>
     private DecomposedObject CreateInstanceDecomposition(object instance, Type type, Descriptor descriptor, string? description, List<DecomposedMember> members)
     {
-        var formatTypeName = ReflexionFormater.FormatTypeName(type);
+        var formatTypeName = ReflectionFormatter.FormatTypeName(type);
 
         return new DecomposedObject
         {
@@ -51,7 +51,7 @@ public partial class LookupComposer
             Description = description,
             RawValue = instance,
             TypeName = formatTypeName,
-            TypeFullName = ReflexionFormater.FormatTypeFullName(type, formatTypeName),
+            TypeFullName = ReflectionFormatter.FormatTypeFullName(type, formatTypeName),
             Descriptor = descriptor,
             Members = members,
             HasMoreItems = _hasMoreItems
@@ -60,7 +60,7 @@ public partial class LookupComposer
 
     private static DecomposedObject CreateStaticDecomposition(Type type, Descriptor descriptor, List<DecomposedMember> members)
     {
-        var formatTypeName = ReflexionFormater.FormatTypeName(type);
+        var formatTypeName = ReflectionFormatter.FormatTypeName(type);
 
         return new DecomposedObject
         {
@@ -68,7 +68,7 @@ public partial class LookupComposer
             Description = descriptor.Description,
             RawValue = type,
             TypeName = formatTypeName,
-            TypeFullName = ReflexionFormater.FormatTypeFullName(type, formatTypeName),
+            TypeFullName = ReflectionFormatter.FormatTypeFullName(type, formatTypeName),
             Descriptor = descriptor,
             Members = members
         };
@@ -80,7 +80,7 @@ public partial class LookupComposer
         {
             Depth = _depth,
             Value = value,
-            Name = $"{ReflexionFormater.FormatTypeName(MemberDeclaringType).Replace("[]", string.Empty)}[{index}]",
+            Name = $"{ReflectionFormatter.FormatTypeName(MemberDeclaringType).Replace("[]", string.Empty)}[{index}]",
             MemberAttributes = MemberAttributes.Property,
             State = state,
             DeclaringTypeName = nameof(IEnumerable),
@@ -90,7 +90,7 @@ public partial class LookupComposer
 
     private DecomposedMember CreateExtensionMember(object? value, MemberState state, string name, MemberAttributes attributes, Func<object?> handler)
     {
-        var formatTypeName = ReflexionFormater.FormatTypeName(MemberDeclaringType);
+        var formatTypeName = ReflectionFormatter.FormatTypeName(MemberDeclaringType);
 
         return new DecomposedMember
         {
@@ -98,7 +98,7 @@ public partial class LookupComposer
             Name = name,
             Value = CreateRuntimeValue(name, value),
             DeclaringTypeName = formatTypeName,
-            DeclaringTypeFullName = ReflexionFormater.FormatTypeFullName(MemberDeclaringType, formatTypeName),
+            DeclaringTypeFullName = ReflectionFormatter.FormatTypeFullName(MemberDeclaringType, formatTypeName),
             MemberAttributes = attributes,
             ComputationTime = TimeDiagnoser.GetElapsed().TotalMilliseconds,
             AllocatedBytes = MemoryDiagnoser.GetAllocatedBytes(),
@@ -109,16 +109,16 @@ public partial class LookupComposer
 
     private DecomposedMember CreateEvaluatedMember(object? value, MemberState state, MemberInfo memberInfo, ParameterInfo[] parameters, Func<object?>? handler)
     {
-        var formatTypeName = ReflexionFormater.FormatTypeName(MemberDeclaringType);
+        var formatTypeName = ReflectionFormatter.FormatTypeName(MemberDeclaringType);
 
         return new DecomposedMember
         {
             Depth = _depth,
             Value = CreateMemberValue(memberInfo, value),
-            Name = ReflexionFormater.FormatMemberName(memberInfo, parameters),
+            Name = ReflectionFormatter.FormatMemberName(memberInfo, parameters),
             DeclaringTypeName = formatTypeName,
-            DeclaringTypeFullName = ReflexionFormater.FormatTypeFullName(MemberDeclaringType, formatTypeName),
-            MemberAttributes = ModifiersFormater.FormatAttributes(memberInfo),
+            DeclaringTypeFullName = ReflectionFormatter.FormatTypeFullName(MemberDeclaringType, formatTypeName),
+            MemberAttributes = ModifiersFormatter.FormatAttributes(memberInfo),
             MemberInfo = memberInfo,
             ComputationTime = TimeDiagnoser.GetElapsed().TotalMilliseconds,
             AllocatedBytes = MemoryDiagnoser.GetAllocatedBytes(),
@@ -129,7 +129,7 @@ public partial class LookupComposer
 
     private DecomposedMember CreateEventMember(object? value, MemberInfo memberInfo)
     {
-        var formatTypeName = ReflexionFormater.FormatTypeName(MemberDeclaringType);
+        var formatTypeName = ReflectionFormatter.FormatTypeName(MemberDeclaringType);
 
         return new DecomposedMember
         {
@@ -137,8 +137,8 @@ public partial class LookupComposer
             Value = CreateRuntimeValue(memberInfo.Name, value),
             Name = memberInfo.Name,
             DeclaringTypeName = formatTypeName,
-            DeclaringTypeFullName = ReflexionFormater.FormatTypeFullName(MemberDeclaringType, formatTypeName),
-            MemberAttributes = ModifiersFormater.FormatAttributes(memberInfo),
+            DeclaringTypeFullName = ReflectionFormatter.FormatTypeFullName(MemberDeclaringType, formatTypeName),
+            MemberAttributes = ModifiersFormatter.FormatAttributes(memberInfo),
             MemberInfo = memberInfo,
             ComputationTime = TimeDiagnoser.GetElapsed().TotalMilliseconds,
             AllocatedBytes = MemoryDiagnoser.GetAllocatedBytes()
@@ -169,16 +169,16 @@ public partial class LookupComposer
     /// <remarks>The failed configuration can disable the member. The engine never evaluates it.</remarks>
     private DecomposedMember CreateUnconfiguredMember(MemberInfo memberInfo, ParameterInfo[] parameters, Exception failure)
     {
-        var formatTypeName = ReflexionFormater.FormatTypeName(MemberDeclaringType);
+        var formatTypeName = ReflectionFormatter.FormatTypeName(MemberDeclaringType);
 
         return new DecomposedMember
         {
             Depth = _depth,
-            Name = ReflexionFormater.FormatMemberName(memberInfo, parameters),
+            Name = ReflectionFormatter.FormatMemberName(memberInfo, parameters),
             Value = CreateRuntimeValue(memberInfo.Name, failure),
             DeclaringTypeName = formatTypeName,
-            DeclaringTypeFullName = ReflexionFormater.FormatTypeFullName(MemberDeclaringType, formatTypeName),
-            MemberAttributes = ModifiersFormater.FormatAttributes(memberInfo),
+            DeclaringTypeFullName = ReflectionFormatter.FormatTypeFullName(MemberDeclaringType, formatTypeName),
+            MemberAttributes = ModifiersFormatter.FormatAttributes(memberInfo),
             MemberInfo = memberInfo,
             State = MemberState.Disabled
         };
@@ -186,16 +186,16 @@ public partial class LookupComposer
 
     private DecomposedMember CreateUnevaluatedMember(MemberInfo memberInfo, Type returnType, ParameterInfo[] parameters, MemberState state, Action<DecomposedMember>? evaluator)
     {
-        var formatTypeName = ReflexionFormater.FormatTypeName(MemberDeclaringType);
-        var returnTypeName = ReflexionFormater.FormatTypeName(returnType);
+        var formatTypeName = ReflectionFormatter.FormatTypeName(MemberDeclaringType);
+        var returnTypeName = ReflectionFormatter.FormatTypeName(returnType);
 
         return new DecomposedMember
         {
             Depth = _depth,
-            Name = ReflexionFormater.FormatMemberName(memberInfo, parameters),
+            Name = ReflectionFormatter.FormatMemberName(memberInfo, parameters),
             DeclaringTypeName = formatTypeName,
-            DeclaringTypeFullName = ReflexionFormater.FormatTypeFullName(MemberDeclaringType, formatTypeName),
-            MemberAttributes = ModifiersFormater.FormatAttributes(memberInfo),
+            DeclaringTypeFullName = ReflectionFormatter.FormatTypeFullName(MemberDeclaringType, formatTypeName),
+            MemberAttributes = ModifiersFormatter.FormatAttributes(memberInfo),
             MemberInfo = memberInfo,
             State = state,
             Evaluator = evaluator,
@@ -204,14 +204,14 @@ public partial class LookupComposer
                 RawValue = null,
                 Name = string.Empty,
                 TypeName = returnTypeName,
-                TypeFullName = ReflexionFormater.FormatTypeFullName(returnType, returnTypeName)
+                TypeFullName = ReflectionFormatter.FormatTypeFullName(returnType, returnTypeName)
             }
         };
     }
 
     private DecomposedMember CreateDeferredExtension(string name, MemberAttributes attributes, Func<object?> handler, MemberState state)
     {
-        var formatTypeName = ReflexionFormater.FormatTypeName(MemberDeclaringType);
+        var formatTypeName = ReflectionFormatter.FormatTypeName(MemberDeclaringType);
 
         return new DecomposedMember
         {
@@ -219,7 +219,7 @@ public partial class LookupComposer
             Name = name,
             Value = CreateNullableValue(),
             DeclaringTypeName = formatTypeName,
-            DeclaringTypeFullName = ReflexionFormater.FormatTypeFullName(MemberDeclaringType, formatTypeName),
+            DeclaringTypeFullName = ReflectionFormatter.FormatTypeFullName(MemberDeclaringType, formatTypeName),
             MemberAttributes = attributes,
             State = state,
             Evaluator = target => CreateComposer(Input).EvaluateDeferredExtension(target, name, handler)
@@ -228,7 +228,7 @@ public partial class LookupComposer
 
     private DecomposedMember CreateExtensionResultMember(string name, MemberAttributes attributes, MemberState state)
     {
-        var formatTypeName = ReflexionFormater.FormatTypeName(MemberDeclaringType);
+        var formatTypeName = ReflectionFormatter.FormatTypeName(MemberDeclaringType);
 
         return new DecomposedMember
         {
@@ -236,7 +236,7 @@ public partial class LookupComposer
             Name = name,
             Value = CreateNullableValue(),
             DeclaringTypeName = formatTypeName,
-            DeclaringTypeFullName = ReflexionFormater.FormatTypeFullName(MemberDeclaringType, formatTypeName),
+            DeclaringTypeFullName = ReflectionFormatter.FormatTypeFullName(MemberDeclaringType, formatTypeName),
             MemberAttributes = attributes,
             State = state
         };
@@ -267,7 +267,7 @@ public partial class LookupComposer
     /// </summary>
     private DecomposedMember CreateMissingMember(string name, Type type, Exception exception)
     {
-        var formatTypeName = ReflexionFormater.FormatTypeName(type);
+        var formatTypeName = ReflectionFormatter.FormatTypeName(type);
 
         return new DecomposedMember
         {
@@ -276,7 +276,7 @@ public partial class LookupComposer
             Value = CreateRuntimeValue(name, exception),
             State = MemberState.Failed,
             DeclaringTypeName = formatTypeName,
-            DeclaringTypeFullName = ReflexionFormater.FormatTypeFullName(type, formatTypeName)
+            DeclaringTypeFullName = ReflectionFormatter.FormatTypeFullName(type, formatTypeName)
         };
     }
 
@@ -305,7 +305,7 @@ public partial class LookupComposer
         value = RedirectValue(value, targetMember, out var valueDescriptor, out var description);
 
         var valueType = value.GetType();
-        var formatTypeName = ReflexionFormater.FormatTypeName(valueType);
+        var formatTypeName = ReflectionFormatter.FormatTypeName(valueType);
 
         return new DecomposedValue
         {
@@ -313,7 +313,7 @@ public partial class LookupComposer
             Name = valueDescriptor.Name ?? formatTypeName,
             Description = description,
             TypeName = formatTypeName,
-            TypeFullName = ReflexionFormater.FormatTypeFullName(valueType, formatTypeName),
+            TypeFullName = ReflectionFormatter.FormatTypeFullName(valueType, formatTypeName),
             Descriptor = valueDescriptor
         };
     }
@@ -331,14 +331,14 @@ public partial class LookupComposer
 
     private static DecomposedValue CreateVoidValue()
     {
-        var formatTypeName = ReflexionFormater.FormatTypeName(typeof(void));
+        var formatTypeName = ReflectionFormatter.FormatTypeName(typeof(void));
 
         return new DecomposedValue
         {
             RawValue = null,
             Name = string.Empty,
             TypeName = formatTypeName,
-            TypeFullName = ReflexionFormater.FormatTypeFullName(typeof(void), formatTypeName)
+            TypeFullName = ReflectionFormatter.FormatTypeFullName(typeof(void), formatTypeName)
         };
     }
 }

@@ -3,7 +3,7 @@ using System.Reflection;
 using LookupEngine.Abstractions;
 using LookupEngine.Abstractions.Decomposition;
 using LookupEngine.Abstractions.Enums;
-using LookupEngine.Formaters;
+using LookupEngine.Formatters;
 using LookupEngine.Paths;
 
 // ReSharper disable once CheckNamespace
@@ -441,7 +441,7 @@ public partial class LookupComposer
 
     private void FailMissingStep(MemberPathNode step, Type objectType)
     {
-        var exception = new MissingMemberException($"The step '{step}' doesn't exist in the type '{ReflexionFormater.FormatTypeName(objectType)}'");
+        var exception = new MissingMemberException($"The step '{step}' doesn't exist in the type '{ReflectionFormatter.FormatTypeName(objectType)}'");
         step.Fail(CreateMissingMember(step.Step.ToString(), objectType, exception));
     }
 

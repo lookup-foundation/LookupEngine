@@ -1,12 +1,12 @@
 using System.Reflection;
 using System.Text;
 
-namespace LookupEngine.Formaters;
+namespace LookupEngine.Formatters;
 
 /// <summary>
 ///     Formats reflection metadata into human-readable display strings.
 /// </summary>
-internal static class ReflexionFormater
+internal static class ReflectionFormatter
 {
     internal static string FormatTypeName(Type type)
     {
