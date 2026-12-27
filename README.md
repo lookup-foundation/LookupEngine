@@ -251,6 +251,7 @@ public static class SampleDescriptors
 
 The engine uses `SystemDescriptors.Default`, which describes `bool`, `string`, collections, and exceptions.
 `ObjectDescriptor` describes every other object by its text representation.
+If `ToString()` of the object throws an exception, the engine shows the type name.
 To add your descriptors, combine the sets and assign the result to the `Descriptors` option:
 
 ```C#
