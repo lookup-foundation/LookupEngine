@@ -309,6 +309,42 @@ public sealed class MemberPathDecompositionTests
     }
 
     [Test]
+    [Arguments("FrontWall['Front']")]
+    [Arguments("FrontExtension['Front']")]
+    [Arguments("BrokenWall['Front']")]
+    public async Task DecomposeMembers_ValueOfVariantHasDescription_SelectsVariantByItsDescription(string path)
+    {
+        // Arrange
+        var options = new DecomposeOptions
+        {
+            EnableExtensions = true,
+            Descriptors = DescriptorMap.Combine(SystemDescriptors.Default, new DescriptorMapBuilder()
+                .Add<Facade>(static _ => new FacadeDescriptor())
+                .Add<Wall>(static wall => new WallDescriptor(wall))
+                .Build())
+        };
+
+        // Act
+        var members = Decompose(new Facade(), [path], options);
+
+        // Assert
+        await Assert.That(members[0].Value.RawValue).IsTypeOf<Wall>();
+    }
+
+    [Test]
+    public async Task DecomposeMembers_KeyIsDescriptionOfValue_ReturnsMissingMemberException()
+    {
+        // Arrange
+        var options = new DecomposeOptions { Descriptors = new DescriptorMapBuilder().Add<Wall>(static wall => new WallDescriptor(wall)).Build() };
+
+        // Act
+        var members = Decompose(new Facade(), ["FrontWall['Brick wall']"], options);
+
+        // Assert
+        await Assert.That(members[0].Value.RawValue).IsTypeOf<MissingMemberException>();
+    }
+
+    [Test]
     public async Task DecomposeMembers_DeferredMember_ReturnsValue()
     {
         // Arrange
@@ -825,6 +861,37 @@ file sealed class LayerDescriptor : Descriptor
             _layer.AliasReads++;
             return [_layer.Id];
         }
+    }
+}
+
+[PublicAPI]
+file sealed class Facade
+{
+    public Wall FrontWall { get; } = new();
+    public Wall? BrokenWall => null;
+}
+
+[PublicAPI]
+file sealed class Wall
+{
+    public bool IsBroken { get; init; }
+}
+
+file sealed class FacadeDescriptor : Descriptor, IDescriptorConfigurator
+{
+    public void Configure(IMemberConfigurator configuration)
+    {
+        configuration.Member(nameof(Facade.FrontWall)).Resolve(static () => Variants.Value(new Wall(), "Front"));
+        configuration.Member(nameof(Facade.BrokenWall)).Resolve(static () => Variants.Value(new Wall { IsBroken = true }, "Front"));
+        configuration.Extension("FrontExtension").Register(static () => Variants.Value(new Wall(), "Front"));
+    }
+}
+
+file sealed class WallDescriptor : Descriptor
+{
+    public WallDescriptor(Wall wall)
+    {
+        Description = wall.IsBroken ? throw new TimeoutException() : "Brick wall";
     }
 }
 

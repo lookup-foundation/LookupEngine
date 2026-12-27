@@ -59,10 +59,9 @@ public partial class LookupComposer
             {
                 (memberSteps ??= []).Add(step);
             }
-            else if (step.Step.Key is not null && step.Step.Key == parent.Result?.Value.Description)
+            else if (step.Step.Key is not null && step.Step.Key == parent.Variant?.Description)
             {
-                // The engine unwraps the only variant of a member. The description of the result is the key of the variant.
-                CompleteStep(step, parent.Result, isEvaluated: true);
+                CompleteStep(step, parent.Result!, isEvaluated: true);
             }
             else
             {
@@ -137,14 +136,14 @@ public partial class LookupComposer
     /// </summary>
     private bool TryDecomposeMember(MemberPathNode step, BindingFlags flags)
     {
-        if (FindMember(step.Step.Member!, flags) is not var (member, parameters, handler, isDisabled))
+        if (FindMember(step.Step.Member!, flags) is not var (member, parameters, handler, isDisabled, conditionFailure))
         {
             return false;
         }
 
-        if (_declaringDescriptorFailure is not null)
+        if ((conditionFailure ?? _declaringDescriptorFailure) is { } failure)
         {
-            CompleteStep(step, CreateUnconfiguredMember(member, parameters, _declaringDescriptorFailure), isEvaluated: false);
+            CompleteStep(step, CreateUnconfiguredMember(member, parameters, failure), isEvaluated: false);
             return true;
         }
 
@@ -156,6 +155,7 @@ public partial class LookupComposer
         }
 
         var isEvaluated = TryEvaluate(member, handler, out var value);
+        step.Variant = value as IVariant;
         CompleteStep(step, CreateEvaluatedMember(value, member, parameters, handler), isEvaluated);
         return true;
     }
@@ -179,7 +179,7 @@ public partial class LookupComposer
             switch (member)
             {
                 case FieldInfo { IsSpecialName: false } when _options.IncludeFields:
-                    return new MemberSelection(member, [], Handler: null, IsDisabled: false);
+                    return new MemberSelection(member, [], Handler: null, IsDisabled: false, ConditionFailure: null);
                 case PropertyInfo { IsSpecialName: false } property:
                     parameters = property.CanRead ? property.GetMethod!.GetParameters() : [];
                     isReadable = property.CanRead && parameters.Length == 0;
@@ -192,20 +192,23 @@ public partial class LookupComposer
                     continue;
             }
 
-            TryLookupMember(name, parameters, out var handler, out var evaluationOverride);
+            FindConfiguration(name, parameters, out var handler, out var evaluationOverride, out var conditionFailure);
             var isDisabled = evaluationOverride == MemberEvaluationPolicy.Disabled;
-            if (!isReadable && handler is null && !isDisabled)
+            if (!isReadable && handler is null && !isDisabled && conditionFailure is null)
             {
                 continue;
             }
 
-            var selection = new MemberSelection(member, parameters, handler, isDisabled);
+            var selection = new MemberSelection(member, parameters, handler, isDisabled, conditionFailure);
             if (parameters.Length == 0)
             {
                 return selection;
             }
 
-            configuredOverload ??= selection;
+            if (configuredOverload is null || (configuredOverload.Value.ConditionFailure is not null && conditionFailure is null))
+            {
+                configuredOverload = selection;
+            }
         }
 
         return configuredOverload;
@@ -236,8 +239,9 @@ public partial class LookupComposer
             }
             else
             {
-                var member = EvaluateExtension(name, attributes, handler, out var isEvaluated);
-                CompleteStep(step, member, isEvaluated);
+                var isEvaluated = TryEvaluate(handler, out var value);
+                step.Variant = value as IVariant;
+                CompleteStep(step, CreateExtensionMember(value, name, attributes, handler), isEvaluated);
             }
 
             SetHierarchyLevel(objectTypeHierarchy, level);
@@ -344,6 +348,7 @@ public partial class LookupComposer
 
                 value ??= CreateRuntimeValue(nameof(IEnumerable), item);
                 member ??= CreateEnumerableMember(value, index);
+                step.Variant = item as IVariant;
                 selectedItems.Add((step, member));
                 remainingSteps.RemoveAt(i);
             }
@@ -441,5 +446,5 @@ public partial class LookupComposer
     /// <summary>
     ///     A member that a step selects
     /// </summary>
-    private readonly record struct MemberSelection(MemberInfo Member, ParameterInfo[] Parameters, Func<object?>? Handler, bool IsDisabled);
+    private readonly record struct MemberSelection(MemberInfo Member, ParameterInfo[] Parameters, Func<object?>? Handler, bool IsDisabled, Exception? ConditionFailure);
 }

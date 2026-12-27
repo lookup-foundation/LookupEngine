@@ -47,15 +47,7 @@ public partial class LookupComposer
     /// </summary>
     internal void EvaluateDeferredExtension(DecomposedMember target, string name, Func<object?> handler)
     {
-        object? value;
-        try
-        {
-            value = EvaluateValue(handler);
-        }
-        catch (Exception exception)
-        {
-            value = exception;
-        }
+        TryEvaluate(handler, out var value);
 
         target.Value = CreateRuntimeValue(name, value);
         target.ComputationTime = TimeDiagnoser.GetElapsed().TotalMilliseconds;
@@ -84,6 +76,24 @@ public partial class LookupComposer
         }
 
         return false;
+    }
+
+    /// <summary>
+    ///     Evaluate an extension through its handler
+    /// </summary>
+    /// <returns><see langword="false" /> if the extension threw the exception that <paramref name="value" /> contains.</returns>
+    private bool TryEvaluate(Func<object?> handler, out object? value)
+    {
+        try
+        {
+            value = EvaluateValue(handler);
+            return true;
+        }
+        catch (Exception exception)
+        {
+            value = exception;
+            return false;
+        }
     }
 
     /// <summary>
