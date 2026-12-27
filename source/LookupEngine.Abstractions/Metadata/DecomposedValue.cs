@@ -20,7 +20,7 @@ public sealed class DecomposedValue
 
     /// <summary>
     ///     The display name of this value, derived from its <see cref="Descriptor" /> or type name.
-    ///     Empty string when no value was produced (deferred, disabled, or unsupported members).
+    ///     Empty string when no value was produced (pending, deferred, disabled, or unsupported members).
     /// </summary>
     public required string Name { get; init; }
 

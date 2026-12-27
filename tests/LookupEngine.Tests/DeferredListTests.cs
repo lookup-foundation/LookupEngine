@@ -1,3 +1,5 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using LookupEngine.Abstractions;
 using LookupEngine.Abstractions.Configuration;
 using LookupEngine.Abstractions.Decomposition;
@@ -30,7 +32,7 @@ public sealed class DeferredListTests
         {
             await Assert.That(value.GetGetterCalls()).IsEqualTo(0);
             await Assert.That(properties).Count().IsEqualTo(propertyCount);
-            await Assert.That(properties).All(static member => member is { EvaluationPolicy: MemberEvaluationPolicy.Deferred, Value.TypeName: nameof(Int32) });
+            await Assert.That(properties).All(static member => member is { EvaluationPolicy: MemberEvaluationPolicy.Pending, Value.TypeName: nameof(Int32) });
         }
     }
 
@@ -74,37 +76,65 @@ public sealed class DeferredListTests
     }
 
     [Test]
-    public async Task DecomposeMembers_EveryMemberKind_DefersMember()
+    [Arguments(nameof(DescribedObject.Field), MemberEvaluationPolicy.Evaluated, MemberEvaluationPolicy.Pending)]
+    [Arguments(nameof(DescribedObject.Property), MemberEvaluationPolicy.Evaluated, MemberEvaluationPolicy.Pending)]
+    [Arguments(nameof(DescribedObject.ResolvedProperty), MemberEvaluationPolicy.Evaluated, MemberEvaluationPolicy.Pending)]
+    [Arguments(nameof(DescribedObject.DeferredProperty), MemberEvaluationPolicy.Deferred, MemberEvaluationPolicy.Deferred)]
+    [Arguments(nameof(DescribedObject.Method), MemberEvaluationPolicy.Evaluated, MemberEvaluationPolicy.Pending)]
+    [Arguments(nameof(DescribedObject.EvaluatedMethod), MemberEvaluationPolicy.Evaluated, MemberEvaluationPolicy.Pending)]
+    [Arguments(nameof(DescribedObject.MethodOutsidePolicy), MemberEvaluationPolicy.Deferred, MemberEvaluationPolicy.Deferred)]
+    [Arguments(nameof(DescribedObject.DeferredMethod), MemberEvaluationPolicy.Deferred, MemberEvaluationPolicy.Deferred)]
+    [Arguments(nameof(DescribedObject.DisabledMethod), MemberEvaluationPolicy.Disabled, MemberEvaluationPolicy.Disabled)]
+    [Arguments("MethodWithParameter (Int32)", MemberEvaluationPolicy.Unsupported, MemberEvaluationPolicy.Unsupported)]
+    [Arguments("Extension", MemberEvaluationPolicy.Evaluated, MemberEvaluationPolicy.Pending)]
+    [Arguments("DeferredExtension", MemberEvaluationPolicy.Deferred, MemberEvaluationPolicy.Deferred)]
+    [Arguments("DisabledExtension", MemberEvaluationPolicy.Disabled, MemberEvaluationPolicy.Disabled)]
+    public async Task DecomposeMembers_EveryMemberKind_ReturnsStateOfPolicyAndDescriptor(string name, MemberEvaluationPolicy stateWithoutOption, MemberEvaluationPolicy stateWithOption)
     {
         // Arrange
         var value = new DescribedObject();
         var options = CreateOptions();
+        var eagerOptions = CreateOptions();
+        eagerOptions.DeferEvaluation = false;
 
         // Act
-        var members = LookupComposer.DecomposeMembers(value, options);
+        var member = LookupComposer.DecomposeMembers(value, options).Single(candidate => candidate.Name == name);
+        var eagerMember = LookupComposer.DecomposeMembers(new DescribedObject(), eagerOptions).Single(candidate => candidate.Name == name);
 
         // Assert
-        var deferredMembers = members
-            .Where(static member => member.EvaluationPolicy == MemberEvaluationPolicy.Deferred)
-            .Select(static member => member.Name);
-
         using (Assert.Multiple())
         {
             await Assert.That(value.Calls).IsEmpty();
-            await Assert.That(deferredMembers).IsEquivalentTo([
-                nameof(DescribedObject.Field),
-                nameof(DescribedObject.Property),
-                nameof(DescribedObject.ResolvedProperty),
-                nameof(DescribedObject.EvaluatedMethod),
-                nameof(DescribedObject.Method),
-                "Extension",
-                "DeferredExtension"
-            ]);
+            await Assert.That(member.EvaluationPolicy).IsEqualTo(stateWithOption);
+            await Assert.That(eagerMember.EvaluationPolicy).IsEqualTo(stateWithoutOption);
         }
     }
 
     [Test]
-    public async Task Evaluate_EveryDeferredMember_ReturnsValuesOfEagerList()
+    public async Task Decompose_PendingMember_SerializationRoundTrip()
+    {
+        // Arrange
+        var options = new DecomposeOptions { DeferEvaluation = true };
+        var serializerOptions = new JsonSerializerOptions { Converters = { new JsonStringEnumConverter() } };
+
+        // Act
+        var result = LookupComposer.Decompose(new RecordObject(), options);
+        var json = JsonSerializer.Serialize(result, serializerOptions);
+        var deserialized = JsonSerializer.Deserialize<DecomposedObject>(json, serializerOptions);
+
+        // Assert
+        var member = deserialized!.Members.Single(static member => member.Name == nameof(RecordObject.Counted));
+        using (Assert.Multiple())
+        {
+            await Assert.That(json).Contains($"\"{nameof(DecomposedMember.EvaluationPolicy)}\":\"Pending\"");
+            await Assert.That(JsonSerializer.Serialize(result)).Contains($"\"{nameof(DecomposedMember.EvaluationPolicy)}\":4");
+            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Pending);
+            await Assert.That(member.Evaluator).IsNull();
+        }
+    }
+
+    [Test]
+    public async Task Evaluate_EveryListedMember_ReturnsValuesOfEagerList()
     {
         // Arrange
         var options = CreateOptions();
@@ -120,7 +150,7 @@ public sealed class DeferredListTests
 
         // Assert
         var eagerMembers = LookupComposer.DecomposeMembers(new DescribedObject(), eagerOptions);
-        foreach (var member in eagerMembers.Where(static member => member.Name == "DeferredExtension"))
+        foreach (var member in eagerMembers.Where(static member => member.EvaluationPolicy == MemberEvaluationPolicy.Deferred))
         {
             member.Evaluate();
         }
@@ -129,7 +159,7 @@ public sealed class DeferredListTests
     }
 
     [Test]
-    public async Task DecomposeMembers_DisabledAndUnsupportedMembers_KeepState()
+    public async Task DecomposeMembers_DisabledAndUnsupportedMembers_HaveNoEvaluator()
     {
         // Arrange
         var options = CreateOptions();
@@ -167,7 +197,7 @@ public sealed class DeferredListTests
     }
 
     [Test]
-    public async Task Decompose_StaticType_DefersStaticMembers()
+    public async Task Decompose_StaticType_ListsStaticMembersAsPending()
     {
         // Arrange
         var options = new DecomposeOptions { DeferEvaluation = true };
@@ -177,7 +207,7 @@ public sealed class DeferredListTests
 
         // Assert
         var member = result.Members.Single(static member => member.Name == nameof(DateTime.Now));
-        await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+        await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Pending);
     }
 
     [Test]
@@ -203,7 +233,7 @@ public sealed class DeferredListTests
         // Assert
         using (Assert.Multiple())
         {
-            await Assert.That(policy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+            await Assert.That(policy).IsEqualTo(MemberEvaluationPolicy.Pending);
             await Assert.That(extension.Value.RawValue).IsEqualTo(7);
         }
     }
@@ -216,7 +246,7 @@ public sealed class DeferredListTests
             IncludeFields = true,
             IncludeUnsupported = true,
             EnableExtensions = true,
-            EvaluationPolicy = MethodEvaluationPolicy.All,
+            EvaluationPolicy = new MethodEvaluationPolicy { EvaluatedFilter = static (method, _) => method.Name == nameof(DescribedObject.Method) },
             Descriptors = new DescriptorMapBuilder()
                 .Add<DescribedObject>(static value => new DescribedObjectDescriptor(value))
                 .Build()
@@ -251,6 +281,7 @@ file sealed class DescribedObject
 
     public int Property => Count(nameof(Property), 2);
     public int ResolvedProperty => Count(nameof(ResolvedProperty), 3);
+    public int DeferredProperty => Count(nameof(DeferredProperty), 9);
 
     public int EvaluatedMethod()
     {
@@ -260,6 +291,16 @@ file sealed class DescribedObject
     public int Method()
     {
         return Count(nameof(Method), 5);
+    }
+
+    public int MethodOutsidePolicy()
+    {
+        return Count(nameof(MethodOutsidePolicy), 10);
+    }
+
+    public int DeferredMethod()
+    {
+        return Count(nameof(DeferredMethod), 11);
     }
 
     public int DisabledMethod()
@@ -285,6 +326,8 @@ file sealed class DescribedObjectDescriptor(DescribedObject value) : Descriptor,
     {
         configuration.Member(nameof(DescribedObject.ResolvedProperty)).Resolve(() => value.Count("Resolved", 30));
         configuration.Member(nameof(DescribedObject.EvaluatedMethod)).Evaluate();
+        configuration.Member(nameof(DescribedObject.DeferredProperty)).Defer();
+        configuration.Member(nameof(DescribedObject.DeferredMethod)).Defer();
         configuration.Member(nameof(DescribedObject.DisabledMethod)).Disable();
         configuration.Extension("Extension").Register(() => value.Count("Extension", 7));
         configuration.Extension("DeferredExtension").Defer(() => value.Count("DeferredExtension", 8));

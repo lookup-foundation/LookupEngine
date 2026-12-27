@@ -59,23 +59,24 @@ public sealed partial class ReadChangelogModule : Module<string>
 
     private static async Task<string> GetPreviousTagAsync(IModuleContext context, CancellationToken cancellationToken)
     {
-        var describeResult = await context.Tools.Git.Commands.History.DescribeAsync(
-            new GitDescribeOptions
-            {
-                Tags = true,
-                Abbrev = "0",
-                Arguments = ["HEAD^"]
-            },
-            new CommandExecutionOptions
-            {
-                ThrowOnNonZeroExitCode = false,
-                Logging = CommandLoggingOptions.Silent
-            }, cancellationToken);
+        var describeOptions = new GitDescribeOptions
+        {
+            Tags = true,
+            Abbrev = "0",
+            Arguments = ["HEAD^"]
+        };
+
+        var executionOptions = new CommandExecutionOptions
+        {
+            ThrowOnNonZeroExitCode = false,
+            Logging = CommandLoggingOptions.Silent
+        };
+
+        var describeResult = await context.Tools.Git.Commands.History.DescribeAsync(describeOptions, executionOptions, cancellationToken);
 
         return describeResult.StandardOutput.Trim();
     }
 
-    [LoggerMessage(LogLevel.Warning,
-        "The changelog has no section for version {Version}; GitHub generates the release notes")]
+    [LoggerMessage(LogLevel.Warning, "The changelog has no section for version {Version}; GitHub generates the release notes")]
     private static partial void LogSectionMissing(ILogger logger, string version);
 }

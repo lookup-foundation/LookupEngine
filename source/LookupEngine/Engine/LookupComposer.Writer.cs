@@ -177,9 +177,9 @@ public partial class LookupComposer
         DecomposedMembers.Add(member);
     }
 
-    private void WriteDeferredMember(MemberInfo memberInfo, Type returnType, ParameterInfo[] parameters, Func<object?>? handler)
+    private void WriteDeferredMember(MemberInfo memberInfo, Type returnType, ParameterInfo[] parameters, Func<object?>? handler, MemberEvaluationPolicy policy)
     {
-        WriteUnevaluatedMember(memberInfo, returnType, parameters, MemberEvaluationPolicy.Deferred, target =>
+        WriteUnevaluatedMember(memberInfo, returnType, parameters, policy, target =>
         {
             CreateEvaluationComposer().EvaluateDeferredMember(target, memberInfo, handler);
         });
@@ -222,7 +222,7 @@ public partial class LookupComposer
         DecomposedMembers.Add(member);
     }
 
-    private protected void WriteDeferredExtension(string name, MemberAttributes attributes, Func<object?> handler)
+    private protected void WriteDeferredExtension(string name, MemberAttributes attributes, Func<object?> handler, MemberEvaluationPolicy policy)
     {
         var formatTypeName = ReflexionFormater.FormatTypeName(MemberDeclaringType);
 
@@ -234,7 +234,7 @@ public partial class LookupComposer
             DeclaringTypeName = formatTypeName,
             DeclaringTypeFullName = ReflexionFormater.FormatTypeFullName(MemberDeclaringType, formatTypeName),
             MemberAttributes = attributes,
-            EvaluationPolicy = MemberEvaluationPolicy.Deferred,
+            EvaluationPolicy = policy,
             Evaluator = target => CreateEvaluationComposer().EvaluateDeferredExtension(target, name, handler)
         };
 

@@ -175,7 +175,7 @@ if (decomposition.HasMoreItems)
 ```
 
 The engine requests one item past the limit to set `HasMoreItems`.
-If `MaxItems` is 0, the engine leaves the collection unread, and `HasMoreItems` is `false`.
+If `MaxItems` is 0, the engine doesn't read the collection. `HasMoreItems` is then `false`.
 
 ## Descriptors
 
@@ -196,7 +196,8 @@ public static class SampleDescriptors
 }
 ```
 
-The engine uses `SystemDescriptors.Default`, which describes `bool`, `string`, collections, and exceptions.
+The engine uses `SystemDescriptors.Default`.
+This set describes `bool`, `string`, collections, and exceptions.
 `ObjectDescriptor` describes every other object by its text representation.
 To add your descriptors, combine the sets and assign the result to the `Descriptors` option:
 
@@ -208,14 +209,14 @@ var options = new DecomposeOptions
 ```
 
 If two sets describe the same type, the later set wins.
-Create the set once and share it: it caches the result for each type and is safe for concurrent use.
+Create the set once and share it: the set caches the match of each type and is safe for concurrent use.
 
-The order of the registrations doesn't matter.
+The order of the registrations has no effect.
 The first match in this list describes an object:
 
 1. The type of the object.
 2. For a collection, its nearest base type that is a collection.
-3. For a collection, its interface that is a collection, such as `IEnumerable`.
+3. For a collection, its interface that is a collection, for example `IEnumerable`.
 4. The nearest base type.
 5. An interface.
 6. `object`.
@@ -433,31 +434,34 @@ var members = LookupComposer.DecomposeMembers(data, options);
 
 foreach (var member in members)
 {
-    if (member.EvaluationPolicy == MemberEvaluationPolicy.Deferred && member.MemberInfo is not MethodInfo)
+    if (member.EvaluationPolicy == MemberEvaluationPolicy.Pending)
     {
         member.Evaluate();
     }
 }
 ```
 
-The preceding code shows the whole list first and evaluates the fields, the properties, and the extensions one by one.
+The preceding code requests the whole list and then evaluates the members one by one.
+The state of a member tells whether the engine evaluates it without `DeferEvaluation`:
 
-- Each property, field, method, and extension has the state `Deferred`, regardless of `EvaluationPolicy` and the descriptors.
-- A deferred member contains its declared type instead of the value.
-- Disabled and unsupported members keep their state.
+| State                        | Member                                                     |
+|------------------------------|------------------------------------------------------------|
+| `Pending`                    | The engine evaluates the member without `DeferEvaluation`. |
+| `Deferred`                   | `EvaluationPolicy` or the descriptor defers the member.    |
+| `Disabled` and `Unsupported` | `DeferEvaluation` has no effect on the member.             |
+
+- A pending or a deferred member contains its declared type instead of the value.
 - The engine reads the items of a collection, up to `MaxItems`.
 
-The list contains the methods that `EvaluationPolicy` defers.
-Evaluate a method only if its call has no side effects.
-
-`Decompose` also names the object: `ObjectDescriptor` calls `ToString()`, and the `ToString()` of a record reads its properties.
+`Decompose` also reads the name of the object: `ObjectDescriptor` calls `ToString()`.
+The `ToString()` of a record reads its properties.
 
 ### Force evaluation
 
 A deferred member is marked with the `EvaluationPolicy` property, and its value contains the method return type instead of the evaluation result.
 To evaluate a member on demand, for example by a user action in the UI, call `Evaluate()`.
-`Evaluate()` works for deferred and already-evaluated members and may be called repeatedly to refresh the value.
-Disabled and unsupported members carry no `Evaluator` and throw.
+`Evaluate()` works for pending, deferred, and evaluated members. Each call refreshes the value.
+For a disabled or an unsupported member, `Evaluate()` throws an `InvalidOperationException`.
 The value and performance metrics are updated in place:
 
 ```C#

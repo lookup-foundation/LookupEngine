@@ -58,7 +58,7 @@ public partial class LookupComposer
                 continue;
             }
 
-            var allowEvaluation = !_options.DeferEvaluation && evaluationOverride switch
+            var allowEvaluation = evaluationOverride switch
             {
                 MemberEvaluationPolicy.Evaluated => true,
                 MemberEvaluationPolicy.Deferred => false,
@@ -67,7 +67,13 @@ public partial class LookupComposer
 
             if (!allowEvaluation)
             {
-                WriteDeferredMember(member, member.ReturnType, parameters, handler);
+                WriteDeferredMember(member, member.ReturnType, parameters, handler, MemberEvaluationPolicy.Deferred);
+                continue;
+            }
+
+            if (_options.DeferEvaluation)
+            {
+                WriteDeferredMember(member, member.ReturnType, parameters, handler, MemberEvaluationPolicy.Pending);
                 continue;
             }
 

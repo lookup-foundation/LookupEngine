@@ -38,8 +38,7 @@ if (args.Contains("pack"))
 
 if (args.Contains("release"))
 {
-    builder.AddRequirement(Require.Ci(
-        "The release argument runs only in the Publish release workflow. Use the pack argument to build the packages on a developer machine."));
+    builder.AddRequirement(Require.Ci("The release argument runs only in the Publish release workflow. Use the pack argument to build the packages on a developer machine."));
 
     builder.Services.AddOptionsWithValidateOnStart<NuGetOptions>();
     builder.Services.AddSingleton<IValidateOptions<NuGetOptions>, NuGetOptionsValidator>();
