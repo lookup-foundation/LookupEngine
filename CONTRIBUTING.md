@@ -14,7 +14,7 @@ Run every command from the repository root.
 - For a feature, describe the problem it solves, not only the solution you have in mind.
 - For a large or breaking change, open an issue first and agree on the approach before you write code.
 
-Keep issues and pull requests respectful and on topic.
+Be respectful and write only about the subject of the issue or the pull request.
 
 ## Pull requests
 
@@ -49,7 +49,7 @@ The build of the .NET Framework 4.8 target needs no .NET Framework installation.
 | `.github` | The workflows and the templates of the issues and the pull requests. |
 | `output`  | The packages that the build pipeline writes. Git ignores it.         |
 
-The [repository map](AGENTS.md#repository-map) describes each project.
+The [repository map](AGENTS.md#repository-map) lists the projects.
 
 ## Building
 
@@ -119,7 +119,8 @@ dotnet run --project tests/LookupEngine.Benchmarks -c Release
 
 A full run takes about half an hour.
 To run one benchmark class, remove the other classes from [Program.cs](tests/LookupEngine.Benchmarks/Program.cs) for the time of the run.
-The [benchmark results](tests/LookupEngine.Benchmarks/README.md) list the last measurements.
+The comment above each benchmark class contains its last report.
+After a run, replace the comment with the new report from `BenchmarkDotNet.Artifacts/results`.
 
 ## Releases
 
@@ -133,7 +134,7 @@ GitVersion computes the version from the Git history, the tags, and [GitVersion.
 
 ### Preparing the release
 
-1. To release the next patch, keep `next-version`.
+1. To release the next patch, don't change `next-version`.
    To release another version, set `next-version` in [GitVersion.yml](GitVersion.yml) to it.
 2. Add a section with the version of the release to [CHANGELOG.md](CHANGELOG.md).
    The section becomes the notes of the GitHub release.
@@ -152,7 +153,7 @@ If a test fails or GitHub already has the release of the version, the workflow p
 
 If the workflow fails after it pushed a package, select **Re-run failed jobs** on the page of the run.
 The attempt skips the packages that are already in the feed, pushes the missing ones, and creates the GitHub release.
-Don't start another run: a later commit has the same version, and the feed keeps the packages of the first commit.
+Don't start another run: the feed already contains packages of this version from the first commit.
 
 ## Troubleshooting
 

@@ -4,7 +4,7 @@ using LookupEngine.Abstractions.Decomposition;
 namespace LookupEngine.Descriptors;
 
 /// <summary>
-///     Provides the descriptors of the common system types.
+///     Defines the set of the built-in descriptors.
 /// </summary>
 [PublicAPI]
 public static class SystemDescriptors
