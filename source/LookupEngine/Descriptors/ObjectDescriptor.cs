@@ -21,6 +21,10 @@ namespace LookupEngine.Descriptors;
 /// </summary>
 public sealed class ObjectDescriptor : Descriptor
 {
+    /// <summary>
+    ///     Initializes a new instance of the <see cref="ObjectDescriptor" /> class.
+    /// </summary>
+    /// <param name="value">The object to describe, or <see langword="null" /> for a static type.</param>
     public ObjectDescriptor(object? value)
     {
         Name = value?.ToString();

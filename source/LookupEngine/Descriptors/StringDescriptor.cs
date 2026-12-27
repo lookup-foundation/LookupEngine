@@ -7,6 +7,10 @@ namespace LookupEngine.Descriptors;
 /// </summary>
 public sealed class StringDescriptor : Descriptor
 {
+    /// <summary>
+    ///     Initializes a new instance of the <see cref="StringDescriptor" /> class.
+    /// </summary>
+    /// <param name="text">The text to describe.</param>
     public StringDescriptor(string text)
     {
         Name = text;

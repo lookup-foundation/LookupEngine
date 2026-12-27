@@ -13,6 +13,7 @@
 // UNINTERRUPTED OR ERROR FREE.
 
 using System.Diagnostics;
+using LookupEngine.Abstractions.Configuration;
 
 namespace LookupEngine.Abstractions.Decomposition;
 

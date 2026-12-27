@@ -13,6 +13,7 @@ public sealed class EnumerableDescriptor(IEnumerable value) : Descriptor, IDescr
 {
     private bool? _isEmpty;
 
+    /// <inheritdoc />
     public void Configure(IMemberConfigurator configuration)
     {
         configuration.Member(nameof(IEnumerable.GetEnumerator)).Resolve(Variants.Empty<IEnumerator>);
