@@ -21,7 +21,7 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 // ```
 //
 // BenchmarkDotNet v0.15.8, Linux CachyOS
-// AMD Ryzen 9 9950X3D 5.37GHz, 1 CPU, 32 logical and 16 physical cores
+// AMD Ryzen 9 9950X3D 5.16GHz, 1 CPU, 32 logical and 16 physical cores
 // .NET SDK 11.0.101
 //   [Host]     : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
 //   DefaultJob : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
@@ -30,17 +30,18 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 //
 // | Method                | Mean     | Error     | StdDev    | Ratio | RatioSD | Gen0   | Gen1   | Allocated | Alloc Ratio |
 // |---------------------- |---------:|----------:|----------:|------:|--------:|-------:|-------:|----------:|------------:|
-// | Default               | 2.045 μs | 0.0190 μs | 0.0158 μs |  1.00 |    0.01 | 0.1564 | 0.0038 |   7.75 KB |        1.00 |
-// | IncludeRoot           | 2.336 μs | 0.0109 μs | 0.0102 μs |  1.14 |    0.01 | 0.1869 | 0.0038 |   9.16 KB |        1.18 |
-// | IncludeFields         | 2.272 μs | 0.0142 μs | 0.0133 μs |  1.11 |    0.01 | 0.1678 |      - |   8.24 KB |        1.06 |
-// | IncludeEvents         | 2.256 μs | 0.0433 μs | 0.0578 μs |  1.10 |    0.03 | 0.1640 | 0.0038 |   8.13 KB |        1.05 |
-// | IncludeUnsupported    | 2.087 μs | 0.0109 μs | 0.0096 μs |  1.02 |    0.01 | 0.1564 | 0.0038 |   7.75 KB |        1.00 |
-// | IncludePrivateMembers | 2.243 μs | 0.0160 μs | 0.0149 μs |  1.10 |    0.01 | 0.1678 |      - |   8.25 KB |        1.06 |
-// | IncludeStaticMembers  | 2.281 μs | 0.0366 μs | 0.0324 μs |  1.12 |    0.02 | 0.1678 | 0.0038 |   8.25 KB |        1.06 |
-// | EvaluateMethods       | 2.328 μs | 0.0434 μs | 0.0662 μs |  1.14 |    0.03 | 0.1564 | 0.0038 |   7.82 KB |        1.01 |
-// | EnableExtensions      | 2.079 μs | 0.0180 μs | 0.0168 μs |  1.02 |    0.01 | 0.1526 |      - |   7.75 KB |        1.00 |
-// | EnableRedirection     | 2.052 μs | 0.0102 μs | 0.0095 μs |  1.00 |    0.01 | 0.1564 | 0.0038 |   7.75 KB |        1.00 |
-// | AllEnabled            | 5.365 μs | 0.0438 μs | 0.0366 μs |  2.62 |    0.03 | 0.3662 |      - |  18.14 KB |        2.34 |
+// | Default               | 1.976 μs | 0.0371 μs | 0.0660 μs |  1.00 |    0.05 | 0.1373 |      - |   6.91 KB |        1.00 |
+// | IncludeRoot           | 2.283 μs | 0.0448 μs | 0.1048 μs |  1.16 |    0.06 | 0.1526 |      - |   8.14 KB |        1.18 |
+// | IncludeFields         | 2.134 μs | 0.0416 μs | 0.0648 μs |  1.08 |    0.05 | 0.1488 | 0.0038 |   7.41 KB |        1.07 |
+// | IncludeEvents         | 2.018 μs | 0.0115 μs | 0.0102 μs |  1.02 |    0.03 | 0.1450 |      - |   7.29 KB |        1.05 |
+// | IncludeUnsupported    | 1.886 μs | 0.0093 μs | 0.0087 μs |  0.96 |    0.03 | 0.1392 | 0.0019 |   6.91 KB |        1.00 |
+// | IncludePrivateMembers | 2.099 μs | 0.0157 μs | 0.0146 μs |  1.06 |    0.04 | 0.1488 | 0.0038 |   7.38 KB |        1.07 |
+// | IncludeStaticMembers  | 2.077 μs | 0.0249 μs | 0.0233 μs |  1.05 |    0.04 | 0.1488 | 0.0038 |   7.38 KB |        1.07 |
+// | EvaluateMethods       | 2.132 μs | 0.0296 μs | 0.0263 μs |  1.08 |    0.04 | 0.1411 | 0.0038 |   7.06 KB |        1.02 |
+// | DeferEvaluation       | 1.069 μs | 0.0079 μs | 0.0066 μs |  0.54 |    0.02 | 0.1297 | 0.0019 |   6.41 KB |        0.93 |
+// | EnableExtensions      | 1.918 μs | 0.0239 μs | 0.0223 μs |  0.97 |    0.03 | 0.1373 |      - |   6.92 KB |        1.00 |
+// | EnableRedirection     | 1.925 μs | 0.0113 μs | 0.0105 μs |  0.98 |    0.03 | 0.1373 |      - |   6.91 KB |        1.00 |
+// | AllEnabled            | 5.451 μs | 0.0274 μs | 0.0214 μs |  2.76 |    0.09 | 0.3510 | 0.0153 |   17.2 KB |        2.49 |
 
 /// <summary>
 ///     Tracks the end-to-end cost of <see cref="LookupComposer.Decompose(object, DecomposeOptions)" /> across the available option combinations.
