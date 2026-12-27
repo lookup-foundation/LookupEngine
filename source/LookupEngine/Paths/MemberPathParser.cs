@@ -15,7 +15,7 @@ internal sealed class MemberPathParser(string text)
     public string FullText => _fullText.ToString();
 
     /// <summary>
-    ///     The position of the first unread character, which is the invalid one after a failure
+    ///     The position of the first unread character. After a failure, the position of the invalid character
     /// </summary>
     public int Position { get; private set; }
 
