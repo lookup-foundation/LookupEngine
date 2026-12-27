@@ -1,7 +1,7 @@
 # 3.0.0
 
 - `LookupEngine` and `LookupEngine.Abstractions` are published as NuGet packages to GitHub Packages. The packages contain the XML documentation, the debug symbols, and the link to the source.
-- Updated `System.Text.Json` to 10.0.16 on .NET Framework 4.8, which fixes a vulnerability of high severity ([GHSA-mr7c-36pq-2g89](https://github.com/advisories/GHSA-mr7c-36pq-2g89)).
+- Updated `System.Text.Json` to 10.0.16 on .NET Framework 4.8. Version 10.0.12 has a vulnerability of high severity ([GHSA-mr7c-36pq-2g89](https://github.com/advisories/GHSA-mr7c-36pq-2g89)).
 
 # 2.0.6
 
