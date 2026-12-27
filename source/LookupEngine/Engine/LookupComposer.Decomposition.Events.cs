@@ -19,9 +19,7 @@ public partial class LookupComposer
         var members = MemberDeclaringType.GetEvents(bindingFlags);
         foreach (var member in members)
         {
-#if NETFRAMEWORK
             // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract
-#endif
             DecomposedMembers.Add(CreateEventMember(ReflectionFormatter.FormatTypeName(member.EventHandlerType ?? typeof(object)), member));
         }
     }
