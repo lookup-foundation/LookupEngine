@@ -20,7 +20,7 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 // ```
 //
 // BenchmarkDotNet v0.15.8, Linux CachyOS
-// AMD Ryzen 9 9950X3D 5.16GHz, 1 CPU, 32 logical and 16 physical cores
+// AMD Ryzen 9 9950X3D 4.30GHz, 1 CPU, 32 logical and 16 physical cores
 // .NET SDK 11.0.101
 //   [Host]     : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
 //   Job-CNUJVU : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
@@ -29,14 +29,14 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 //
 // ```
 //
-// | Method      | Lookup         |      Mean |     Error |   StdDev | Allocated |
-// |-------------|----------------|----------:|----------:|---------:|----------:|
-// | FirstLookup | FirstType      |  93.29 ns |  5.946 ns | 16.48 ns |     128 B |
-// | FirstLookup | LastType       |  99.61 ns |  6.350 ns | 17.81 ns |     128 B |
-// | FirstLookup | DerivedType    | 232.87 ns | 12.146 ns | 34.85 ns |     192 B |
-// | FirstLookup | Collection     | 186.51 ns | 11.705 ns | 32.82 ns |     256 B |
-// | FirstLookup | Miss           | 182.81 ns |  6.745 ns | 18.58 ns |     192 B |
-// | FirstLookup | HierarchyLevel | 104.70 ns |  5.814 ns | 16.21 ns |     192 B |
+// | Method      | Lookup         |      Mean |    Error |    StdDev | Allocated |
+// |-------------|----------------|----------:|---------:|----------:|----------:|
+// | FirstLookup | FirstType      |  61.11 ns | 2.628 ns |  7.498 ns |     120 B |
+// | FirstLookup | LastType       |  64.52 ns | 2.594 ns |  7.441 ns |     120 B |
+// | FirstLookup | DerivedType    | 169.91 ns | 5.285 ns | 14.820 ns |     184 B |
+// | FirstLookup | Collection     | 119.38 ns | 4.486 ns | 12.654 ns |     248 B |
+// | FirstLookup | Miss           | 139.62 ns | 5.948 ns | 16.382 ns |     184 B |
+// | FirstLookup | HierarchyLevel |  71.27 ns | 1.931 ns |  5.220 ns |     184 B |
 
 /// <summary>
 ///     Measures the first lookup of a type in a <see cref="DescriptorMap" /> of 120 sample types.
