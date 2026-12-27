@@ -196,7 +196,7 @@ public sealed class DescriptorMap
 
     private DescriptorFactory? FindGenericType(Type type)
     {
-        if (type.IsGenericType && !type.ContainsGenericParameters && _factories.TryGetValue(type.GetGenericTypeDefinition(), out var factory))
+        if (type is { IsGenericType: true, ContainsGenericParameters: false } && _factories.TryGetValue(type.GetGenericTypeDefinition(), out var factory))
         {
             return ((GenericDescriptorFactory)factory).CreateFactory(type);
         }

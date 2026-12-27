@@ -1,9 +1,7 @@
 using System.Globalization;
 using LookupEngine.Abstractions;
-using LookupEngine.Abstractions.Configuration;
 using LookupEngine.Abstractions.Decomposition;
 using LookupEngine.Descriptors;
-using LookupEngine.Options;
 using TUnit.Assertions.Enums;
 
 namespace LookupEngine.Tests;
