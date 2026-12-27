@@ -16,7 +16,7 @@ Keep the engine and the descriptors it invokes cheap on the per-member path; rea
 ## When to use
 
 - Reducing allocations or reflection overhead on the decompose path in `source/LookupEngine`, or in a descriptor invoked per member.
-- Deciding whether a change needs a BenchmarkDotNet benchmark and which candidate carries the baseline.
+- Deciding whether a change needs a BenchmarkDotNet benchmark and which candidate is the baseline.
 
 ## When not to use
 
@@ -93,9 +93,8 @@ Reserve `[UnsafeAccessor]` for hot paths proven by a benchmark, and gate it with
 
 Add a benchmark to `tests/LookupEngine.Benchmarks` only when an implementation has more than one viable approach; compare the candidates and let the numbers decide.
 Mark the candidate that mirrors the shipped code `[Benchmark(Baseline = true)]`; every `Ratio` and `Alloc Ratio` then reads against what the project ships today.
-A strategy benchmark holds its own clean copies of the candidates and must not reference the engine's implementation types; it stays valid after the engine adopts a winner. `TypeHierarchyBenchmark` and
-`ExtensionRegistrationBenchmark` follow this.
-An end-to-end benchmark that calls the public entry point, such as `DecomposeBenchmark`, is the one exception that may reference the real API.
+A strategy benchmark contains copies of the candidates and must not reference the implementation types of the engine. `TypeHierarchyBenchmark` and `ExtensionRegistrationBenchmark` follow this rule.
+Only an end-to-end benchmark, for example `DecomposeBenchmark`, references the public API of the engine.
 
 ```csharp
 [Benchmark(Baseline = true)]
@@ -105,7 +104,7 @@ public List<Type> ListWithDynamicGrowth()
 }
 ```
 
-Run the benchmark console project in Release and read the allocation and time columns.
+Run the benchmark console project in Release, read the allocation and time columns, and replace the comment above the class with the new report.
 
 ```shell
 dotnet run -c Release --project tests/LookupEngine.Benchmarks
@@ -118,7 +117,7 @@ dotnet run -c Release --project tests/LookupEngine.Benchmarks
 - [ ] The decompose path uses plain loops, adds no boxing, and slices with spans where it trims or scans.
 - [ ] Binding flags and the type hierarchy are computed once, repeated reflection lookups are cached in an immutable or concurrent structure, and every `IDisposable` enumerator is disposed.
 - [ ] `[UnsafeAccessor]` is used only on a benchmark-proven hot path and gated with `#if NET`.
-- [ ] A benchmark was added only for a real implementation choice, the shipped candidate carries `[Benchmark(Baseline = true)]`, and strategy benchmarks reference no engine types.
+- [ ] A benchmark was added only for a real implementation choice, the shipped candidate has `[Benchmark(Baseline = true)]`, and strategy benchmarks reference no engine types.
 
 ## Common Pitfalls
 

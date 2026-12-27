@@ -26,13 +26,13 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 //
 // ```
 //
-// | Method                              | Type       | Mean     | Error     | StdDev    | Ratio | RatioSD | Allocated | Alloc Ratio |
-// |------------------------------------ |----------- |---------:|----------:|----------:|------:|--------:|----------:|------------:|
-// | **PatternMatching**                     | **?**          | **1.352 ns** | **0.0236 ns** | **0.0210 ns** |  **0.96** |    **0.02** |         **-** |          **NA** |
+// | Method                              | Type       |     Mean |     Error |    StdDev | Ratio | RatioSD | Allocated | Alloc Ratio |
+// |-------------------------------------|------------|---------:|----------:|----------:|------:|--------:|----------:|------------:|
+// | PatternMatching                     | ?          | 1.352 ns | 0.0236 ns | 0.0210 ns |  0.96 |    0.02 |         - |          NA |
 // | PatternMatchingWithTypeEquality     | ?          | 1.413 ns | 0.0139 ns | 0.0116 ns |  1.00 |    0.01 |         - |          NA |
 // | PatternMatchingWithFullNameEquality | ?          | 1.868 ns | 0.0202 ns | 0.0179 ns |  1.32 |    0.02 |         - |          NA |
 // |                                     |            |          |           |           |       |         |           |             |
-// | **PatternMatching**                     | **ButtonBase** | **1.364 ns** | **0.0262 ns** | **0.0245 ns** |  **0.68** |    **0.01** |         **-** |          **NA** |
+// | PatternMatching                     | ButtonBase | 1.364 ns | 0.0262 ns | 0.0245 ns |  0.68 |    0.01 |         - |          NA |
 // | PatternMatchingWithTypeEquality     | ButtonBase | 2.002 ns | 0.0263 ns | 0.0246 ns |  1.00 |    0.02 |         - |          NA |
 // | PatternMatchingWithFullNameEquality | ButtonBase | 4.209 ns | 0.0513 ns | 0.0480 ns |  2.10 |    0.03 |         - |          NA |
 

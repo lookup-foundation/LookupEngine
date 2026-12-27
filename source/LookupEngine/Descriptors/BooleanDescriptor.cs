@@ -21,6 +21,10 @@ namespace LookupEngine.Descriptors;
 /// </summary>
 public sealed class BooleanDescriptor : Descriptor
 {
+    /// <summary>
+    ///     Initializes a new instance of the <see cref="BooleanDescriptor" /> class.
+    /// </summary>
+    /// <param name="value">The value to describe.</param>
     public BooleanDescriptor(bool value)
     {
         Name = value ? "True" : "False";

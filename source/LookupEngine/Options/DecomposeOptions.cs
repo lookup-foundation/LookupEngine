@@ -1,5 +1,7 @@
 using System.Collections;
+using LookupEngine.Abstractions.Configuration;
 using LookupEngine.Abstractions.Decomposition;
+using LookupEngine.Abstractions.Enums;
 using LookupEngine.Descriptors;
 
 // ReSharper disable once CheckNamespace

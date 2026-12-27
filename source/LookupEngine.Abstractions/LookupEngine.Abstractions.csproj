@@ -2,7 +2,26 @@
 
     <PropertyGroup>
         <TargetFrameworks>net48;net8.0;net10.0</TargetFrameworks>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
     </PropertyGroup>
+
+    <PropertyGroup>
+        <IsPackable>true</IsPackable>
+        <Description>The contracts of LookupEngine: descriptors, the configuration of members, and the model of a decomposed object.</Description>
+        <PackageTags>lookup-foundation;reflection;inspection;decomposition;descriptors</PackageTags>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <EnablePackageValidation>true</EnablePackageValidation>
+    </PropertyGroup>
+
+    <!-- GitHub Packages accepts only the symbols that the assembly embeds -->
+    <PropertyGroup>
+        <DebugType>embedded</DebugType>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="..\..\README.md" Pack="true" PackagePath="" Visible="false"/>
+        <None Include="..\..\LICENSE.md" Pack="true" PackagePath="" Visible="false"/>
+    </ItemGroup>
 
     <ItemGroup>
         <PackageReference Include="System.Text.Json" Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'"/>
