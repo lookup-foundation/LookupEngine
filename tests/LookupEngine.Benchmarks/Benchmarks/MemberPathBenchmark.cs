@@ -21,21 +21,22 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 // ```
 //
 // BenchmarkDotNet v0.15.8, Linux CachyOS
-// AMD Ryzen 9 9950X3D 5.30GHz, 1 CPU, 32 logical and 16 physical cores
+// AMD Ryzen 9 9950X3D 4.29GHz, 1 CPU, 32 logical and 16 physical cores
 // .NET SDK 11.0.101
 //   [Host]     : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
 //   DefaultJob : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
 //
 // ```
 //
-// | Method              | Mean        | Error     | StdDev    | Ratio | Gen0   | Gen1   | Allocated | Alloc Ratio |
-// |-------------------- |------------:|----------:|----------:|------:|-------:|-------:|----------:|------------:|
-// | MembersOfEachObject | 24,876.1 ns | 167.18 ns | 156.38 ns | 1.000 | 1.2207 | 0.1221 |   64506 B |        1.00 |
-// | MembersByPaths      |  1,166.7 ns |   5.29 ns |   4.95 ns | 0.047 | 0.0820 |      - |    4184 B |        0.06 |
-// | ItemFromList        | 18,973.3 ns |  92.64 ns |  86.66 ns | 0.763 | 1.3733 | 0.1526 |   70133 B |        1.09 |
-// | ItemByIndex         |    798.4 ns |   3.54 ns |   3.32 ns | 0.032 | 0.0515 |      - |    2592 B |        0.04 |
-// | ItemByKey           |  3,184.3 ns |  12.01 ns |  11.24 ns | 0.128 | 0.2327 |      - |   11792 B |        0.18 |
-// | Parse               |    110.2 ns |   0.39 ns |   0.35 ns | 0.004 | 0.0144 |      - |     728 B |        0.01 |
+// | Method              |        Mean |     Error |    StdDev | Ratio | RatioSD |   Gen0 |   Gen1 | Allocated | Alloc Ratio |
+// |---------------------|------------:|----------:|----------:|------:|--------:|-------:|-------:|----------:|------------:|
+// | MembersOfEachObject | 25,764.0 ns | 512.24 ns | 701.16 ns | 1.001 |    0.04 | 1.2207 | 0.1221 |   64621 B |        1.00 |
+// | MembersByPaths      |  1,196.4 ns |  19.47 ns |  26.65 ns | 0.046 |    0.00 | 0.0839 |      - |    4232 B |        0.07 |
+// | ItemFromList        | 19,162.8 ns | 376.58 ns | 527.91 ns | 0.744 |    0.03 | 1.3733 | 0.1526 |   70133 B |        1.09 |
+// | ItemByIndex         |    769.5 ns |   4.16 ns |   3.89 ns | 0.030 |    0.00 | 0.0515 |      - |    2616 B |        0.04 |
+// | ItemByKey           |  3,315.8 ns |  10.46 ns |   9.28 ns | 0.129 |    0.00 | 0.2327 |      - |   11816 B |        0.18 |
+// | EntryByKey          |  9,370.4 ns | 116.15 ns | 102.96 ns | 0.364 |    0.01 | 0.8545 |      - |   43529 B |        0.67 |
+// | Parse               |    110.9 ns |   1.20 ns |   1.13 ns | 0.004 |    0.00 | 0.0144 |      - |     728 B |        0.01 |
 
 /// <summary>
 ///     Compares the values that paths select with the same values from the complete list of members of each object.
