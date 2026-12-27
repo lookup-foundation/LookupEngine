@@ -1,7 +1,6 @@
 using LookupEngine.Abstractions.Configuration;
 using LookupEngine.Abstractions.Decomposition;
 using LookupEngine.Abstractions.Enums;
-using LookupEngine.Descriptors;
 using LookupEngine.Options;
 
 namespace LookupEngine.Tests;
@@ -325,14 +324,9 @@ public sealed class EvaluationOverrideTests
         var options = new DecomposeOptions<OverrideTestContext>
         {
             Context = new OverrideTestContext(),
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    OverridablePropertyObject => new ContextPropertyConfigurator(),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<OverridablePropertyObject>(static _ => new ContextPropertyConfigurator())
+                .Build()
         };
 
         // Act
@@ -351,14 +345,9 @@ public sealed class EvaluationOverrideTests
         return new DecomposeOptions
         {
             EvaluationPolicy = policy ?? MethodEvaluationPolicy.None,
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    OverridableObject => new DelegatingConfigurator(configure),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<OverridableObject>(_ => new DelegatingConfigurator(configure))
+                .Build()
         };
     }
 
@@ -367,14 +356,9 @@ public sealed class EvaluationOverrideTests
         return new DecomposeOptions
         {
             EvaluationPolicy = MethodEvaluationPolicy.All,
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    OverloadedObject => new DelegatingConfigurator(configure),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<OverloadedObject>(_ => new DelegatingConfigurator(configure))
+                .Build()
         };
     }
 
@@ -382,14 +366,9 @@ public sealed class EvaluationOverrideTests
     {
         return new DecomposeOptions
         {
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    OverridablePropertyObject => new DelegatingConfigurator(configure),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<OverridablePropertyObject>(_ => new DelegatingConfigurator(configure))
+                .Build()
         };
     }
 }

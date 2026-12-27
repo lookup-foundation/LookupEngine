@@ -1,5 +1,6 @@
-using System.Collections;
+using LookupEngine.Abstractions.Configuration;
 using LookupEngine.Abstractions.Decomposition;
+using LookupEngine.Abstractions.Enums;
 using LookupEngine.Descriptors;
 
 // ReSharper disable once CheckNamespace
@@ -69,31 +70,23 @@ public class DecomposeOptions
     public MethodEvaluationPolicy EvaluationPolicy { get; set; } = MethodEvaluationPolicy.None;
 
     /// <summary>
-    ///     Maps an object value and its declared type to the <see cref="Descriptor" /> that names and describes it.
-    ///     Override this to plug in custom descriptors for your own types.
-    ///     Defaults to the built-in resolver that covers common system types and falls back to
-    ///     <see cref="ObjectDescriptor" /> for everything else.
+    ///     Gets or sets the set of descriptors that names, describes, and configures the decomposed objects.
     /// </summary>
-    public Func<object?, Type?, Descriptor> TypeResolver
+    /// <value>Defaults to <see cref="SystemDescriptors.Default" />.</value>
+    /// <exception cref="ArgumentNullException">The value is <see langword="null" />.</exception>
+    /// <remarks>If the set describes neither an object nor <see cref="object" />, <see cref="ObjectDescriptor" /> describes the object.</remarks>
+    public DescriptorMap Descriptors
     {
-        get { return field ??= DefaultResolveMap; }
-        set;
-    }
+        get;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            field = value;
+        }
+    } = SystemDescriptors.Default;
 
     /// <summary>
     ///     Returns a <see cref="DecomposeOptions" /> instance with all options at their defaults.
     /// </summary>
     public static DecomposeOptions Default => new();
-
-    private static Descriptor DefaultResolveMap(object? obj, Type? type)
-    {
-        return obj switch
-        {
-            bool value when type is null || type == typeof(bool) => new BooleanDescriptor(value),
-            string value when type is null || type == typeof(string) => new StringDescriptor(value),
-            IEnumerable value => new EnumerableDescriptor(value),
-            Exception value when type is null || type == typeof(Exception) => new ExceptionDescriptor(value),
-            _ => new ObjectDescriptor(obj)
-        };
-    }
 }

@@ -14,6 +14,8 @@
 
 using System.Reflection;
 using LookupEngine.Abstractions;
+using LookupEngine.Abstractions.Decomposition;
+using LookupEngine.Descriptors;
 
 // ReSharper disable once CheckNamespace
 namespace LookupEngine;
@@ -65,7 +67,7 @@ public partial class LookupComposer
     [Pure]
     private DecomposedObject DecomposeStaticObject(Type type)
     {
-        var staticDescriptor = _options.TypeResolver.Invoke(null, type);
+        var staticDescriptor = DescribeValue(value: null, type);
         return CreateStaticDecomposition(type, staticDescriptor);
     }
 
@@ -90,7 +92,7 @@ public partial class LookupComposer
         for (var i = objectTypeHierarchy.Count - 1; i >= 0; i--)
         {
             MemberDeclaringType = objectTypeHierarchy[i];
-            MemberDeclaringDescriptor = _options.TypeResolver.Invoke(Input, MemberDeclaringType);
+            MemberDeclaringDescriptor = DescribeValue(Input, MemberDeclaringType);
 
             var flags = BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly;
             if (_options.IncludeStaticMembers)
@@ -108,7 +110,7 @@ public partial class LookupComposer
             DecomposeProperties(flags);
             DecomposeMethods(flags);
             DecomposeEvents(flags);
-            FlushExtensions();
+            FlushExtensions(hasNextLevel: i > 0);
 
             _depth--;
         }
@@ -137,18 +139,27 @@ public partial class LookupComposer
         for (var i = objectTypeHierarchy.Count - 1; i >= 0; i--)
         {
             MemberDeclaringType = objectTypeHierarchy[i];
-            MemberDeclaringDescriptor = _options.TypeResolver.Invoke(null, MemberDeclaringType);
+            MemberDeclaringDescriptor = DescribeValue(value: null, MemberDeclaringType);
 
             ConfigureMembers();
             DecomposeFields(flags);
             DecomposeProperties(flags);
             DecomposeMethods(flags);
-            FlushExtensions();
+            FlushExtensions(hasNextLevel: i > 0);
 
             _depth--;
         }
 
         return DecomposedMembers;
+    }
+
+    /// <summary>
+    ///     Create the descriptor of the value, or of the members that the type declares
+    /// </summary>
+    [Pure]
+    private protected Descriptor DescribeValue(object? value, Type? type = null)
+    {
+        return _options.Descriptors.GetDescriptor(value, type) ?? new ObjectDescriptor(value);
     }
 
     /// <summary>

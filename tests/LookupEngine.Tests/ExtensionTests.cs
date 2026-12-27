@@ -1,7 +1,6 @@
 using LookupEngine.Abstractions.Configuration;
 using LookupEngine.Abstractions.Decomposition;
 using LookupEngine.Abstractions.Enums;
-using LookupEngine.Descriptors;
 using LookupEngine.Options;
 
 namespace LookupEngine.Tests;
@@ -19,14 +18,9 @@ public sealed class ExtensionTests
         var options = new DecomposeOptions
         {
             EnableExtensions = true,
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    ExtensibleObject => new ExtensionDescriptor(),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<ExtensibleObject>(static _ => new ExtensionDescriptor())
+                .Build()
         };
 
         // Act
@@ -51,14 +45,9 @@ public sealed class ExtensionTests
         var options = new DecomposeOptions
         {
             EnableExtensions = true,
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    ExtensibleObject => new EquivalenceExtensionDescriptor(),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<ExtensibleObject>(static _ => new EquivalenceExtensionDescriptor())
+                .Build()
         };
 
         // Act
@@ -85,28 +74,18 @@ public sealed class ExtensionTests
         var options = new DecomposeOptions
         {
             EnableExtensions = true,
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    ExtensibleObject => new ExtensionDescriptor(),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<ExtensibleObject>(static _ => new ExtensionDescriptor())
+                .Build()
         };
 
         var contextOptions = new DecomposeOptions<EngineTestContext>
         {
             Context = context,
             EnableExtensions = true,
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    ExtensibleObject => new ExtensionDescriptor(),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<ExtensibleObject>(static _ => new ExtensionDescriptor())
+                .Build()
         };
 
         // Act
@@ -218,11 +197,9 @@ public sealed class ExtensionTests
         {
             Context = new EngineTestContext(),
             EnableExtensions = true,
-            TypeResolver = (obj, _) => obj switch
-            {
-                ExtensibleObject => new DelegatingContextConfigurator(configuration => configuration.Extension("VoidContextExtension").Defer(context => { observedVersion = context.Version; })),
-                _ => new ObjectDescriptor(obj)
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<ExtensibleObject>(_ => new DelegatingContextConfigurator(configuration => configuration.Extension("VoidContextExtension").Defer(context => { observedVersion = context.Version; })))
+                .Build()
         };
 
         // Act
@@ -329,11 +306,9 @@ public sealed class ExtensionTests
         {
             Context = new EngineTestContext(),
             EnableExtensions = true,
-            TypeResolver = (obj, _) => obj switch
-            {
-                ExtensibleObject => new DelegatingContextConfigurator(configuration => configuration.Extension("ContextDeferred").Defer(context => context.Version)),
-                _ => new ObjectDescriptor(obj)
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<ExtensibleObject>(_ => new DelegatingContextConfigurator(configuration => configuration.Extension("ContextDeferred").Defer(context => context.Version)))
+                .Build()
         };
 
         // Act
@@ -352,11 +327,9 @@ public sealed class ExtensionTests
         return new DecomposeOptions
         {
             EnableExtensions = true,
-            TypeResolver = (obj, _) => obj switch
-            {
-                ExtensibleObject => new DelegatingConfigurator(configure),
-                _ => new ObjectDescriptor(obj)
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<ExtensibleObject>(_ => new DelegatingConfigurator(configure))
+                .Build()
         };
     }
 }

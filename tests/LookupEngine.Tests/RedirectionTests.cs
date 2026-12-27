@@ -1,6 +1,5 @@
 using LookupEngine.Abstractions.Configuration;
 using LookupEngine.Abstractions.Decomposition;
-using LookupEngine.Descriptors;
 using LookupEngine.Options;
 
 namespace LookupEngine.Tests;
@@ -18,14 +17,9 @@ public sealed class RedirectionTests
         var options = new DecomposeOptions
         {
             EnableRedirection = false,
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    RedirectableObject => new RedirectionDescriptor(),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<RedirectableObject>(static _ => new RedirectionDescriptor())
+                .Build()
         };
 
         // Act
@@ -49,14 +43,9 @@ public sealed class RedirectionTests
         var options = new DecomposeOptions
         {
             EnableRedirection = true,
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    RedirectableObject => new RedirectionDescriptor(),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<RedirectableObject>(static _ => new RedirectionDescriptor())
+                .Build()
         };
 
         // Act
@@ -81,28 +70,18 @@ public sealed class RedirectionTests
         var options = new DecomposeOptions
         {
             EnableRedirection = true,
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    RedirectableObject => new RedirectionDescriptor(),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<RedirectableObject>(static _ => new RedirectionDescriptor())
+                .Build()
         };
 
         var contextOptions = new DecomposeOptions<EngineTestContext>
         {
             Context = context,
             EnableRedirection = true,
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    RedirectableObject => new RedirectionDescriptor(),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<RedirectableObject>(static _ => new RedirectionDescriptor())
+                .Build()
         };
 
         // Act
@@ -129,15 +108,10 @@ public sealed class RedirectionTests
         var options = new DecomposeOptions
         {
             EnableRedirection = true,
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    CycleFirstObject => new CycleFirstDescriptor(),
-                    CycleSecondObject => new CycleSecondDescriptor(),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<CycleFirstObject>(static _ => new CycleFirstDescriptor())
+                .Add<CycleSecondObject>(static _ => new CycleSecondDescriptor())
+                .Build()
         };
 
         // Act
@@ -160,15 +134,10 @@ public sealed class RedirectionTests
         {
             Context = new EngineTestContext(),
             EnableRedirection = true,
-            TypeResolver = (obj, _) =>
-            {
-                return obj switch
-                {
-                    CycleFirstObject => new CycleContextDescriptor(),
-                    CycleSecondObject => new CycleContextDescriptor(),
-                    _ => new ObjectDescriptor(obj)
-                };
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<CycleFirstObject>(static _ => new CycleContextDescriptor())
+                .Add<CycleSecondObject>(static _ => new CycleContextDescriptor())
+                .Build()
         };
 
         // Act

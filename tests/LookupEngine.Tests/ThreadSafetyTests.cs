@@ -1,7 +1,6 @@
 using LookupEngine.Abstractions;
 using LookupEngine.Abstractions.Configuration;
 using LookupEngine.Abstractions.Decomposition;
-using LookupEngine.Descriptors;
 
 namespace LookupEngine.Tests;
 
@@ -188,11 +187,9 @@ public sealed class ThreadSafetyTests
         var options = new DecomposeOptions
         {
             EnableExtensions = true,
-            TypeResolver = (obj, _) => obj switch
-            {
-                ExtensibleObject => new ExtensionDescriptor(),
-                _ => new ObjectDescriptor(obj)
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<ExtensibleObject>(static _ => new ExtensionDescriptor())
+                .Build()
         };
 
         // Act
@@ -233,11 +230,9 @@ public sealed class ThreadSafetyTests
             var options = new DecomposeOptions
             {
                 EnableExtensions = true,
-                TypeResolver = (obj, _) => obj switch
-                {
-                    ExtensibleObject => descriptors[index],
-                    _ => new ObjectDescriptor(obj)
-                }
+                Descriptors = new DescriptorMapBuilder()
+                    .Add<ExtensibleObject>(_ => descriptors[index])
+                    .Build()
             };
 
             results[index] = LookupComposer.Decompose(new ExtensibleObject(), options);

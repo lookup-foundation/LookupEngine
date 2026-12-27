@@ -1,7 +1,6 @@
 using LookupEngine.Abstractions.Configuration;
 using LookupEngine.Abstractions.Decomposition;
 using LookupEngine.Abstractions.Enums;
-using LookupEngine.Descriptors;
 
 namespace LookupEngine.Tests;
 
@@ -75,11 +74,9 @@ public sealed class DiagnosticsTests
         var options = new DecomposeOptions
         {
             EnableExtensions = true,
-            TypeResolver = (obj, _) => obj switch
-            {
-                ExtensibleObject => new ExtensionDescriptor(),
-                _ => new ObjectDescriptor(obj)
-            }
+            Descriptors = new DescriptorMapBuilder()
+                .Add<ExtensibleObject>(static _ => new ExtensionDescriptor())
+                .Build()
         };
 
         // Act
