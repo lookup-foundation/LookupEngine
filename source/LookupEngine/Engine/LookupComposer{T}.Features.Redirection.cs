@@ -27,7 +27,6 @@ public partial class LookupComposer<TContext>
     /// </summary>
     private protected override bool TryRedirect(Descriptor descriptor, string target, out object? result)
     {
-        // Generic interface is prioritised
         if (descriptor is IDescriptorRedirector<TContext> redirector)
         {
             return redirector.TryRedirect(target, _options.Context, out result);
