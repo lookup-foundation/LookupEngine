@@ -26,9 +26,9 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 //
 // ```
 //
-// | Method                              | Count | Mean         | Error      | StdDev     | Ratio | RatioSD | Gen0   | Gen1   | Allocated | Alloc Ratio |
-// |------------------------------------ |------ |-------------:|-----------:|-----------:|------:|--------:|-------:|-------:|----------:|------------:|
-// | **Composer_DirectRegister**             | **1**     |     **17.46 ns** |   **0.120 ns** |   **0.106 ns** |  **0.98** |    **0.01** | **0.0030** |      **-** |     **152 B** |        **1.00** |
+// | Method                              | Count |         Mean |      Error |     StdDev | Ratio | RatioSD |   Gen0 |   Gen1 | Allocated | Alloc Ratio |
+// |-------------------------------------|-------|-------------:|-----------:|-----------:|------:|--------:|-------:|-------:|----------:|------------:|
+// | Composer_DirectRegister             | 1     |     17.46 ns |   0.120 ns |   0.106 ns |  0.98 |    0.01 | 0.0030 |      - |     152 B |        1.00 |
 // | Struct_DefineRegister               | 1     |     18.15 ns |   0.329 ns |   0.292 ns |  1.02 |    0.02 | 0.0030 |      - |     152 B |        1.00 |
 // | Class_DefineRegister                | 1     |     19.64 ns |   0.204 ns |   0.180 ns |  1.10 |    0.01 | 0.0038 |      - |     192 B |        1.26 |
 // | StructCachedDelegate_DefineRegister | 1     |     17.81 ns |   0.162 ns |   0.136 ns |  1.00 |    0.01 | 0.0030 |      - |     152 B |        1.00 |
@@ -40,7 +40,7 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 // | Struct_WithMap                      | 1     |     17.68 ns |   0.300 ns |   0.280 ns |  0.99 |    0.02 | 0.0030 |      - |     152 B |        1.00 |
 // | Struct_AsStatic                     | 1     |     18.18 ns |   0.231 ns |   0.216 ns |  1.02 |    0.01 | 0.0030 |      - |     152 B |        1.00 |
 // |                                     |       |              |            |            |       |         |        |        |           |             |
-// | **Composer_DirectRegister**             | **100**   |  **1,509.44 ns** |  **21.692 ns** |  **19.229 ns** |  **1.01** |    **0.02** | **0.3014** | **0.0076** |   **15200 B** |        **1.00** |
+// | Composer_DirectRegister             | 100   |  1,509.44 ns |  21.692 ns |  19.229 ns |  1.01 |    0.02 | 0.3014 | 0.0076 |   15200 B |        1.00 |
 // | Struct_DefineRegister               | 100   |  1,513.46 ns |  20.294 ns |  18.983 ns |  1.01 |    0.02 | 0.3014 | 0.0076 |   15200 B |        1.00 |
 // | Class_DefineRegister                | 100   |  1,787.65 ns |  23.136 ns |  21.642 ns |  1.20 |    0.02 | 0.3815 | 0.0095 |   19200 B |        1.26 |
 // | StructCachedDelegate_DefineRegister | 100   |  1,495.07 ns |  22.076 ns |  20.650 ns |  1.00 |    0.02 | 0.3014 | 0.0076 |   15200 B |        1.00 |
@@ -52,7 +52,7 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 // | Struct_WithMap                      | 100   |  1,497.80 ns |  20.341 ns |  18.031 ns |  1.00 |    0.02 | 0.3014 | 0.0076 |   15200 B |        1.00 |
 // | Struct_AsStatic                     | 100   |  1,517.65 ns |  15.112 ns |  13.396 ns |  1.02 |    0.02 | 0.3014 | 0.0076 |   15200 B |        1.00 |
 // |                                     |       |              |            |            |       |         |        |        |           |             |
-// | **Composer_DirectRegister**             | **500**   |  **7,351.18 ns** |  **67.551 ns** |  **63.187 ns** |  **0.97** |    **0.02** | **1.5106** | **0.1907** |   **76000 B** |        **1.00** |
+// | Composer_DirectRegister             | 500   |  7,351.18 ns |  67.551 ns |  63.187 ns |  0.97 |    0.02 | 1.5106 | 0.1907 |   76000 B |        1.00 |
 // | Struct_DefineRegister               | 500   |  7,464.42 ns |  79.623 ns |  70.584 ns |  0.99 |    0.02 | 1.5106 | 0.1907 |   76000 B |        1.00 |
 // | Class_DefineRegister                | 500   |  8,606.03 ns |  76.942 ns |  64.250 ns |  1.14 |    0.02 | 1.9073 | 0.2289 |   96000 B |        1.26 |
 // | StructCachedDelegate_DefineRegister | 500   |  7,564.18 ns | 130.932 ns | 122.474 ns |  1.00 |    0.02 | 1.5106 | 0.1831 |   76000 B |        1.00 |
