@@ -118,7 +118,7 @@ public sealed class DescriptorMap
     ///         <list type="number">
     ///             <item><description>The type of the object.</description></item>
     ///             <item><description>For a collection, its nearest base type that is a collection.</description></item>
-    ///             <item><description>For a collection, its interface that is a collection, such as <see cref="IEnumerable" />.</description></item>
+    ///             <item><description>For a collection, its interface that is a collection, for example <see cref="IEnumerable" />.</description></item>
     ///             <item><description>The nearest base type.</description></item>
     ///             <item><description>An interface.</description></item>
     ///             <item><description><see cref="object" />.</description></item>
@@ -164,7 +164,7 @@ public sealed class DescriptorMap
             match = FindMatch(type);
 
 #if NET
-            // A cached type would keep its collectible assembly loaded.
+            // A reference to the type in the cache prevents the unload of its assembly.
             if (type.IsCollectible)
             {
                 return match;
@@ -189,11 +189,9 @@ public sealed class DescriptorMap
         var collectionFactory = isCollection ? FindInterface(type, collectionsOnly: true) : null;
         var interfaceFactory = collectionFactory ?? FindInterface(type, collectionsOnly: false);
         var valueFactory = isCollection ? FindBaseType(type, collectionsOnly: true) ?? collectionFactory : null;
+        valueFactory ??= FindBaseType(type, collectionsOnly: false) ?? interfaceFactory ?? _rootFactory;
 
-        return new TypeMatch(
-            type,
-            valueFactory: valueFactory ?? FindBaseType(type, collectionsOnly: false) ?? interfaceFactory ?? _rootFactory,
-            declaredTypeFactory: interfaceFactory ?? _rootFactory);
+        return new TypeMatch(type, valueFactory, declaredTypeFactory: interfaceFactory ?? _rootFactory);
     }
 
     private DescriptorFactory? FindBaseType(Type type, bool collectionsOnly)

@@ -17,7 +17,6 @@ public sealed class BuildOptions
     ///     Gets or sets the path to the output directory of the build artifacts.
     /// </summary>
     /// <value>A path relative to the repository root.</value>
-    [Required(ErrorMessage =
-        "The Build:OutputDirectory setting is required. Set it in build/appsettings.json or as the Build__OutputDirectory environment variable.")]
+    [Required(ErrorMessage = "The Build:OutputDirectory setting is required. Set it in build/appsettings.json or as the Build__OutputDirectory environment variable.")]
     public string OutputDirectory { get; set; } = null!;
 }

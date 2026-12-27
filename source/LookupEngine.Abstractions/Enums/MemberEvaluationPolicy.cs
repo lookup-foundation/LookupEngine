@@ -23,8 +23,7 @@ public enum MemberEvaluationPolicy
     Evaluated = 0,
 
     /// <summary>
-    ///     The member was not evaluated during decomposition. Call <see cref="DecomposedMember.Evaluate()" />
-    ///     to trigger evaluation on demand.
+    ///     The <c>EvaluationPolicy</c> option or the descriptor defers the member. <see cref="DecomposedMember.Evaluate()" /> evaluates it.
     /// </summary>
     Deferred = 1,
 
@@ -36,5 +35,11 @@ public enum MemberEvaluationPolicy
     /// <summary>
     ///     The member cannot be evaluated by the engine.
     /// </summary>
-    Unsupported = 3
+    Unsupported = 3,
+
+    /// <summary>
+    ///     The <c>DeferEvaluation</c> option lists the member without evaluating it. <see cref="DecomposedMember.Evaluate()" /> evaluates it.
+    /// </summary>
+    /// <remarks>If the option is <see langword="false" />, the engine evaluates the member during the decomposition.</remarks>
+    Pending = 4
 }

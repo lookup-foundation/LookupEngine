@@ -1,15 +1,16 @@
 # 3.0.0
 
 - `LookupEngine` and `LookupEngine.Abstractions` are published as NuGet packages to GitHub Packages. The packages contain the XML documentation, the debug symbols, and the link to the source.
-- Updated `System.Text.Json` to 10.0.16 on .NET Framework 4.8, which fixes a vulnerability of high severity ([GHSA-mr7c-36pq-2g89](https://github.com/advisories/GHSA-mr7c-36pq-2g89)).
+- Updated `System.Text.Json` to 10.0.16 on .NET Framework 4.8. Version 10.0.12 has a vulnerability of high severity ([GHSA-mr7c-36pq-2g89](https://github.com/advisories/GHSA-mr7c-36pq-2g89)).
 - Added `DescriptorMap`, an immutable set of descriptors. `DescriptorMapBuilder` registers the descriptors by type, and `DescriptorMap.Combine` merges the sets of several packages. For the same type, the later set wins.
 - Added `SystemDescriptors.Default`, the set of the built-in descriptors.
 - The descriptor of an interface configures the members of every type in the hierarchy that implements the interface.
 - Added `DecomposedMember.MemberInfo`, the reflection data of a member. It contains the declared type of a member whose value is `null`.
-- Added `DecomposeOptions.DeferEvaluation`, which lists the members of an object without calling them. `DecomposedMember.Evaluate()` evaluates one member.
-- Added `DecomposeOptions.MaxItems`, the maximum number of items that the engine reads from a collection, and `DecomposedObject.HasMoreItems`, which tells whether the collection has more items.
-- Added `MemberPath` and the overloads of `LookupComposer.DecomposeMembers` that read only the members on the paths, such as `GetLayers()[0].Width`.
-- Added `Descriptor.Aliases`, the other names of an object. A step of a path, such as `["Mark"]`, selects an item by its name or by an alias.
+- Added `DecomposeOptions.DeferEvaluation`. The option lists the members of an object without calling them. `DecomposedMember.Evaluate()` evaluates one member.
+- Added `MemberEvaluationPolicy.Pending`, the state of a listed member that the engine evaluates without `DeferEvaluation`.
+- Added `DecomposeOptions.MaxItems`, the maximum number of items that the engine reads from a collection. `DecomposedObject.HasMoreItems` tells whether the collection has more items.
+- Added `MemberPath` and the overloads of `LookupComposer.DecomposeMembers` that read only the members on the paths, for example `GetLayers()[0].Width`.
+- Added `Descriptor.Aliases`, the other names of an object. The step `["Glass"]` of a path selects an item by its name or by an alias.
 
 ## Fixes
 
@@ -19,7 +20,7 @@
 ## Breaking changes
 
 - `DecomposeOptions.Descriptors` of the type `DescriptorMap` replaces `DecomposeOptions.TypeResolver`. Register each branch of the `switch` expression with `DescriptorMapBuilder.Add<T>` and combine the set with `SystemDescriptors.Default`.
-- An extension that one descriptor adds at several levels of the type hierarchy appears once, at the base type.
+- The descriptor of an interface or of `object` adds an extension only to the first type in the hierarchy that it matches. The extension also appeared in each derived type.
 
 # 2.0.6
 

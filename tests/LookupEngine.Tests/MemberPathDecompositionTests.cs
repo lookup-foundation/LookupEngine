@@ -93,7 +93,7 @@ public sealed class MemberPathDecompositionTests
     }
 
     [Test]
-    public async Task DecomposeMembers_DisabledMember_KeepsStateWithoutCall()
+    public async Task DecomposeMembers_DisabledMember_ReturnsDisabledStateWithoutCall()
     {
         // Arrange
         var building = new Building();
@@ -115,7 +115,7 @@ public sealed class MemberPathDecompositionTests
     }
 
     [Test]
-    public async Task DecomposeMembers_DisabledExtensionWithIncludeUnsupported_KeepsState()
+    public async Task DecomposeMembers_DisabledExtensionWithIncludeUnsupported_ReturnsDisabledState()
     {
         // Arrange
         var options = new DecomposeOptions
@@ -133,6 +133,68 @@ public sealed class MemberPathDecompositionTests
         {
             await Assert.That(members[0].EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Disabled);
             await Assert.That(members[1].Value.Name).IsEqualTo("The step 'DisabledExtension' has the state Disabled");
+        }
+    }
+
+    [Test]
+    public async Task DecomposeMembers_VoidMethod_CallsMethodAndReturnsVoidType()
+    {
+        // Arrange
+        var connection = new Connection();
+
+        // Act
+        var members = Decompose(connection, ["Close()"]);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(connection.Calls).IsEquivalentTo([nameof(Connection.Close)]);
+            await Assert.That(members[0].EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(members[0].Value.RawValue).IsNull();
+            await Assert.That(members[0].Value.TypeName).IsEqualTo("Void");
+        }
+    }
+
+    [Test]
+    public async Task DecomposeMembers_VoidMethodThatThrows_ReturnsException()
+    {
+        // Arrange
+        var connection = new Connection();
+
+        // Act
+        var members = Decompose(connection, ["Abort()", "Close()"]);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(members[0].EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(members[0].Value.RawValue).IsTypeOf<TimeoutException>();
+            await Assert.That(members[1].Value.TypeName).IsEqualTo("Void");
+            await Assert.That(connection.Calls).IsEquivalentTo([nameof(Connection.Abort), nameof(Connection.Close)], CollectionOrdering.Matching);
+        }
+    }
+
+    [Test]
+    public async Task DecomposeMembers_DisabledVoidMethod_ReturnsDisabledStateWithoutCall()
+    {
+        // Arrange
+        var connection = new Connection();
+        var options = new DecomposeOptions
+        {
+            Descriptors = new DescriptorMapBuilder()
+                .Add<Connection>(static _ => new ConnectionDescriptor())
+                .Build()
+        };
+
+        // Act
+        var members = Decompose(connection, ["Close()"], options);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(connection.Calls).IsEmpty();
+            await Assert.That(members[0].EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Disabled);
+            await Assert.That(members[0].Value.RawValue).IsNull();
         }
     }
 
@@ -700,6 +762,31 @@ file sealed class Layer
     public override string ToString()
     {
         return Name;
+    }
+}
+
+[PublicAPI]
+file sealed class Connection
+{
+    internal readonly List<string> Calls = [];
+
+    public void Close()
+    {
+        Calls.Add(nameof(Close));
+    }
+
+    public void Abort()
+    {
+        Calls.Add(nameof(Abort));
+        throw new TimeoutException();
+    }
+}
+
+file sealed class ConnectionDescriptor : Descriptor, IDescriptorConfigurator
+{
+    public void Configure(IMemberConfigurator configuration)
+    {
+        configuration.Member(nameof(Connection.Close)).Disable();
     }
 }
 
