@@ -11,7 +11,7 @@ The engine runs on hot paths such as interactive object inspectors; it stays fas
 * Keep the abstractions layer pure. `LookupEngine.Abstractions` stays framework-agnostic with no dependency on the engine. Everything a custom descriptor needs to compile lives there.
 * Synchronous only. Reflection is synchronous; add no `async` or `await`.
 * Extend through descriptors. Teach the engine about a type with a descriptor that implements the configuration interfaces, never by special-casing a type inside the engine.
-* Never break the public surface. Deprecate a renamed member with `[Obsolete]`, name the replacement, and keep the member functional.
+* Shape the public surface for its caller. Delete a replaced member in the same change, without `[Obsolete]`, and name the replacement under `Breaking changes` in `CHANGELOG.md`.
 * Every type compiles under every target framework.
 * A change ships with a test that exercises it.
 * Confirm an unfamiliar API before use through official docs or `gh` (`gh api`, `gh search code`).
@@ -30,11 +30,12 @@ The engine runs on hot paths such as interactive object inspectors; it stays fas
 * `source/LookupEngine/` — the engine. `Engine/` holds `LookupComposer` and the generic `LookupComposer<TContext>`, split into partials by responsibility; `Descriptors/` holds the built-in descriptors; `Options/` holds LookupComposer's `DecomposeOptions` and `MethodEvaluationPolicy`; `Diagnostic/` holds the time and memory diagnosers; `Formaters/` holds the display formatters; `Exceptions/` holds engine exceptions.
 * `tests/LookupEngine.Tests/` — the TUnit suite.
 * `tests/LookupEngine.Benchmarks/` — the BenchmarkDotNet console executable.
-* `build/` — the ModularPipelines build.
-* Root — `Directory.Build.props`, `Directory.Packages.props`, `global.json`, the `LookupEngine.slnx` solution, `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, CI workflows.
+* `build/` — the ModularPipelines build. `Pipeline/` holds one folder per stage: `Compilation/`, `Testing/`, `Versioning/`, `Packaging/`, and `Publishing/`.
+* Root — `Directory.Build.props`, `Directory.Packages.props`, `global.json`, `GitVersion.yml`, the `LookupEngine.slnx` solution, `README.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, CI workflows.
 
 ## Build and verify
 
 * Compile: `dotnet build -c Release`.
 * Test: `dotnet test`.
+* Run the checks of the `Compile solution` workflow: `dotnet run --project build -c Release -- compile test pack`.
 * Run the benchmarks: set a Job.Dry and run `dotnet run -c Release --project tests/LookupEngine.Benchmarks`.
