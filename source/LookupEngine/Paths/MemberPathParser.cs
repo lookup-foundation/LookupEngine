@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text;
 
@@ -67,7 +68,7 @@ internal sealed class MemberPathParser(string text)
             return false;
         }
 
-        _steps.Add(MemberPathStep.FromMember(name));
+        _steps.Add(new MemberPathStep.Member(name));
         _fullText.Append(name);
 
         if (!TryRead('('))
@@ -81,7 +82,7 @@ internal sealed class MemberPathParser(string text)
 
     private bool TryReadItem()
     {
-        MemberPathStep step;
+        MemberPathStep? step;
         if (TryRead('"'))
         {
             if (!TryReadKey('"', out step))
@@ -106,7 +107,7 @@ internal sealed class MemberPathParser(string text)
         return TryRead(']');
     }
 
-    private bool TryReadIndex(out MemberPathStep step)
+    private bool TryReadIndex([NotNullWhen(true)] out MemberPathStep? step)
     {
         var start = Position;
         while (Position < text.Length && text[Position] is >= '0' and <= '9')
@@ -117,22 +118,22 @@ internal sealed class MemberPathParser(string text)
         if (!int.TryParse(text.Substring(start, Position - start), NumberStyles.None, CultureInfo.InvariantCulture, out var index))
         {
             Position = start;
-            step = default;
+            step = null;
             return false;
         }
 
-        step = MemberPathStep.FromIndex(index);
+        step = new MemberPathStep.Item(index);
         return true;
     }
 
-    private bool TryReadKey(char quote, out MemberPathStep step)
+    private bool TryReadKey(char quote, [NotNullWhen(true)] out MemberPathStep? step)
     {
         var key = new StringBuilder();
         while (Position < text.Length)
         {
             if (TryRead(quote))
             {
-                step = MemberPathStep.FromKey(key.ToString());
+                step = new MemberPathStep.Key(key.ToString());
                 return true;
             }
 
@@ -145,7 +146,7 @@ internal sealed class MemberPathParser(string text)
             Position++;
         }
 
-        step = default;
+        step = null;
         return false;
     }
 
