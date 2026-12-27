@@ -177,7 +177,8 @@ public static class SampleDescriptors
 }
 ```
 
-The engine uses `SystemDescriptors.Default`, which describes `bool`, `string`, collections, exceptions, and every other object by its text representation.
+The engine uses `SystemDescriptors.Default`.
+This set describes `bool`, `string`, collections, exceptions, and every other object by its text representation.
 To add your descriptors, combine the sets and assign the result to the `Descriptors` option:
 
 ```C#
