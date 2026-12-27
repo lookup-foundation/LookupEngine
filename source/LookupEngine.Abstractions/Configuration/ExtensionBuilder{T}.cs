@@ -32,10 +32,7 @@ public struct ExtensionBuilder<TContext>
     /// <summary>
     ///     Initializes the builder with the extension name and the engine registration callbacks.
     /// </summary>
-    public ExtensionBuilder(
-        string name,
-        Action<string, MemberAttributes, Func<TContext, object?>, MemberEvaluationPolicy?> registerCallback,
-        Action<string, MemberAttributes, MemberEvaluationPolicy> registerResultCallback)
+    public ExtensionBuilder(string name, Action<string, MemberAttributes, Func<TContext, object?>, MemberEvaluationPolicy?> registerCallback, Action<string, MemberAttributes, MemberEvaluationPolicy> registerResultCallback)
     {
         _name = name;
         _registerCallback = registerCallback;
