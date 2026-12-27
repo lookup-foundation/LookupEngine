@@ -24,7 +24,7 @@ public partial class LookupComposer
     /// </summary>
     private void AddEnumerableItems()
     {
-        if (Input is not IEnumerable enumerable)
+        if (_options.MaxItems == 0 || Input is not IEnumerable enumerable)
         {
             return;
         }
@@ -36,6 +36,12 @@ public partial class LookupComposer
         {
             while (enumerator.MoveNext())
             {
+                if (index == _options.MaxItems)
+                {
+                    _hasMoreItems = true;
+                    break;
+                }
+
                 WriteEnumerableMember(enumerator.Current, index);
                 index++;
             }

@@ -17,4 +17,5 @@ BenchmarkRunner.Run<MemberEnumerationBenchmark>(configuration);
 BenchmarkRunner.Run<ExtensionRegistrationBenchmark>(configuration);
 BenchmarkRunner.Run<DescriptorLookupBenchmark>(configuration);
 BenchmarkRunner.Run<DescriptorFirstLookupBenchmark>(configuration);
+BenchmarkRunner.Run<ItemLimitBenchmark>(configuration);
 BenchmarkRunner.Run<DecomposeBenchmark>(configuration);

@@ -34,9 +34,9 @@ public partial class LookupComposer
 {
     private readonly DecomposeOptions _options;
     private protected object Input;
-    private DecomposedObject? _decomposedObject;
 
     private int _depth;
+    private bool _hasMoreItems;
 
     /// <summary>
     ///     Initialize a new composer instance

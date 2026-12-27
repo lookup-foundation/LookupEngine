@@ -8,6 +8,7 @@
 - Added `DecomposedMember.MemberInfo`, the reflection data of a member. It contains the declared type of a member whose value is `null`.
 - Added `DecomposeOptions.DeferEvaluation`. The option lists the members of an object without calling them. `DecomposedMember.Evaluate()` evaluates one member.
 - Added `MemberEvaluationPolicy.Pending`, the state of a listed member that the engine evaluates without `DeferEvaluation`.
+- Added `DecomposeOptions.MaxItems`, the maximum number of items that the engine reads from a collection. `DecomposedObject.HasMoreItems` tells whether the collection has more items.
 
 ## Breaking changes
 

@@ -41,7 +41,7 @@ public partial class LookupComposer
     /// <summary>
     ///     Write an object metadata to the decomposition result
     /// </summary>
-    private static DecomposedObject CreateInstanceDecomposition(object instance, Type type, Descriptor descriptor, string? description)
+    private DecomposedObject CreateInstanceDecomposition(object instance, Type type, Descriptor descriptor, string? description, List<DecomposedMember> members)
     {
         var formatTypeName = ReflexionFormater.FormatTypeName(type);
         var hasUnknownName = descriptor.Name is null ||
@@ -55,11 +55,13 @@ public partial class LookupComposer
             RawValue = instance,
             TypeName = formatTypeName,
             TypeFullName = ReflexionFormater.FormatTypeFullName(type, formatTypeName),
-            Descriptor = descriptor
+            Descriptor = descriptor,
+            Members = members,
+            HasMoreItems = _hasMoreItems
         };
     }
 
-    private static DecomposedObject CreateStaticDecomposition(Type type, Descriptor descriptor)
+    private static DecomposedObject CreateStaticDecomposition(Type type, Descriptor descriptor, List<DecomposedMember> members)
     {
         var formatTypeName = ReflexionFormater.FormatTypeName(type);
         var hasUnknownName = descriptor.Name is null ||
@@ -73,7 +75,8 @@ public partial class LookupComposer
             RawValue = type,
             TypeName = formatTypeName,
             TypeFullName = ReflexionFormater.FormatTypeFullName(type, formatTypeName),
-            Descriptor = descriptor
+            Descriptor = descriptor,
+            Members = members
         };
     }
 

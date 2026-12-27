@@ -158,6 +158,25 @@ foreach (var member in decomposition.Members)
 `MemberInfo` is `null` for an extension and for an item of a collection.
 The JSON of a result doesn't contain it.
 
+### Large collections
+
+A collection adds each of its items to the result.
+By default, the engine reads the whole collection.
+To limit the number of items, set `MaxItems`:
+
+```C#
+var options = new DecomposeOptions { MaxItems = 50 };
+var decomposition = LookupComposer.Decompose(collection, options);
+
+if (decomposition.HasMoreItems)
+{
+    Console.WriteLine("The collection has more than 50 items");
+}
+```
+
+The engine requests one item past the limit to set `HasMoreItems`.
+If `MaxItems` is 0, the engine doesn't read the collection. `HasMoreItems` is then `false`.
+
 ## Descriptors
 
 Descriptors describe exactly how the engine should handle types, parametric methods, and provide additional metadata for the object.
@@ -432,7 +451,7 @@ The state of a member tells whether the engine evaluates it without `DeferEvalua
 | `Disabled` and `Unsupported` | `DeferEvaluation` has no effect on the member.             |
 
 - A pending or a deferred member contains its declared type instead of the value.
-- The engine reads the items of a collection.
+- The engine reads the items of a collection, up to `MaxItems`.
 
 `Decompose` also reads the name of the object: `ObjectDescriptor` calls `ToString()`.
 The `ToString()` of a record reads its properties.
