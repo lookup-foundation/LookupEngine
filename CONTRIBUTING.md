@@ -106,8 +106,8 @@ To run the tests of one class, name the class in the filter:
 dotnet test --project tests/LookupEngine.Tests --treenode-filter "/*/*/RedirectionTests/*"
 ```
 
-The tests run on .NET 8 and .NET 10.
-The .NET Framework 4.8 target is only compiled.
+The tests run on .NET 8 and .NET 10, and on Windows also on .NET Framework 4.8.
+To run them on .NET Framework 4.8 without Windows, push the branch: the Windows job of the `Compile solution` workflow runs them.
 
 ## Benchmarks
 

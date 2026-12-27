@@ -44,7 +44,7 @@ public sealed class DiagnosticsTests
             await Assert.That(result.Members).IsNotEmpty();
             foreach (var member in result.Members)
             {
-                await Assert.That(member.AllocatedBytes).IsGreaterThan(0);
+                await Assert.That(member.AllocatedBytes).IsGreaterThan(200);
             }
         }
     }
@@ -207,8 +207,8 @@ file sealed class ExtensionDescriptor : Descriptor, IDescriptorConfigurator
 [PublicAPI]
 file sealed class AllocationObject
 {
-    public string AllocationProperty1 { get; set; } = "Test";
-    public List<string> AllocationProperty2 { get; set; } = [];
+    public string AllocationProperty1 => new('A', 100);
+    public int[] AllocationProperty2 => new int[100];
 }
 
 [PublicAPI]

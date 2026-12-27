@@ -127,7 +127,7 @@ public sealed class DecompositionTests
     public async Task Decompose_StaticType_ReturnsStaticMembers()
     {
         // Arrange
-        var type = typeof(DateOnly);
+        var type = typeof(TimeZoneInfo);
         var options = new DecomposeOptions
         {
             IncludeStaticMembers = true
@@ -141,7 +141,7 @@ public sealed class DecompositionTests
         {
             await Assert.That(result).IsNotNull();
             await Assert.That(result.Members).IsNotEmpty();
-            await Assert.That(result.Members.Any(member => member.Name == nameof(DateOnly.MaxValue))).IsTrue();
+            await Assert.That(result.Members.Any(member => member.Name == nameof(TimeZoneInfo.Utc))).IsTrue();
         }
     }
 

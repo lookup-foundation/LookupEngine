@@ -9,7 +9,7 @@ public sealed class StaticTypeTests
     public async Task Decompose_StaticType_ReturnsStaticMembers()
     {
         // Arrange
-        var type = typeof(DateOnly);
+        var type = typeof(TimeZoneInfo);
         var options = new DecomposeOptions
         {
             IncludeStaticMembers = true
@@ -23,7 +23,7 @@ public sealed class StaticTypeTests
         {
             await Assert.That(result).IsNotNull();
             await Assert.That(result.Members).IsNotEmpty();
-            await Assert.That(result.Members.Any(member => member.Name == nameof(DateOnly.MaxValue))).IsTrue();
+            await Assert.That(result.Members.Any(member => member.Name == nameof(TimeZoneInfo.Utc))).IsTrue();
         }
     }
 
@@ -31,7 +31,7 @@ public sealed class StaticTypeTests
     public async Task Decompose_StaticTypeWithoutOption_StillIncludesStaticMembers()
     {
         // Arrange
-        var type = typeof(DateOnly);
+        var type = typeof(TimeZoneInfo);
 
         // Act
         var result = LookupComposer.Decompose(type);
@@ -40,7 +40,7 @@ public sealed class StaticTypeTests
         using (Assert.Multiple())
         {
             await Assert.That(result.Members).IsNotEmpty();
-            await Assert.That(result.Members.Any(member => member.Name == nameof(DateOnly.MaxValue))).IsTrue();
+            await Assert.That(result.Members.Any(member => member.Name == nameof(TimeZoneInfo.Utc))).IsTrue();
         }
     }
 
@@ -130,18 +130,17 @@ public sealed class StaticTypeTests
     }
 
     [Test]
-    public async Task Decompose_EnumType_HandlesCorrectly()
+    public async Task Decompose_EnumTypeWithFields_ReturnsValues()
     {
         // Arrange
-        var type = typeof(DayOfWeek);
-        var result = LookupComposer.Decompose(type);
+        var options = new DecomposeOptions { IncludeFields = true };
+
+        // Act
+        var result = LookupComposer.Decompose(typeof(DayOfWeek), options);
 
         // Assert
-        using (Assert.Multiple())
-        {
-            await Assert.That(result).IsNotNull();
-            await Assert.That(result.Members).IsNotEmpty();
-        }
+        var values = result.Members.Select(static member => member.Value.RawValue).OfType<DayOfWeek>();
+        await Assert.That(values).IsEquivalentTo([DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday]);
     }
 
     [Test]
