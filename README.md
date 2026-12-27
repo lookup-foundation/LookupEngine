@@ -301,11 +301,12 @@ Describing an object is implemented with interfaces.
 ### Failed descriptors
 
 A descriptor fails if its constructor or its factory throws an exception, for example for an object that its host deleted.
-`ObjectDescriptor` then describes the object, and `Description` contains the message of the exception.
+`ObjectDescriptor` then describes the object.
+`Description` contains the message of the exception.
 
-A failed descriptor can't configure the members of its type, and it can disable one of them.
-The engine evaluates no member of this type: each of them has the state `Disabled`, and its value is the exception.
-The members of the other types in the hierarchy keep their values.
+The engine evaluates no member of the described type, because a failed descriptor can't disable a member.
+Each of these members has the state `Disabled` and the exception as its value.
+The engine evaluates the members of the other types in the hierarchy.
 
 ### Aliases
 
