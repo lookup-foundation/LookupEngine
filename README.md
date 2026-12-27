@@ -202,12 +202,12 @@ In the example, `GetLayers()` runs once.
 
 A path consists of steps:
 
-| Step                     | Selected value                                                                                                                                    |
-|--------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
+| Step                     | Selected value                                                                                                                                     |
+|--------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
 | `Name` or `Name()`       | A property, a field, an extension, a method without parameters, or a member with parameters that a descriptor [resolves](#idescriptorconfigurator) |
-| `Close()`                | The result of a `void` method: the engine calls the method and returns `null` of the type `Void`                                                  |
-| `[0]`                    | An item of a collection by its index                                                                                                              |
-| `["Glass"]`, `['Glass']` | The first item of a collection with this name or [alias](#aliases), or the variant with this description                                          |
+| `Close()`                | The result of a `void` method: the engine calls the method and returns `null` of the type `Void`                                                   |
+| `[0]`                    | An item of a collection by its index                                                                                                               |
+| `["Glass"]`, `['Glass']` | The first item of a collection with this name or [alias](#aliases), or the variant with this description                                           |
 
 - Names and keys are case-sensitive.
 - The name of an item is the `Value.Name` that the complete list of members shows for it.
@@ -227,13 +227,13 @@ If a path ends before its last step, the result is the step at which it ended.
 The value of this step is an exception.
 The other paths return their values:
 
-| Reason                                                                   | Exception                       |
-|--------------------------------------------------------------------------|---------------------------------|
-| The object doesn't have the member or the item                           | `MissingMemberException`        |
-| The first `MaxItems` items don't contain the key                         | `MissingMemberException`        |
+| Reason                                                                    | Exception                       |
+|---------------------------------------------------------------------------|---------------------------------|
+| The object doesn't have the member or the item                            | `MissingMemberException`        |
+| The first `MaxItems` items don't contain the key                          | `MissingMemberException`        |
 | The value of the step is `null`, or the member is disabled or unsupported | `InvalidOperationException`     |
-| The member throws an exception                                           | The exception of the member     |
-| The [descriptor of the type fails](#failed-descriptors)                  | The exception of the descriptor |
+| The member throws an exception                                            | The exception of the member     |
+| The [descriptor of the type fails](#failed-descriptors)                   | The exception of the descriptor |
 
 ## Descriptors
 
