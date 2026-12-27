@@ -38,6 +38,7 @@ public partial class LookupComposer
     private int _depth;
     private bool _hasMoreItems;
     private Exception? _declaringDescriptorFailure;
+    private Exception? _valueDescriptorFailure;
 
     /// <summary>
     ///     Initialize a new composer instance

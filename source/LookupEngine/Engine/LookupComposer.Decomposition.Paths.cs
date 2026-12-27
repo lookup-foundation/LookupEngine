@@ -96,10 +96,9 @@ public partial class LookupComposer
         for (var i = 0; i < objectTypeHierarchy.Count && steps.Count > 0; i++)
         {
             SetHierarchyLevel(objectTypeHierarchy, i);
-            MemberDeclaringDescriptor = DescribeMembers(isStatic ? null : Input, MemberDeclaringType, out _declaringDescriptorFailure);
+            ConfigureDeclaringType(isStatic ? null : Input);
             failure ??= _declaringDescriptorFailure;
 
-            ConfigureMembers();
             for (var j = 0; j < steps.Count;)
             {
                 if (TryDecomposeMember(steps[j], flags) || TryDecomposeExtension(steps[j], objectTypeHierarchy, i))
@@ -271,13 +270,14 @@ public partial class LookupComposer
     private void DecomposeItemSteps(List<MemberPathNode> steps)
     {
         Exception? failure = null;
+        Exception? itemFailure = null;
         var isLimitReached = false;
         var selectedItems = new List<(MemberPathNode Step, DecomposedMember Item)>(steps.Count);
         if (Input is IEnumerable enumerable)
         {
             try
             {
-                var readItems = SelectItems(enumerable, steps, selectedItems);
+                (var readItems, itemFailure) = SelectItems(enumerable, steps, selectedItems);
                 isLimitReached = readItems >= _options.MaxItems;
             }
             catch (Exception exception)
@@ -298,6 +298,10 @@ public partial class LookupComposer
             {
                 step.Fail(CreateMissingMember(step.Step.ToString(), MemberDeclaringType, failure));
             }
+            else if (itemFailure is not null && step.Step.Key is not null)
+            {
+                step.Fail(CreateMissingMember(step.Step.ToString(), MemberDeclaringType, itemFailure));
+            }
             else if (isLimitReached && step.Step.Key is not null)
             {
                 var exception = new MissingMemberException($"The first {_options.MaxItems} items don't contain the key of the step '{step}'");
@@ -313,13 +317,14 @@ public partial class LookupComposer
     /// <summary>
     ///     Move the steps that select an item from the remaining steps to the selected items
     /// </summary>
-    /// <returns>The number of the read items.</returns>
-    private int SelectItems(IEnumerable enumerable, List<MemberPathNode> remainingSteps, List<(MemberPathNode Step, DecomposedMember Item)> selectedItems)
+    /// <returns>The number of the read items and the exception of the first descriptor that failed to return the names of its item.</returns>
+    private (int ReadItems, Exception? ItemFailure) SelectItems(IEnumerable enumerable, List<MemberPathNode> remainingSteps, List<(MemberPathNode Step, DecomposedMember Item)> selectedItems)
     {
         var index = 0;
+        Exception? itemFailure = null;
         if (IsSearchCompleted())
         {
-            return index;
+            return (index, itemFailure);
         }
 
         foreach (var item in enumerable)
@@ -327,6 +332,7 @@ public partial class LookupComposer
             DecomposedValue? value = null;
             DecomposedMember? member = null;
             IReadOnlyList<string>? aliases = null;
+            _valueDescriptorFailure = null;
             for (var i = 0; i < remainingSteps.Count;)
             {
                 var step = remainingSteps[i];
@@ -366,16 +372,35 @@ public partial class LookupComposer
                     return true;
                 }
 
-                aliases ??= value.Descriptor?.Aliases ?? [];
-                return aliases.Contains(step.Key);
+                aliases ??= GetAliases(value.Descriptor);
+                if (aliases.Contains(step.Key))
+                {
+                    return true;
+                }
+
+                itemFailure ??= _valueDescriptorFailure;
+                return false;
             }
         }
 
-        return index;
+        return (index, itemFailure);
 
         bool IsSearchCompleted()
         {
             return remainingSteps.Count == 0 || (index >= _options.MaxItems && remainingSteps.TrueForAll(static step => step.Step.Key is not null));
+        }
+    }
+
+    private IReadOnlyList<string> GetAliases(Descriptor? descriptor)
+    {
+        try
+        {
+            return descriptor?.Aliases ?? [];
+        }
+        catch (Exception exception)
+        {
+            _valueDescriptorFailure ??= exception;
+            return [];
         }
     }
 

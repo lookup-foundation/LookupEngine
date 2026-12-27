@@ -92,9 +92,8 @@ public partial class LookupComposer
         for (var i = objectTypeHierarchy.Count - 1; i >= 0; i--)
         {
             MemberDeclaringType = objectTypeHierarchy[i];
-            MemberDeclaringDescriptor = DescribeMembers(Input, MemberDeclaringType, out _declaringDescriptorFailure);
+            ConfigureDeclaringType(Input);
 
-            ConfigureMembers();
             DecomposeFields(flags);
             DecomposeProperties(flags);
             DecomposeMethods(flags);
@@ -123,9 +122,8 @@ public partial class LookupComposer
         for (var i = objectTypeHierarchy.Count - 1; i >= 0; i--)
         {
             MemberDeclaringType = objectTypeHierarchy[i];
-            MemberDeclaringDescriptor = DescribeMembers(value: null, MemberDeclaringType, out _declaringDescriptorFailure);
+            ConfigureDeclaringType(value: null);
 
-            ConfigureMembers();
             DecomposeFields(flags);
             DecomposeProperties(flags);
             DecomposeMethods(flags);
@@ -143,7 +141,8 @@ public partial class LookupComposer
         var descriptor = CreateDescriptor(value, type, out var failure);
         if (failure is not null)
         {
-            return new ObjectDescriptor(value) { Description = new ExceptionDescriptor(failure).Name };
+            _valueDescriptorFailure = failure;
+            return new ObjectDescriptor(value) { Description = GetMessage(failure) };
         }
 
         return descriptor ?? new ObjectDescriptor(value);
@@ -168,6 +167,12 @@ public partial class LookupComposer
             failure = exception;
             return null;
         }
+    }
+
+    [Pure]
+    private static string? GetMessage(Exception failure)
+    {
+        return new ExceptionDescriptor(failure).Name;
     }
 
     /// <summary>

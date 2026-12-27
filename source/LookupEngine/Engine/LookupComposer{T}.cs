@@ -106,7 +106,7 @@ public partial class LookupComposer
     ///         <item><description><see cref="MissingMemberException" /> if the object doesn't have the member or the item.</description></item>
     ///         <item><description><see cref="InvalidOperationException" /> if the value of the step is <see langword="null" /> or the member is disabled or unsupported.</description></item>
     ///         <item><description>The exception that the member threw.</description></item>
-    ///         <item><description>The exception of the descriptor if the descriptor of the declaring type failed.</description></item>
+    ///         <item><description>The exception of the descriptor if the descriptor of the declaring type failed, or if no item has the key and the descriptor of an item failed.</description></item>
     ///     </list>
     /// </remarks>
     [Pure]

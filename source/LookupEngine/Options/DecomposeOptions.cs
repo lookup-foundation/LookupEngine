@@ -114,7 +114,7 @@ public class DecomposeOptions
     ///     <para>
     ///         If the creation of a descriptor throws an exception, <see cref="ObjectDescriptor" /> describes the object.
     ///         <see cref="Descriptor.Description" /> contains the message of the exception.
-    ///         The members of the described type are <see cref="MemberEvaluationPolicy.Disabled" /> and have the exception as their value.
+    ///         If the creation or <see cref="IDescriptorConfigurator.Configure" /> throws, the members of the described type are <see cref="MemberEvaluationPolicy.Disabled" /> and have the exception as their value.
     ///     </para>
     /// </remarks>
     public DescriptorMap Descriptors

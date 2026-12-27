@@ -18,6 +18,7 @@ public sealed class FailedDescriptorTests
     private static readonly DescriptorMap Descriptors = DescriptorMap.Combine(SystemDescriptors.Default, new DescriptorMapBuilder()
         .Add<DeletedObject>(static value => new DeletedObjectDescriptor(value))
         .Add<Wall>(static value => new WallDescriptor(value))
+        .Add<ItemWithDeletedAlias>(static _ => new DeletedAliasDescriptor())
         .Build());
 
     [Test]
@@ -176,6 +177,68 @@ public sealed class FailedDescriptorTests
         }
     }
 
+    [Test]
+    public async Task DecomposeMembers_DescriptorOfItemBeforeKeyFails_ReturnsItem()
+    {
+        // Arrange
+        var items = new List<object> { new DeletedObject(), new ItemWithDeletedAlias(), "Glass" };
+
+        // Act
+        var members = Decompose(items, ["['Glass']"]);
+
+        // Assert
+        await Assert.That(members[0].Value.RawValue).IsEqualTo("Glass");
+    }
+
+    [Test]
+    public async Task DecomposeMembers_DescriptorOfItemFailsAndKeyIsMissing_ReturnsFirstFailure()
+    {
+        // Arrange
+        var items = new List<object> { "Brick", new DeletedObject(), new ItemWithDeletedAlias() };
+
+        // Act
+        var members = Decompose(items, ["['Glass']", "['Glass'].Length", "['Brick']", "[3]"]);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(members[0].Value.RawValue).IsTypeOf<TimeoutException>();
+            await Assert.That(members[0].Value.Name).IsEqualTo(FailureMessage);
+            await Assert.That(members[1]).IsSameReferenceAs(members[0]);
+            await Assert.That(members[2].Value.RawValue).IsEqualTo("Brick");
+            await Assert.That(members[3].Value.RawValue).IsTypeOf<MissingMemberException>();
+        }
+    }
+
+    [Test]
+    public async Task DecomposeMembers_AliasesOfItemFailAndKeyIsMissing_ReturnsFailure()
+    {
+        // Arrange
+        var items = new List<object> { new ItemWithDeletedAlias(), "Brick" };
+
+        // Act
+        var members = Decompose(items, ["['Glass']"]);
+
+        // Assert
+        await Assert.That(members[0].Value.RawValue).IsTypeOf<InvalidOperationException>();
+    }
+
+    [Test]
+    [Arguments(1, typeof(MissingMemberException))]
+    [Arguments(2, typeof(TimeoutException))]
+    public async Task DecomposeMembers_DescriptorOfItemFailsAtLimit_ReturnsFailureOfReadItem(int maxItems, Type expectedException)
+    {
+        // Arrange
+        var items = new List<object> { "Brick", new DeletedObject(), "Glass" };
+        var options = new DecomposeOptions { MaxItems = maxItems, Descriptors = Descriptors };
+
+        // Act
+        var members = LookupComposer.DecomposeMembers(items, [MemberPath.Parse("['Glass']")], options);
+
+        // Assert
+        await Assert.That(members[0].Value.RawValue!.GetType()).IsEqualTo(expectedException);
+    }
+
     private static DecomposedMember GetMember(List<DecomposedMember> members, string name)
     {
         return members.Single(member => member.Name == name);
@@ -207,6 +270,13 @@ public sealed class FailedDescriptorTests
             Name = $"Wall {wall.Height}";
         }
     }
+
+    private sealed class DeletedAliasDescriptor : Descriptor
+    {
+        public override IReadOnlyList<string> Aliases => throw new InvalidOperationException();
+    }
+
+    private sealed class ItemWithDeletedAlias;
 
     [PublicAPI]
     private class DeletedObject

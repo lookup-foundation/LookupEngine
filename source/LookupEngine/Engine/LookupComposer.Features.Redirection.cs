@@ -26,37 +26,7 @@ public partial class LookupComposer
     /// <summary>
     ///     The redirection limit to protect against cyclic redirects
     /// </summary>
-    private protected const int MaxRedirections = 32;
-
-    /// <summary>
-    ///     Redirect the member value to another object
-    /// </summary>
-    private protected virtual object RedirectValue(object value)
-    {
-        if (!_options.EnableRedirection)
-        {
-            return value;
-        }
-
-        var redirections = 0;
-        var valueDescriptor = DescribeValue(value);
-        while (valueDescriptor is IDescriptorRedirector redirector)
-        {
-            if (redirections++ == MaxRedirections)
-            {
-                break;
-            }
-
-            if (!redirector.TryRedirect(string.Empty, out value))
-            {
-                break;
-            }
-
-            valueDescriptor = DescribeValue(value);
-        }
-
-        return value;
-    }
+    private const int MaxRedirections = 32;
 
     /// <summary>
     ///     Redirect the input value to another object
@@ -69,7 +39,7 @@ public partial class LookupComposer
     /// <summary>
     ///     Redirect the decomposed value to another object
     /// </summary>
-    private protected virtual object RedirectValue(object value, string target, out Descriptor valueDescriptor, out string? description)
+    private object RedirectValue(object value, string target, out Descriptor valueDescriptor, out string? description)
     {
         var variant = value as IVariant;
         if (variant is not null)
@@ -78,37 +48,53 @@ public partial class LookupComposer
         }
 
         valueDescriptor = DescribeValue(value);
+        description = valueDescriptor.Description ?? variant?.Description;
 
-        description = valueDescriptor.Description;
-        if (variant is not null && description is null)
-        {
-            description = variant.Description;
-        }
+        return _options.EnableRedirection ? FollowRedirections(value, target, ref valueDescriptor, ref description) : value;
+    }
 
-        if (_options.EnableRedirection)
+    /// <summary>
+    ///     Redirect the value until its descriptor returns no other object
+    /// </summary>
+    /// <remarks>If a redirection throws, the result is the last object with the message of the exception as its description.</remarks>
+    private object FollowRedirections(object value, string target, ref Descriptor valueDescriptor, ref string? description)
+    {
+        for (var redirections = 0; redirections < MaxRedirections; redirections++)
         {
-            var redirections = 0;
-            while (valueDescriptor is IDescriptorRedirector redirector)
+            try
             {
-                if (redirections++ == MaxRedirections)
+                if (!TryRedirect(valueDescriptor, target, out var result) || result is null)
                 {
                     break;
                 }
 
-                if (!redirector.TryRedirect(target, out value))
-                {
-                    break;
-                }
-
-                valueDescriptor = DescribeValue(value);
-
-                if (valueDescriptor.Description is not null)
-                {
-                    description = valueDescriptor.Description;
-                }
+                value = result;
             }
+            catch (Exception exception)
+            {
+                _valueDescriptorFailure = exception;
+                description = GetMessage(exception);
+                break;
+            }
+
+            valueDescriptor = DescribeValue(value);
+            description = valueDescriptor.Description ?? description;
         }
 
         return value;
+    }
+
+    /// <summary>
+    ///     Request another object from the descriptor
+    /// </summary>
+    private protected virtual bool TryRedirect(Descriptor descriptor, string target, out object? result)
+    {
+        if (descriptor is IDescriptorRedirector redirector)
+        {
+            return redirector.TryRedirect(target, out result);
+        }
+
+        result = null;
+        return false;
     }
 }

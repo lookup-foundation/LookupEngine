@@ -49,6 +49,25 @@ public partial class LookupComposer : IMemberConfigurator
     }
 
     /// <summary>
+    ///     Describe the type of the current hierarchy level and collect the configuration of its members
+    /// </summary>
+    private void ConfigureDeclaringType(object? value)
+    {
+        MemberDeclaringDescriptor = DescribeMembers(value, MemberDeclaringType, out _declaringDescriptorFailure);
+
+        try
+        {
+            ConfigureMembers();
+        }
+        catch (Exception exception)
+        {
+            _declaringDescriptorFailure = exception;
+            _memberRegistrations.Clear();
+            _extensionRegistrations.Clear();
+        }
+    }
+
+    /// <summary>
     ///     Collect the descriptor configuration for the current hierarchy level
     /// </summary>
     private protected virtual void ConfigureMembers()

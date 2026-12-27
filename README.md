@@ -233,6 +233,7 @@ The other paths return their values:
 | The value of the step is `null`, or the member is disabled or unsupported | `InvalidOperationException`     |
 | The member throws an exception                                            | The exception of the member     |
 | The [descriptor of the type fails](#failed-descriptors)                   | The exception of the descriptor |
+| No item has the key, and the descriptor of an item fails                  | The exception of the descriptor |
 
 ## Descriptors
 
@@ -303,7 +304,11 @@ A descriptor fails if its constructor or its factory throws an exception, for ex
 `ObjectDescriptor` then describes the object.
 `Description` contains the message of the exception.
 
-The engine evaluates no member of the described type, because a failed descriptor can't disable a member.
+If `TryRedirect` throws, the result contains the original object.
+Its `Description` contains the message of the exception.
+
+A failed descriptor can't disable a member.
+If the constructor, the factory, or `Configure` throws, the engine applies no part of the configuration and evaluates no member of the described type.
 Each of these members has the state `Disabled` and the exception as its value.
 The engine evaluates the members of the other types in the hierarchy.
 

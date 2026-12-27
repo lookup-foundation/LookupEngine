@@ -26,5 +26,9 @@ public interface IDescriptorRedirector
     /// <param name="target">The member name that triggered the redirect attempt.</param>
     /// <param name="result">The substitute object when redirection succeeds.</param>
     /// <returns><see langword="true" /> if a substitute was resolved; otherwise <see langword="false" />.</returns>
+    /// <remarks>
+    ///     If the method returns <see langword="false" /> or a <see langword="null" /> substitute, the result contains the described value.
+    ///     If the method throws an exception, the result contains the described value with the message of the exception as its description.
+    /// </remarks>
     bool TryRedirect(string target, out object result);
 }
