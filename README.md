@@ -188,14 +188,14 @@ var options = new DecomposeOptions
 ```
 
 If two sets describe the same type, the later set wins.
-Create the set once and share it: it caches the result for each type and is safe for concurrent use.
+Create the set once and share it: the set caches the match of each type and is safe for concurrent use.
 
-The order of the registrations doesn't matter.
+The order of the registrations has no effect.
 The first match in this list describes an object:
 
 1. The type of the object.
 2. For a collection, its nearest base type that is a collection.
-3. For a collection, its interface that is a collection, such as `IEnumerable`.
+3. For a collection, its interface that is a collection, for example `IEnumerable`.
 4. The nearest base type.
 5. An interface.
 6. `object`.

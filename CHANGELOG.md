@@ -10,7 +10,7 @@
 ## Breaking changes
 
 - `DecomposeOptions.Descriptors` of the type `DescriptorMap` replaces `DecomposeOptions.TypeResolver`. Register each branch of the `switch` expression with `DescriptorMapBuilder.Add<T>` and combine the set with `SystemDescriptors.Default`.
-- An extension that one descriptor adds at several levels of the type hierarchy appears once, at the base type.
+- The descriptor of an interface or of `object` adds an extension only to the first type in the hierarchy that it matches. The extension also appeared in each derived type.
 
 # 2.0.6
 

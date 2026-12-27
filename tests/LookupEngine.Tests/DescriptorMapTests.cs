@@ -180,9 +180,8 @@ public sealed class DescriptorMapTests
     public async Task GetDescriptor_CollectionOfDescribedBaseType_UsesCollectionDescriptor()
     {
         // Arrange
-        var map = DescriptorMap.Combine(
-            SystemDescriptors.Default,
-            new DescriptorMapBuilder().Add<Shape>(static _ => new NamedDescriptor("Shape")).Build());
+        var shapes = new DescriptorMapBuilder().Add<Shape>(static _ => new NamedDescriptor("Shape")).Build();
+        var map = DescriptorMap.Combine(SystemDescriptors.Default, shapes);
 
         // Act
         var descriptor = map.GetDescriptor(new ShapeCollection());
@@ -195,12 +194,12 @@ public sealed class DescriptorMapTests
     public async Task GetDescriptor_DescribedCollection_UsesOwnDescriptorForItAndItsDerivedTypes()
     {
         // Arrange
-        var map = DescriptorMap.Combine(
-            SystemDescriptors.Default,
-            new DescriptorMapBuilder()
-                .Add<Shape>(static _ => new NamedDescriptor("Shape"))
-                .Add<ShapeCollection>(static _ => new NamedDescriptor("Shapes"))
-                .Build());
+        var shapes = new DescriptorMapBuilder()
+            .Add<Shape>(static _ => new NamedDescriptor("Shape"))
+            .Add<ShapeCollection>(static _ => new NamedDescriptor("Shapes"))
+            .Build();
+
+        var map = DescriptorMap.Combine(SystemDescriptors.Default, shapes);
 
         // Assert
         using (Assert.Multiple())
@@ -488,11 +487,10 @@ public sealed class DescriptorMapTests
     public async Task Decompose_CollectionOfDescribedBaseType_ReturnsItems()
     {
         // Arrange
+        var shapes = new DescriptorMapBuilder().Add<Shape>(static _ => new NamedDescriptor("Shape")).Build();
         var options = new DecomposeOptions
         {
-            Descriptors = DescriptorMap.Combine(
-                SystemDescriptors.Default,
-                new DescriptorMapBuilder().Add<Shape>(static _ => new NamedDescriptor("Shape")).Build())
+            Descriptors = DescriptorMap.Combine(SystemDescriptors.Default, shapes)
         };
 
         // Act
