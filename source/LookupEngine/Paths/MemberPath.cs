@@ -24,7 +24,7 @@ namespace LookupEngine;
 ///             <description>An item of a collection by its zero-based index.</description>
 ///         </item>
 ///         <item>
-///             <term><c>["Mark"]</c> or <c>['Mark']</c></term>
+///             <term><c>["Glass"]</c> or <c>['Glass']</c></term>
 ///             <description>The first item of a collection with this <see cref="Descriptor.Name" /> or with this name in <see cref="Descriptor.Aliases" />, or the variant with this description.</description>
 ///         </item>
 ///     </list>

@@ -61,7 +61,7 @@ public partial class LookupComposer
             }
             else if (step.Step.Key is not null && step.Step.Key == parent.Result?.Value.Description)
             {
-                // The engine unwraps the only variant of a member, and the variant keeps its description.
+                // The engine unwraps the only variant of a member. The description of the result is the key of the variant.
                 CompleteStep(step, parent.Result, isEvaluated: true);
             }
             else

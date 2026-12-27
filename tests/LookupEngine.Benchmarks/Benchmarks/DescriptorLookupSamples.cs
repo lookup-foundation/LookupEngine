@@ -18,7 +18,7 @@ using LookupEngine.Abstractions.Decomposition;
 namespace LookupEngine.Benchmarks.Benchmarks;
 
 /// <summary>
-///     Provides the described types of <see cref="DescriptorLookupBenchmark" /> as a <see cref="DescriptorMap" /> and as an equivalent <c>switch</c> expression.
+///     Declares the described types of <see cref="DescriptorLookupBenchmark" /> and creates their descriptors by a <see cref="DescriptorMap" /> and by an equivalent <c>switch</c> expression.
 /// </summary>
 internal static class DescriptorLookupSamples
 {

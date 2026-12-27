@@ -37,7 +37,7 @@ public abstract class Descriptor
     public string? Name { get; init; }
 
     /// <summary>
-    ///     Gets the other names of the described object, such as an identifier that is the same in every language.
+    ///     Gets the other names of the described object, for example an identifier that is the same in every language.
     /// </summary>
     /// <value>The names other than <see cref="Name" />. Defaults to an empty list.</value>
     /// <remarks>The key of a member path selects an item of a collection by <see cref="Name" /> or by one of these names.</remarks>

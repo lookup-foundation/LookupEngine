@@ -68,9 +68,15 @@ public partial class LookupComposer
                 }
             }
 
-            if (_options.DeferEvaluation || evaluationOverride == MemberEvaluationPolicy.Deferred)
+            if (evaluationOverride == MemberEvaluationPolicy.Deferred)
             {
-                DecomposedMembers.Add(CreateDeferredMember(member, member.PropertyType, parameters, handler));
+                DecomposedMembers.Add(CreateDeferredMember(member, member.PropertyType, parameters, handler, MemberEvaluationPolicy.Deferred));
+                continue;
+            }
+
+            if (_options.DeferEvaluation)
+            {
+                DecomposedMembers.Add(CreateDeferredMember(member, member.PropertyType, parameters, handler, MemberEvaluationPolicy.Pending));
                 continue;
             }
 
