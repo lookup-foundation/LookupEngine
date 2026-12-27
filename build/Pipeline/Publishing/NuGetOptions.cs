@@ -19,16 +19,14 @@ public sealed class NuGetOptions
     ///     Gets or sets the URL of the NuGet feed.
     /// </summary>
     /// <example><c>https://nuget.pkg.github.com/lookup-foundation/index.json</c>.</example>
-    [Required(ErrorMessage =
-        "The NuGet:Source setting is required. Set it in build/appsettings.json or as the NuGet__Source environment variable.")]
+    [Required(ErrorMessage = "The NuGet:Source setting is required. Set it in build/appsettings.json or as the NuGet__Source environment variable.")]
     [Url(ErrorMessage = "The NuGet:Source setting is not a valid URL. Set it to the address of the NuGet feed.")]
     public string Source { get; set; } = null!;
 
     /// <summary>
     ///     Gets or sets the API key of the NuGet feed.
     /// </summary>
-    [Required(ErrorMessage =
-        "The NuGet:ApiKey setting is required. Set it in the user secrets of the build project or as the NuGet__ApiKey environment variable.")]
+    [Required(ErrorMessage = "The NuGet:ApiKey setting is required. Set it in the user secrets of the build project or as the NuGet__ApiKey environment variable.")]
     [SecretValue]
     public string ApiKey { get; set; } = null!;
 }
