@@ -25,15 +25,23 @@ public sealed class ExceptionDescriptor : Descriptor
     ///     Initializes a new instance of the <see cref="ExceptionDescriptor" /> class.
     /// </summary>
     /// <param name="exception">The exception to describe.</param>
+    /// <remarks>If <see cref="Exception.Message" /> throws an exception, <see cref="Descriptor.Name" /> is <see langword="null" />, and the engine shows the type name.</remarks>
     public ExceptionDescriptor(Exception exception)
     {
-        if (exception.InnerException is null)
+        try
         {
-            Name = exception.Message;
+            if (exception.InnerException is null)
+            {
+                Name = exception.Message;
+            }
+            else
+            {
+                Name = string.IsNullOrEmpty(exception.InnerException.Message) ? exception.Message : exception.InnerException.Message;
+            }
         }
-        else
+        catch (Exception)
         {
-            Name = string.IsNullOrEmpty(exception.InnerException.Message) ? exception.Message : exception.InnerException.Message;
+            Name = null;
         }
     }
 }

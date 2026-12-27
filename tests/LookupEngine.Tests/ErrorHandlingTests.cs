@@ -181,6 +181,26 @@ public sealed class ErrorHandlingTests
             await Assert.That(items[1].Value.Name).IsEqualTo(items[1].Value.TypeName);
         }
     }
+
+    [Test]
+    [Arguments(nameof(FailingMessageHolder.Value))]
+    [Arguments(nameof(FailingMessageHolder.Size))]
+    public async Task Decompose_MessageOfExceptionThrows_ReturnsExceptionWithTypeName(string memberName)
+    {
+        // Arrange
+        var holder = new FailingMessageHolder();
+
+        // Act
+        var result = LookupComposer.Decompose(holder);
+
+        // Assert
+        var value = result.Members.Single(member => member.Name == memberName).Value;
+        using (Assert.Multiple())
+        {
+            await Assert.That(value.Name).IsEqualTo(value.TypeName);
+            await Assert.That(value.RawValue).IsSameReferenceAs(holder.Value);
+        }
+    }
 }
 
 // [PublicAPI]
@@ -215,6 +235,18 @@ file sealed class MultipleThrowingObject
 {
     public string ThrowingProperty1 => throw new InvalidOperationException("First exception");
     public string ThrowingProperty2 => throw new ArgumentException("Second exception");
+}
+
+[PublicAPI]
+file sealed class FailingMessageHolder
+{
+    public FailingMessageException Value { get; } = new();
+    public int Size => throw Value;
+}
+
+file sealed class FailingMessageException : Exception
+{
+    public override string Message => throw new TimeoutException();
 }
 
 [PublicAPI]
