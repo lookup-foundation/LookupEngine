@@ -14,6 +14,7 @@ BenchmarkRunner.Run<FormatTypeNameBenchmark>(configuration);
 BenchmarkRunner.Run<FormatMemberNameBenchmark>(configuration);
 BenchmarkRunner.Run<TypeHierarchyBenchmark>(configuration);
 BenchmarkRunner.Run<MemberEnumerationBenchmark>(configuration);
-BenchmarkRunner.Run<TypeEqualBenchmark>(configuration);
 BenchmarkRunner.Run<ExtensionRegistrationBenchmark>(configuration);
+BenchmarkRunner.Run<DescriptorLookupBenchmark>(configuration);
+BenchmarkRunner.Run<DescriptorFirstLookupBenchmark>(configuration);
 BenchmarkRunner.Run<DecomposeBenchmark>(configuration);

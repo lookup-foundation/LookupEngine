@@ -27,6 +27,79 @@ AMD Ryzen 9 9950X3D 0.62GHz, 1 CPU, 32 logical and 16 physical cores
 | EnableRedirection     | 1.651 μs | 0.0110 μs | 0.0103 μs |  1.02 |    0.01 | 0.1278 | 0.0019 |   6.35 KB |        1.00 |
 | AllEnabled            | 4.570 μs | 0.0126 μs | 0.0105 μs |  2.82 |    0.02 | 0.3052 |      - |  14.99 KB |        2.36 |
 
+## DescriptorFirstLookupBenchmark
+
+```
+
+BenchmarkDotNet v0.15.8, Linux CachyOS
+AMD Ryzen 9 9950X3D 5.30GHz, 1 CPU, 32 logical and 16 physical cores
+.NET SDK 10.0.115
+  [Host]     : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
+  Job-CNUJVU : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
+
+InvocationCount=1  UnrollFactor=1  
+
+```
+
+| Method          | Lookup             |          Mean |         Error |       StdDev |        Median | Allocated |
+|-----------------|--------------------|--------------:|--------------:|-------------:|--------------:|----------:|
+| **FirstLookup** | **FirstType**      |  **89.34 ns** |  **3.628 ns** | **10.11 ns** |  **88.16 ns** | **128 B** |
+| **FirstLookup** | **LastType**       | **114.46 ns** |  **8.311 ns** | **24.11 ns** | **108.55 ns** | **128 B** |
+| **FirstLookup** | **DerivedType**    | **212.04 ns** |  **6.410 ns** | **18.08 ns** | **213.13 ns** | **192 B** |
+| **FirstLookup** | **Collection**     | **186.60 ns** | **15.976 ns** | **45.32 ns** | **170.58 ns** | **256 B** |
+| **FirstLookup** | **Miss**           | **189.28 ns** |  **8.111 ns** | **23.40 ns** | **187.13 ns** | **192 B** |
+| **FirstLookup** | **HierarchyLevel** | **100.56 ns** |  **5.396 ns** | **14.59 ns** |  **95.70 ns** | **192 B** |
+
+## DescriptorLookupBenchmark
+
+```
+
+BenchmarkDotNet v0.15.8, Linux CachyOS
+AMD Ryzen 9 9950X3D 5.24GHz, 1 CPU, 32 logical and 16 physical cores
+.NET SDK 10.0.115
+  [Host]     : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
+  DefaultJob : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
+
+```
+
+| Method  | Types   | Lookup             |         Mean |         Error |        StdDev |    Ratio |  RatioSD |       Gen0 | Allocated | Alloc Ratio |
+|---------|---------|--------------------|-------------:|--------------:|--------------:|---------:|---------:|-----------:|----------:|------------:|
+| **Map** | **10**  | **FirstType**      | **7.038 ns** | **0.0438 ns** | **0.0365 ns** | **1.00** | **0.01** | **0.0008** |  **40 B** |    **1.00** |
+| Switch  | 10      | FirstType          |     5.700 ns |     0.0989 ns |     0.0877 ns |     0.81 |     0.01 |     0.0008 |      40 B |        1.00 |
+|         |         |                    |              |               |               |          |          |            |           |             |
+| **Map** | **10**  | **LastType**       | **7.076 ns** | **0.1091 ns** | **0.1299 ns** | **1.00** | **0.02** | **0.0008** |  **40 B** |    **1.00** |
+| Switch  | 10      | LastType           |     6.882 ns |     0.1703 ns |     0.2600 ns |     0.97 |     0.04 |     0.0008 |      40 B |        1.00 |
+|         |         |                    |              |               |               |          |          |            |           |             |
+| **Map** | **10**  | **DerivedType**    | **7.079 ns** | **0.1350 ns** | **0.1555 ns** | **1.00** | **0.03** | **0.0008** |  **40 B** |    **1.00** |
+| Switch  | 10      | DerivedType        |     6.754 ns |     0.1686 ns |     0.2071 ns |     0.95 |     0.03 |     0.0008 |      40 B |        1.00 |
+|         |         |                    |              |               |               |          |          |            |           |             |
+| **Map** | **10**  | **Collection**     | **7.349 ns** | **0.1712 ns** | **0.3298 ns** | **1.00** | **0.06** | **0.0008** |  **40 B** |    **1.00** |
+| Switch  | 10      | Collection         |     5.398 ns |     0.0346 ns |     0.0324 ns |     0.74 |     0.03 |     0.0008 |      40 B |        1.00 |
+|         |         |                    |              |               |               |          |          |            |           |             |
+| **Map** | **10**  | **Miss**           | **6.338 ns** | **0.1276 ns** | **0.1365 ns** | **1.00** | **0.03** | **0.0008** |  **40 B** |    **1.00** |
+| Switch  | 10      | Miss               |     6.507 ns |     0.1408 ns |     0.2352 ns |     1.03 |     0.04 |     0.0008 |      40 B |        1.00 |
+|         |         |                    |              |               |               |          |          |            |           |             |
+| **Map** | **10**  | **HierarchyLevel** | **5.316 ns** | **0.0842 ns** | **0.0746 ns** | **1.00** | **0.02** | **0.0008** |  **40 B** |    **1.00** |
+| Switch  | 10      | HierarchyLevel     |     6.744 ns |     0.1493 ns |     0.1833 ns |     1.27 |     0.04 |     0.0008 |      40 B |        1.00 |
+|         |         |                    |              |               |               |          |          |            |           |             |
+| **Map** | **120** | **FirstType**      | **7.066 ns** | **0.1387 ns** | **0.1158 ns** | **1.00** | **0.02** | **0.0008** |  **40 B** |    **1.00** |
+| Switch  | 120     | FirstType          |     5.567 ns |     0.1200 ns |     0.1122 ns |     0.79 |     0.02 |     0.0008 |      40 B |        1.00 |
+|         |         |                    |              |               |               |          |          |            |           |             |
+| **Map** | **120** | **LastType**       | **7.014 ns** | **0.0816 ns** | **0.0723 ns** | **1.00** | **0.01** | **0.0008** |  **40 B** |    **1.00** |
+| Switch  | 120     | LastType           |    39.682 ns |     0.1726 ns |     0.1441 ns |     5.66 |     0.06 |     0.0008 |      40 B |        1.00 |
+|         |         |                    |              |               |               |          |          |            |           |             |
+| **Map** | **120** | **DerivedType**    | **7.036 ns** | **0.0310 ns** | **0.0259 ns** | **1.00** | **0.01** | **0.0008** |  **40 B** |    **1.00** |
+| Switch  | 120     | DerivedType        |     6.482 ns |     0.0635 ns |     0.0594 ns |     0.92 |     0.01 |     0.0008 |      40 B |        1.00 |
+|         |         |                    |              |               |               |          |          |            |           |             |
+| **Map** | **120** | **Collection**     | **6.963 ns** | **0.0525 ns** | **0.0491 ns** | **1.00** | **0.01** | **0.0008** |  **40 B** |    **1.00** |
+| Switch  | 120     | Collection         |     5.293 ns |     0.0811 ns |     0.0759 ns |     0.76 |     0.01 |     0.0008 |      40 B |        1.00 |
+|         |         |                    |              |               |               |          |          |            |           |             |
+| **Map** | **120** | **Miss**           | **6.237 ns** | **0.0593 ns** | **0.0554 ns** | **1.00** | **0.01** | **0.0008** |  **40 B** |    **1.00** |
+| Switch  | 120     | Miss               |    39.273 ns |     0.1352 ns |     0.1199 ns |     6.30 |     0.06 |     0.0008 |      40 B |        1.00 |
+|         |         |                    |              |               |               |          |          |            |           |             |
+| **Map** | **120** | **HierarchyLevel** | **5.326 ns** | **0.0395 ns** | **0.0369 ns** | **1.00** | **0.01** | **0.0008** |  **40 B** |    **1.00** |
+| Switch  | 120     | HierarchyLevel     |    39.490 ns |     0.2113 ns |     0.1976 ns |     7.41 |     0.06 |     0.0008 |      40 B |        1.00 |
+
 ## ExtensionRegistrationBenchmark
 
 ```
@@ -149,29 +222,6 @@ AMD Ryzen 9 9950X3D 0.62GHz, 1 CPU, 32 logical and 16 physical cores
 | MethodsFilterSpecialName    | 177.102 ns | 2.7837 ns | 2.6039 ns |  3.70 |    0.06 | 0.0288 |    1456 B |        5.52 |
 | ListWithCapacity32          |  76.724 ns | 0.7237 ns | 0.6415 ns |  1.60 |    0.02 | 0.0114 |     576 B |        2.18 |
 | ListWithDefaultCapacity     | 100.465 ns | 1.8516 ns | 1.6414 ns |  2.10 |    0.04 | 0.0117 |     592 B |        2.24 |
-
-## TypeEqualBenchmark
-
-```
-
-BenchmarkDotNet v0.15.8, Linux CachyOS
-AMD Ryzen 9 9950X3D 0.62GHz, 1 CPU, 32 logical and 16 physical cores
-.NET SDK 10.0.301
-  [Host]     : .NET 10.0.9 (10.0.9, 10.0.926.27113), X64 RyuJIT x86-64-v4
-  DefaultJob : .NET 10.0.9 (10.0.9, 10.0.926.27113), X64 RyuJIT x86-64-v4
-
-
-```
-
-| Method                              | Type           |         Mean |         Error |        StdDev |    Ratio |  RatioSD | Allocated | Alloc Ratio |
-|-------------------------------------|----------------|-------------:|--------------:|--------------:|---------:|---------:|----------:|------------:|
-| **PatternMatching**                 | **?**          | **2.466 ns** | **0.0792 ns** | **0.0813 ns** | **1.80** | **0.09** |     **-** |      **NA** |
-| PatternMatchingWithTypeEquality     | ?              |     1.373 ns |     0.0589 ns |     0.0578 ns |     1.00 |     0.06 |         - |          NA |
-| PatternMatchingWithFullNameEquality | ?              |     1.756 ns |     0.0111 ns |     0.0098 ns |     1.28 |     0.05 |         - |          NA |
-|                                     |                |              |               |               |          |          |           |             |
-| **PatternMatching**                 | **ButtonBase** | **2.399 ns** | **0.0501 ns** | **0.0418 ns** | **1.26** | **0.02** |     **-** |      **NA** |
-| PatternMatchingWithTypeEquality     | ButtonBase     |     1.905 ns |     0.0106 ns |     0.0099 ns |     1.00 |     0.01 |         - |          NA |
-| PatternMatchingWithFullNameEquality | ButtonBase     |     3.966 ns |     0.0304 ns |     0.0284 ns |     2.08 |     0.02 |         - |          NA |
 
 ## TypeHierarchyBenchmark
 
