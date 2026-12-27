@@ -414,31 +414,34 @@ var members = LookupComposer.DecomposeMembers(data, options);
 
 foreach (var member in members)
 {
-    if (member.EvaluationPolicy == MemberEvaluationPolicy.Deferred && member.MemberInfo is not MethodInfo)
+    if (member.EvaluationPolicy == MemberEvaluationPolicy.Pending)
     {
         member.Evaluate();
     }
 }
 ```
 
-The preceding code shows the whole list first and evaluates the fields, the properties, and the extensions one by one.
+The preceding code requests the whole list and then evaluates the members one by one.
+The state of a member tells whether the engine evaluates it without `DeferEvaluation`:
 
-- Each property, field, method, and extension has the state `Deferred`, regardless of `EvaluationPolicy` and the descriptors.
-- A deferred member contains its declared type instead of the value.
-- Disabled and unsupported members keep their state.
-- The engine still reads the items of a collection.
+| State                         | Member                                                              |
+|-------------------------------|---------------------------------------------------------------------|
+| `Pending`                     | The engine evaluates the member without `DeferEvaluation`.          |
+| `Deferred`                    | `EvaluationPolicy` or the descriptor defers the member.             |
+| `Disabled` and `Unsupported`  | `DeferEvaluation` has no effect on the member.                      |
 
-The list contains the methods that `EvaluationPolicy` defers.
-Evaluate a method only if its call has no side effects.
+- A pending or a deferred member contains its declared type instead of the value.
+- The engine reads the items of a collection.
 
-`Decompose` also names the object: `ObjectDescriptor` calls `ToString()`, and the `ToString()` of a record reads its properties.
+`Decompose` also reads the name of the object: `ObjectDescriptor` calls `ToString()`.
+The `ToString()` of a record reads its properties.
 
 ### Force evaluation
 
 A deferred member is marked with the `EvaluationPolicy` property, and its value contains the method return type instead of the evaluation result.
 To evaluate a member on demand, for example by a user action in the UI, call `Evaluate()`.
-`Evaluate()` works for deferred and already-evaluated members and may be called repeatedly to refresh the value.
-Disabled and unsupported members carry no `Evaluator` and throw.
+`Evaluate()` works for pending, deferred, and evaluated members. Each call refreshes the value.
+For a disabled or an unsupported member, `Evaluate()` throws an `InvalidOperationException`.
 The value and performance metrics are updated in place:
 
 ```C#
