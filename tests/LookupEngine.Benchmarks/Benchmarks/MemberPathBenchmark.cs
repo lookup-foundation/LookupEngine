@@ -28,8 +28,8 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 //
 // ```
 //
-// | Method              | Mean        | Error     | StdDev    | Ratio | Gen0   | Gen1   | Allocated | Alloc Ratio |
-// |-------------------- |------------:|----------:|----------:|------:|-------:|-------:|----------:|------------:|
+// | Method              |        Mean |     Error |    StdDev | Ratio |   Gen0 |   Gen1 | Allocated | Alloc Ratio |
+// |---------------------|------------:|----------:|----------:|------:|-------:|-------:|----------:|------------:|
 // | MembersOfEachObject | 24,729.6 ns | 206.65 ns | 193.30 ns | 1.000 | 1.2207 | 0.1221 |   64621 B |        1.00 |
 // | MembersByPaths      |  1,170.9 ns |   7.52 ns |   6.67 ns | 0.047 | 0.0820 |      - |    4192 B |        0.06 |
 // | ItemFromList        | 19,023.3 ns | 205.65 ns | 182.30 ns | 0.769 | 1.3733 | 0.1526 |   70133 B |        1.09 |
