@@ -11,7 +11,7 @@ The engine runs on hot paths such as interactive object inspectors; it stays fas
 * Keep the abstractions layer pure. `LookupEngine.Abstractions` stays framework-agnostic with no dependency on the engine. Everything a custom descriptor needs to compile lives there.
 * Synchronous only. Reflection is synchronous; add no `async` or `await`.
 * Extend through descriptors. Teach the engine about a type with a descriptor that implements the configuration interfaces, never by special-casing a type inside the engine.
-* Never break the public surface. Deprecate a renamed member with `[Obsolete]`, name the replacement, and keep the member functional.
+* Shape the public surface for its caller. Delete a replaced member in the same change, without `[Obsolete]`, and name the replacement under `Breaking changes` in `CHANGELOG.md`.
 * Every type compiles under every target framework.
 * A change ships with a test that exercises it.
 * Confirm an unfamiliar API before use through official docs or `gh` (`gh api`, `gh search code`).
@@ -21,12 +21,12 @@ The engine runs on hot paths such as interactive object inspectors; it stays fas
 
 * `LookupComposer` exposes the whole public engine API with `Decompose` (object and members), `DecomposeObject` (object alone), and `DecomposeMembers` (members alone) entry point
 * Each call constructs a fresh composer through its `private protected` constructor. That instance is the unit of isolation; all working state lives on it. Any shared cache is immutable or a `ConcurrentDictionary`.
-* Decomposition builds the type hierarchy once and walks it base-to-derived. At each level it resolves the declaring descriptor through `DecomposeOptions.TypeResolver`, computes the binding flags once, collects fields, properties, methods, and events in order, and flushes registered extensions; enumerable items are added last. Per member it applies any descriptor configuration, evaluates now or defers per the member's `MemberEvaluationPolicy` and the options' `MethodEvaluationPolicy`, and records the elapsed time and allocated bytes onto the `DecomposedMember`.
+* Decomposition builds the type hierarchy once and walks it base-to-derived. At each level it resolves the declaring descriptor through `DecomposeOptions.Descriptors`, computes the binding flags once, collects fields, properties, methods, and events in order, and flushes registered extensions; enumerable items are added last. Per member it applies any descriptor configuration, evaluates now or defers per the member's `MemberEvaluationPolicy` and the options' `MethodEvaluationPolicy`, and records the elapsed time and allocated bytes onto the `DecomposedMember`.
 * Evaluation runs inside a guarded `try`/`finally` measured by the internal `TimeDiagnoser` and `MemoryDiagnoser` behind `IEngineDiagnoser`. `EngineException` covers internal engine faults only; it never appears on the value-capture path.
 
 ## Repository map
 
-* `source/LookupEngine.Abstractions/` — the pure contract layer. `Configuration/` holds the descriptor and member-configurator interfaces and the fluent builders, `Decomposition/` holds the Descriptor abstraction and the `Variants` factory, `Metadata/` holds the result model, and `Enums/` holds the member flags and evaluation policy.
+* `source/LookupEngine.Abstractions/` — the pure contract layer. `Configuration/` holds the descriptor and member-configurator interfaces and the fluent builders, `Decomposition/` holds the Descriptor abstraction, the `DescriptorMap` set that finds a descriptor by type, and the `Variants` factory, `Metadata/` holds the result model, and `Enums/` holds the member flags and evaluation policy.
 * `source/LookupEngine/` — the engine. `Engine/` holds `LookupComposer` and the generic `LookupComposer<TContext>`, split into partials by responsibility; `Descriptors/` holds the built-in descriptors; `Options/` holds LookupComposer's `DecomposeOptions` and `MethodEvaluationPolicy`; `Diagnostic/` holds the time and memory diagnosers; `Formaters/` holds the display formatters; `Exceptions/` holds engine exceptions.
 * `tests/LookupEngine.Tests/` — the TUnit suite.
 * `tests/LookupEngine.Benchmarks/` — the BenchmarkDotNet console executable.

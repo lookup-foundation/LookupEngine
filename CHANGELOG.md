@@ -1,3 +1,14 @@
+# 3.0.0
+
+- Added `DescriptorMap`, an immutable set of descriptors. `DescriptorMapBuilder` registers the descriptors by type, and `DescriptorMap.Combine` merges the sets of several packages. For the same type, the later set wins.
+- Added `SystemDescriptors.Default`, the set of the built-in descriptors.
+- The descriptor of an interface configures the members of every type in the hierarchy that implements the interface.
+
+## Breaking changes
+
+- `DecomposeOptions.Descriptors` of the type `DescriptorMap` replaces `DecomposeOptions.TypeResolver`. Register each branch of the `switch` expression with `DescriptorMapBuilder.Add<T>` and combine the set with `SystemDescriptors.Default`.
+- An extension that one descriptor adds at several levels of the type hierarchy appears once, at the base type.
+
 # 2.0.6
 
 - `DecomposedMember.Evaluate()` is now repeatable: it no longer clears `Evaluator` after invoking, so the value can be refreshed on demand. Evaluated members now carry an `Evaluator`, and `Evaluator != null` means the member is evaluable.

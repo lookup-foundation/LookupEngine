@@ -62,17 +62,7 @@ var options = new DecomposeOptions
     EnableExtensions = true,
     EnableRedirection = true,
     EvaluationPolicy = MethodEvaluationPolicy.All,
-    TypeResolver = (obj, type) =>
-    {
-        return obj switch
-        {
-            bool value when type is null || type == typeof(bool) => new BooleanDescriptor(value),
-            string value when type is null || type == typeof(string) => new StringDescriptor(value),
-            IEnumerable value => new EnumerableDescriptor(value),
-            Exception value when type is null || type == typeof(Exception) => new ExceptionDescriptor(value),
-            _ => new ObjectDescriptor(obj)
-        };
-    }
+    Descriptors = SystemDescriptors.Default
 };
 
 var decomposition = LookupComposer.Decompose(data, options);
@@ -133,21 +123,58 @@ Decomposition output:
 
 Descriptors describe exactly how the engine should handle types, parametric methods, and provide additional metadata for the object.
 
-To register a descriptor, it is required to set the `TypeResolver` property of `DecomposeOptions`, that is responsible for mapping a descriptor to a type.
+### DescriptorMap
+
+A `DescriptorMap` is an immutable set of descriptors.
+`DescriptorMapBuilder` registers the descriptor of each type and creates the set:
+
+```C#
+public static class SampleDescriptors
+{
+    public static DescriptorMap Default { get; } = new DescriptorMapBuilder()
+        .Add<Color>(static color => new ColorDescriptor(color))
+        .Add<Shape>(static shape => new ShapeDescriptor(shape))
+        .Build();
+}
+```
+
+The engine uses `SystemDescriptors.Default`, which describes `bool`, `string`, collections, exceptions, and every other object by its text representation.
+To add your descriptors, combine the sets and assign the result to the `Descriptors` option:
 
 ```C#
 var options = new DecomposeOptions
 {
-    TypeResolver = (obj, type) =>
-    {
-        return obj switch
-        {
-            bool value => new BooleanDescriptor(value),
-            string value => new StringDescriptor(value),
-            _ => new ObjectDescriptor(obj)
-        };
-    }
+    Descriptors = DescriptorMap.Combine(SystemDescriptors.Default, SampleDescriptors.Default)
 };
+```
+
+If two sets describe the same type, the later set wins.
+Create the set once and share it: it caches the result for each type and is safe for concurrent use.
+
+The order of the registrations doesn't matter.
+The first match in this list describes an object:
+
+1. The type of the object.
+2. For a collection, its nearest base type that is a collection.
+3. For a collection, its interface that is a collection, such as `IEnumerable`.
+4. The nearest base type.
+5. An interface.
+6. `object`.
+
+An interface that extends another matching interface precedes it.
+If several unrelated interfaces match, the first full name in the ordinal order wins.
+To select another descriptor for a type, register the type itself.
+
+The engine writes the members of each type in the hierarchy of an object separately and looks up the descriptor of that type to configure them.
+For this lookup, a type matches its own descriptor, the descriptor of its interface, or the descriptor of `object`, but never the descriptor of its base type.
+
+To replace the descriptor of every object without a match, register `object`.
+Its factory also receives `null` for the static members of a type:
+
+```C#
+var descriptors = new DescriptorMapBuilder()
+    .Add<object?>(static value => new CustomObjectDescriptor(value))
+    .Build();
 ```
 
 Describing an object is implemented with interfaces.
