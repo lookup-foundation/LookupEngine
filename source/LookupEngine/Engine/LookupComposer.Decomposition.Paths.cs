@@ -1,0 +1,404 @@
+using System.Collections;
+using System.Reflection;
+using LookupEngine.Abstractions;
+using LookupEngine.Abstractions.Decomposition;
+using LookupEngine.Abstractions.Enums;
+using LookupEngine.Formaters;
+using LookupEngine.Paths;
+
+// ReSharper disable once CheckNamespace
+namespace LookupEngine;
+
+public partial class LookupComposer
+{
+    /// <summary>
+    ///     Decompose one member for each path
+    /// </summary>
+    [Pure]
+    private List<DecomposedMember> DecomposePaths(object? value, IReadOnlyList<MemberPath> paths)
+    {
+        var root = new MemberPathNode();
+        var lastSteps = new MemberPathNode[paths.Count];
+        for (var i = 0; i < lastSteps.Length; i++)
+        {
+            ArgumentNullException.ThrowIfNull(paths[i], nameof(paths));
+            lastSteps[i] = root.Add(paths[i]);
+        }
+
+        if (value is null)
+        {
+            foreach (var step in root.Children)
+            {
+                step.Fail(CreateMissingMember(step.Step.ToString(), typeof(object), new InvalidOperationException("The object is null")));
+            }
+        }
+        else
+        {
+            DecomposeSteps(root);
+        }
+
+        var members = new List<DecomposedMember>(lastSteps.Length);
+        foreach (var step in lastSteps)
+        {
+            members.Add(step.Result!);
+        }
+
+        return members;
+    }
+
+    /// <summary>
+    ///     Decompose the members and items of the input object that the next steps select
+    /// </summary>
+    private void DecomposeSteps(MemberPathNode parent)
+    {
+        List<MemberPathNode>? memberSteps = null;
+        List<MemberPathNode>? itemSteps = null;
+        foreach (var step in parent.Children)
+        {
+            if (step.Step.Member is not null)
+            {
+                (memberSteps ??= []).Add(step);
+            }
+            else if (step.Step.Key is not null && step.Step.Key == parent.Result?.Value.Description)
+            {
+                // The engine unwraps the only variant of a member. The description of the result is the key of the variant.
+                CompleteStep(step, parent.Result, isEvaluated: true);
+            }
+            else
+            {
+                (itemSteps ??= []).Add(step);
+            }
+        }
+
+        var objectType = Input as Type ?? Input.GetType();
+        var objectTypeHierarchy = GetTypeHierarchy(objectType);
+        if (memberSteps is not null)
+        {
+            DecomposeMemberSteps(memberSteps, objectType, objectTypeHierarchy);
+        }
+
+        if (itemSteps is not null)
+        {
+            MemberDeclaringType = objectType;
+            _depth = -objectTypeHierarchy.Count;
+            DecomposeItemSteps(itemSteps);
+        }
+    }
+
+    /// <summary>
+    ///     Decompose the selected members, starting from the most derived type
+    /// </summary>
+    private void DecomposeMemberSteps(List<MemberPathNode> steps, Type objectType, List<Type> objectTypeHierarchy)
+    {
+        var isStatic = Input is Type;
+        var flags = isStatic ? GetStaticFlags() : GetInstanceFlags();
+        for (var i = 0; i < objectTypeHierarchy.Count && steps.Count > 0; i++)
+        {
+            SetHierarchyLevel(objectTypeHierarchy, i);
+            MemberDeclaringDescriptor = DescribeMembers(isStatic ? null : Input, MemberDeclaringType);
+
+            ConfigureMembers();
+            for (var j = 0; j < steps.Count;)
+            {
+                if (TryDecomposeMember(steps[j], flags) || TryDecomposeExtension(steps[j], objectTypeHierarchy, i))
+                {
+                    steps.RemoveAt(j);
+                }
+                else
+                {
+                    j++;
+                }
+            }
+        }
+
+        foreach (var step in steps)
+        {
+            FailMissingStep(step, objectType);
+        }
+    }
+
+    private void SetHierarchyLevel(List<Type> objectTypeHierarchy, int level)
+    {
+        MemberDeclaringType = objectTypeHierarchy[level];
+        _depth = level + 1 - objectTypeHierarchy.Count;
+    }
+
+    /// <summary>
+    ///     Decompose the selected member if the current hierarchy level declares it
+    /// </summary>
+    private bool TryDecomposeMember(MemberPathNode step, BindingFlags flags)
+    {
+        if (FindMember(step.Step.Member!, flags) is not var (member, parameters, handler, isDisabled))
+        {
+            return false;
+        }
+
+        if (isDisabled)
+        {
+            var returnType = member is PropertyInfo property ? property.PropertyType : ((MethodInfo)member).ReturnType;
+            CompleteStep(step, CreateDisabledMember(member, returnType, parameters), isEvaluated: true);
+            return true;
+        }
+
+        var isEvaluated = TryEvaluate(member, handler, out var value);
+        CompleteStep(step, CreateEvaluatedMember(value, member, parameters, handler), isEvaluated);
+        return true;
+    }
+
+    /// <summary>
+    ///     Find the member that has no parameters or that the descriptor configures
+    /// </summary>
+    private MemberSelection? FindMember(string name, BindingFlags flags)
+    {
+        MemberSelection? configuredOverload = null;
+        foreach (var member in MemberDeclaringType.GetMember(name, MemberTypes.Field | MemberTypes.Property | MemberTypes.Method, flags))
+        {
+            // GetMember selects by a prefix if the name ends with an asterisk.
+            if (member.Name != name)
+            {
+                continue;
+            }
+
+            bool isReadable;
+            ParameterInfo[] parameters;
+            switch (member)
+            {
+                case FieldInfo { IsSpecialName: false } when _options.IncludeFields:
+                    return new MemberSelection(member, [], Handler: null, IsDisabled: false);
+                case PropertyInfo { IsSpecialName: false } property:
+                    parameters = property.CanRead ? property.GetMethod!.GetParameters() : [];
+                    isReadable = property.CanRead && parameters.Length == 0;
+                    break;
+                case MethodInfo method when IsSupported(method):
+                    parameters = method.GetParameters();
+                    isReadable = parameters.Length == 0;
+                    break;
+                default:
+                    continue;
+            }
+
+            TryLookupMember(name, parameters, out var handler, out var evaluationOverride);
+            var isDisabled = evaluationOverride == MemberEvaluationPolicy.Disabled;
+            if (!isReadable && handler is null && !isDisabled)
+            {
+                continue;
+            }
+
+            var selection = new MemberSelection(member, parameters, handler, isDisabled);
+            if (parameters.Length == 0)
+            {
+                return selection;
+            }
+
+            configuredOverload ??= selection;
+        }
+
+        return configuredOverload;
+    }
+
+    /// <summary>
+    ///     Decompose the selected extension if the descriptor of the current hierarchy level registers it
+    /// </summary>
+    private bool TryDecomposeExtension(MemberPathNode step, List<Type> objectTypeHierarchy, int level)
+    {
+        if (!_options.EnableExtensions)
+        {
+            return false;
+        }
+
+        foreach (var registration in _extensionRegistrations)
+        {
+            var (name, attributes, handler, evaluationPolicy) = registration;
+            if (name != step.Step.Member || !IsIncluded(registration))
+            {
+                continue;
+            }
+
+            SetHierarchyLevel(objectTypeHierarchy, GetExtensionLevel(objectTypeHierarchy, level));
+            if (handler is null)
+            {
+                CompleteStep(step, CreateExtensionResultMember(name, attributes, evaluationPolicy), isEvaluated: true);
+            }
+            else
+            {
+                var member = EvaluateExtension(name, attributes, handler, out var isEvaluated);
+                CompleteStep(step, member, isEvaluated);
+            }
+
+            SetHierarchyLevel(objectTypeHierarchy, level);
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    ///     Get the hierarchy level at which <see cref="DecomposeExtensions" /> adds the extension of the current descriptor
+    /// </summary>
+    private int GetExtensionLevel(List<Type> objectTypeHierarchy, int level)
+    {
+        var descriptorType = MemberDeclaringDescriptor.GetType();
+        for (var i = objectTypeHierarchy.Count - 1; i > level; i--)
+        {
+            if (DescribeMembers(Input is Type ? null : Input, objectTypeHierarchy[i]).GetType() == descriptorType)
+            {
+                return i;
+            }
+        }
+
+        return level;
+    }
+
+    /// <summary>
+    ///     Decompose the selected items of the collection
+    /// </summary>
+    private void DecomposeItemSteps(List<MemberPathNode> steps)
+    {
+        Exception? failure = null;
+        var isLimitReached = false;
+        var selectedItems = new List<(MemberPathNode Step, DecomposedMember Item)>(steps.Count);
+        if (Input is IEnumerable enumerable)
+        {
+            try
+            {
+                var readItems = SelectItems(enumerable, steps, selectedItems);
+                isLimitReached = readItems >= _options.MaxItems;
+            }
+            catch (Exception exception)
+            {
+                failure = exception;
+            }
+        }
+
+        // The members of an item can change the collection, so its enumeration ends before them.
+        foreach (var (step, item) in selectedItems)
+        {
+            CompleteStep(step, item, isEvaluated: true);
+        }
+
+        foreach (var step in steps)
+        {
+            if (failure is not null)
+            {
+                step.Fail(CreateMissingMember(step.Step.ToString(), MemberDeclaringType, failure));
+            }
+            else if (isLimitReached && step.Step.Key is not null)
+            {
+                var exception = new MissingMemberException($"The first {_options.MaxItems} items don't contain the key of the step '{step}'");
+                step.Fail(CreateMissingMember(step.Step.ToString(), MemberDeclaringType, exception));
+            }
+            else
+            {
+                FailMissingStep(step, MemberDeclaringType);
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Move the steps that select an item from the remaining steps to the selected items
+    /// </summary>
+    /// <returns>The number of the read items.</returns>
+    private int SelectItems(IEnumerable enumerable, List<MemberPathNode> remainingSteps, List<(MemberPathNode Step, DecomposedMember Item)> selectedItems)
+    {
+        var index = 0;
+        if (IsSearchCompleted())
+        {
+            return index;
+        }
+
+        foreach (var item in enumerable)
+        {
+            DecomposedValue? value = null;
+            DecomposedMember? member = null;
+            IReadOnlyList<string>? aliases = null;
+            for (var i = 0; i < remainingSteps.Count;)
+            {
+                var step = remainingSteps[i];
+                if (!IsSelected(step.Step))
+                {
+                    i++;
+                    continue;
+                }
+
+                value ??= CreateRuntimeValue(nameof(IEnumerable), item);
+                member ??= CreateEnumerableMember(value, index);
+                selectedItems.Add((step, member));
+                remainingSteps.RemoveAt(i);
+            }
+
+            index++;
+            if (IsSearchCompleted())
+            {
+                break;
+            }
+
+            bool IsSelected(MemberPathStep step)
+            {
+                if (step.Key is null)
+                {
+                    return step.Index == index;
+                }
+
+                if (index >= _options.MaxItems)
+                {
+                    return false;
+                }
+
+                value ??= CreateRuntimeValue(nameof(IEnumerable), item);
+                if (step.Key == value.Name || step.Key == (item as IVariant)?.Description)
+                {
+                    return true;
+                }
+
+                aliases ??= value.Descriptor?.Aliases ?? [];
+                return aliases.Contains(step.Key);
+            }
+        }
+
+        return index;
+
+        bool IsSearchCompleted()
+        {
+            return remainingSteps.Count == 0 || (index >= _options.MaxItems && remainingSteps.TrueForAll(static step => step.Step.Key is not null));
+        }
+    }
+
+    /// <summary>
+    ///     Set the selected member as the result of the step and decompose the next steps from its value
+    /// </summary>
+    private void CompleteStep(MemberPathNode step, DecomposedMember member, bool isEvaluated)
+    {
+        step.Result = member;
+        if (step.Children.Count == 0)
+        {
+            return;
+        }
+
+        if (!isEvaluated)
+        {
+            step.FailChildren(CreateFailedMember(member, member.Value));
+            return;
+        }
+
+        if (member is { EvaluationPolicy: MemberEvaluationPolicy.Evaluated, Value.RawValue: { } value })
+        {
+            CreateComposer(value).DecomposeSteps(step);
+            return;
+        }
+
+        var reason = member.EvaluationPolicy == MemberEvaluationPolicy.Evaluated ? "returned null" : $"has the state {member.EvaluationPolicy}";
+        var exception = new InvalidOperationException($"The step '{step}' {reason}");
+        step.FailChildren(CreateFailedMember(member, CreateRuntimeValue(member.Name, exception)));
+    }
+
+    private void FailMissingStep(MemberPathNode step, Type objectType)
+    {
+        var exception = new MissingMemberException($"The step '{step}' doesn't exist in the type '{ReflexionFormater.FormatTypeName(objectType)}'");
+        step.Fail(CreateMissingMember(step.Step.ToString(), objectType, exception));
+    }
+
+    /// <summary>
+    ///     A member that a step selects
+    /// </summary>
+    private readonly record struct MemberSelection(MemberInfo Member, ParameterInfo[] Parameters, Func<object?>? Handler, bool IsDisabled);
+}

@@ -23,6 +23,7 @@ Interactive object inspectors call the engine on their hot paths.
 * Build the type hierarchy and the binding flags once for an object. Add the members of the base type first and, in each type, the fields, the properties, the methods, the events, and the extensions. Add the items of a collection last, at most `DecomposeOptions.MaxItems`.
 * Resolve the descriptor of each type in the hierarchy separately through `DecomposeOptions.Descriptors`. The `MemberEvaluationPolicy` of a descriptor overrides the `MethodEvaluationPolicy` of the options.
 * Evaluate no member with `DecomposeOptions.DeferEvaluation`. A member that the engine evaluates without this option is `Pending`.
+* Evaluate a step of a member path once for all paths that share it. A failure of a step is the result only of the paths that contain it.
 * Measure each evaluation with `TimeDiagnoser` and `MemoryDiagnoser` inside `try`/`finally` and write the results to the `DecomposedMember`.
 * Throw `EngineException` only for a fault of the engine, never as the value of a member.
 

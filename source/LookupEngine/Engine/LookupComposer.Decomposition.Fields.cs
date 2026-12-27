@@ -40,25 +40,12 @@ public partial class LookupComposer
 
             if (_options.DeferEvaluation)
             {
-                WriteDeferredMember(member, member.FieldType, [], handler: null, MemberEvaluationPolicy.Pending);
+                DecomposedMembers.Add(CreateDeferredMember(member, member.FieldType, [], handler: null, MemberEvaluationPolicy.Pending));
                 continue;
             }
 
-            object? value;
-            try
-            {
-                value = EvaluateValue(member);
-            }
-            catch (TargetInvocationException exception)
-            {
-                value = exception.InnerException;
-            }
-            catch (Exception exception)
-            {
-                value = exception;
-            }
-
-            WriteDecompositionMember(value, member, target => CreateEvaluationComposer().EvaluateDeferredMember(target, member, null));
+            TryEvaluate(member, handler: null, out var value);
+            DecomposedMembers.Add(CreateEvaluatedMember(value, member, [], handler: null));
         }
     }
 }

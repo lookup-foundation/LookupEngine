@@ -28,14 +28,9 @@ public partial class LookupComposer
         var members = MemberDeclaringType.GetMethods(bindingFlags);
         foreach (var member in members)
         {
-            if (member.IsSpecialName)
+            if (!IsSupported(member))
             {
                 continue;
-            }
-
-            if (member is { IsFamily: true, IsSecurityCritical: true })
-            {
-                continue; //Object-critical methods cause CLR exception
             }
 
             var parameters = member.GetParameters();
@@ -43,7 +38,7 @@ public partial class LookupComposer
 
             if (evaluationOverride == MemberEvaluationPolicy.Disabled)
             {
-                WriteDisabledMember(member, member.ReturnType, parameters);
+                DecomposedMembers.Add(CreateDisabledMember(member, member.ReturnType, parameters));
                 continue;
             }
 
@@ -54,7 +49,7 @@ public partial class LookupComposer
                     continue;
                 }
 
-                WriteUnsupportedMember(member, member.ReturnType, parameters);
+                DecomposedMembers.Add(CreateUnsupportedMember(member, member.ReturnType, parameters));
                 continue;
             }
 
@@ -67,31 +62,32 @@ public partial class LookupComposer
 
             if (!allowEvaluation)
             {
-                WriteDeferredMember(member, member.ReturnType, parameters, handler, MemberEvaluationPolicy.Deferred);
+                DecomposedMembers.Add(CreateDeferredMember(member, member.ReturnType, parameters, handler, MemberEvaluationPolicy.Deferred));
                 continue;
             }
 
             if (_options.DeferEvaluation)
             {
-                WriteDeferredMember(member, member.ReturnType, parameters, handler, MemberEvaluationPolicy.Pending);
+                DecomposedMembers.Add(CreateDeferredMember(member, member.ReturnType, parameters, handler, MemberEvaluationPolicy.Pending));
                 continue;
             }
 
-            object? value;
-            try
-            {
-                value = handler is not null ? EvaluateValue(handler) : EvaluateValue(member);
-            }
-            catch (TargetInvocationException exception)
-            {
-                value = exception.InnerException;
-            }
-            catch (Exception exception)
-            {
-                value = exception;
-            }
-
-            WriteDecompositionMember(value, member, parameters, target => CreateEvaluationComposer().EvaluateDeferredMember(target, member, handler));
+            TryEvaluate(member, handler, out var value);
+            DecomposedMembers.Add(CreateEvaluatedMember(value, member, parameters, handler));
         }
+    }
+
+    /// <summary>
+    ///     Check whether reflection can call the method
+    /// </summary>
+    private static bool IsSupported(MethodInfo member)
+    {
+        if (member.IsSpecialName)
+        {
+            return false;
+        }
+
+        // Object-critical methods cause CLR exception
+        return member is not { IsFamily: true, IsSecurityCritical: true };
     }
 }

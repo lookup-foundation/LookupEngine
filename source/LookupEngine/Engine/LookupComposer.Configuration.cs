@@ -15,6 +15,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using LookupEngine.Abstractions;
 using LookupEngine.Abstractions.Configuration;
 using LookupEngine.Abstractions.Enums;
 
@@ -25,11 +26,11 @@ namespace LookupEngine;
 public partial class LookupComposer : IMemberConfigurator
 {
     private static readonly ConcurrentDictionary<(Type Descriptor, Type Interface), bool> ImplementationOwnerCache = new();
-    private readonly List<(string Name, Action Write)> _extensionQueue = [];
+    private readonly List<ExtensionRegistration> _extensionRegistrations = [];
 
     private readonly Dictionary<string, List<MemberRegistration>> _memberRegistrations = new();
 
-    private HashSet<(Type Descriptor, string Name)>? _writtenExtensions;
+    private HashSet<(Type Descriptor, string Name)>? _decomposedExtensions;
 
     /// <summary>
     ///     Configures an existing member of the described type by name
@@ -44,7 +45,7 @@ public partial class LookupComposer : IMemberConfigurator
     /// </summary>
     public ExtensionBuilder Extension(string name)
     {
-        return new ExtensionBuilder(name, EnqueueExtension, EnqueueExtensionResult);
+        return new ExtensionBuilder(name, AddExtensionRegistration, AddExtensionRegistration);
     }
 
     /// <summary>
@@ -53,7 +54,7 @@ public partial class LookupComposer : IMemberConfigurator
     private protected virtual void ConfigureMembers()
     {
         _memberRegistrations.Clear();
-        _extensionQueue.Clear();
+        _extensionRegistrations.Clear();
 
         if (MemberDeclaringDescriptor is IDescriptorConfigurator configurator && DeclaresOwnImplementation(configurator, typeof(IDescriptorConfigurator)))
         {
@@ -62,25 +63,30 @@ public partial class LookupComposer : IMemberConfigurator
     }
 
     /// <summary>
-    ///     Evaluate and write the queued extension members after the real members
+    ///     Add the registered extensions after the real members
     /// </summary>
     /// <remarks>
     ///     The descriptor of an interface or of <see cref="object" /> configures several hierarchy levels.
-    ///     Its extension is written only at the first of them.
+    ///     The result contains its extension only at the first of them.
     /// </remarks>
-    private void FlushExtensions(bool hasNextLevel)
+    private void DecomposeExtensions(bool hasNextLevel)
     {
-        if (!_options.EnableExtensions || _extensionQueue.Count == 0)
+        if (!_options.EnableExtensions || _extensionRegistrations.Count == 0)
         {
             return;
         }
 
         var descriptorType = MemberDeclaringDescriptor.GetType();
-        foreach (var (name, write) in _extensionQueue)
+        foreach (var registration in _extensionRegistrations)
         {
-            if (_writtenExtensions is null || !_writtenExtensions.Contains((descriptorType, name)))
+            if (!IsIncluded(registration))
             {
-                write.Invoke();
+                continue;
+            }
+
+            if (_decomposedExtensions is null || !_decomposedExtensions.Contains((descriptorType, registration.Name)))
+            {
+                DecomposedMembers.Add(DecomposeExtension(registration));
             }
         }
 
@@ -89,10 +95,65 @@ public partial class LookupComposer : IMemberConfigurator
             return;
         }
 
-        _writtenExtensions ??= [];
-        foreach (var (name, _) in _extensionQueue)
+        _decomposedExtensions ??= [];
+        foreach (var registration in _extensionRegistrations)
         {
-            _writtenExtensions.Add((descriptorType, name));
+            _decomposedExtensions.Add((descriptorType, registration.Name));
+        }
+    }
+
+    /// <summary>
+    ///     Check the extension against the options of the decomposition
+    /// </summary>
+    private bool IsIncluded(ExtensionRegistration registration)
+    {
+        if ((registration.Attributes & MemberAttributes.Static) != 0 && !_options.IncludeStaticMembers)
+        {
+            return false;
+        }
+
+        return registration.Handler is not null || _options.IncludeUnsupported;
+    }
+
+    /// <summary>
+    ///     Decompose the extension at the current hierarchy level
+    /// </summary>
+    private DecomposedMember DecomposeExtension(ExtensionRegistration registration)
+    {
+        var (name, attributes, handler, evaluationPolicy) = registration;
+        if (handler is null)
+        {
+            return CreateExtensionResultMember(name, attributes, evaluationPolicy);
+        }
+
+        if (evaluationPolicy == MemberEvaluationPolicy.Deferred)
+        {
+            return CreateDeferredExtension(name, attributes, handler, MemberEvaluationPolicy.Deferred);
+        }
+
+        if (_options.DeferEvaluation)
+        {
+            return CreateDeferredExtension(name, attributes, handler, MemberEvaluationPolicy.Pending);
+        }
+
+        return EvaluateExtension(name, attributes, handler, out _);
+    }
+
+    /// <summary>
+    ///     Evaluate the extension at the current hierarchy level
+    /// </summary>
+    private DecomposedMember EvaluateExtension(string name, MemberAttributes attributes, Func<object?> handler, out bool isEvaluated)
+    {
+        try
+        {
+            var member = CreateExtensionMember(EvaluateValue(handler), name, attributes, handler);
+            isEvaluated = true;
+            return member;
+        }
+        catch (Exception exception)
+        {
+            isEvaluated = false;
+            return CreateExtensionMember(exception, name, attributes, handler);
         }
     }
 
@@ -135,55 +196,14 @@ public partial class LookupComposer : IMemberConfigurator
         registrations.Add(new MemberRegistration(predicate, handler, evaluationPolicy));
     }
 
-    private protected void EnqueueExtension(string name, MemberAttributes attributes, Func<object?> handler, MemberEvaluationPolicy? policy)
+    private protected void AddExtensionRegistration(string name, MemberAttributes attributes, Func<object?> handler, MemberEvaluationPolicy? evaluationPolicy)
     {
-        _extensionQueue.Add((name, () =>
-        {
-            if ((attributes & MemberAttributes.Static) != 0 && !_options.IncludeStaticMembers)
-            {
-                return;
-            }
-
-            if (policy == MemberEvaluationPolicy.Deferred)
-            {
-                WriteDeferredExtension(name, attributes, handler, MemberEvaluationPolicy.Deferred);
-                return;
-            }
-
-            if (_options.DeferEvaluation)
-            {
-                WriteDeferredExtension(name, attributes, handler, MemberEvaluationPolicy.Pending);
-                return;
-            }
-
-            try
-            {
-                var result = EvaluateValue(handler);
-                WriteExtensionMember(result, name, attributes, target => CreateEvaluationComposer().EvaluateDeferredExtension(target, name, handler));
-            }
-            catch (Exception exception)
-            {
-                WriteExtensionMember(exception, name, attributes, target => CreateEvaluationComposer().EvaluateDeferredExtension(target, name, handler));
-            }
-        }));
+        _extensionRegistrations.Add(new ExtensionRegistration(name, attributes, handler, evaluationPolicy ?? MemberEvaluationPolicy.Evaluated));
     }
 
-    private protected void EnqueueExtensionResult(string name, MemberAttributes attributes, MemberEvaluationPolicy policy)
+    private protected void AddExtensionRegistration(string name, MemberAttributes attributes, MemberEvaluationPolicy evaluationPolicy)
     {
-        _extensionQueue.Add((name, () =>
-        {
-            if (!_options.IncludeUnsupported)
-            {
-                return;
-            }
-
-            if ((attributes & MemberAttributes.Static) != 0 && !_options.IncludeStaticMembers)
-            {
-                return;
-            }
-
-            WriteExtensionResultMember(name, attributes, policy);
-        }));
+        _extensionRegistrations.Add(new ExtensionRegistration(name, attributes, Handler: null, evaluationPolicy));
     }
 
     /// <summary>
@@ -215,4 +235,9 @@ public partial class LookupComposer : IMemberConfigurator
         public readonly Func<object?>? Handler = handler;
         public readonly MemberEvaluationPolicy? EvaluationPolicy = evaluationPolicy;
     }
+
+    /// <summary>
+    ///     A descriptor-declared extension
+    /// </summary>
+    private readonly record struct ExtensionRegistration(string Name, MemberAttributes Attributes, Func<object?>? Handler, MemberEvaluationPolicy EvaluationPolicy);
 }

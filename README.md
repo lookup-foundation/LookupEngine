@@ -177,6 +177,60 @@ if (decomposition.HasMoreItems)
 The engine requests one item past the limit to set `HasMoreItems`.
 If `MaxItems` is 0, the engine doesn't read the collection. `HasMoreItems` is then `false`.
 
+### Member paths
+
+To read a few values of an object, name them with paths.
+The engine evaluates only the members on these paths:
+
+```C#
+MemberPath[] paths =
+[
+    MemberPath.Parse("Owner.Name"),
+    MemberPath.Parse("GetLayers()[0].Width"),
+    MemberPath.Parse("GetLayers()['Glass'].Width")
+];
+
+var members = LookupComposer.DecomposeMembers(building, paths);
+```
+
+The result contains one member for each path, in the order of the paths.
+Paths with the same beginning share its members.
+In the example, `GetLayers()` runs once.
+
+A path consists of steps:
+
+| Step                     | Selected value                                                                                                                                     |
+|--------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Name` or `Name()`       | A property, a field, an extension, a method without parameters, or a member with parameters that a descriptor [resolves](#idescriptorconfigurator) |
+| `Close()`                | The result of a `void` method: the engine calls the method and returns `null` of the type `Void`                                                   |
+| `[0]`                    | An item of a collection by its index                                                                                                               |
+| `["Glass"]`, `['Glass']` | The first item of a collection with this name or [alias](#aliases), or the variant with this description                                           |
+
+- Names and keys are case-sensitive.
+- The name of an item is the `Value.Name` that the complete list of members shows for it.
+- In a key, a backslash precedes each backslash and each quotation mark that encloses the key, for example `['5\' 6"']`.
+- The options that include members apply to each object on the path.
+  To read an extension, set `EnableExtensions`.
+  To read a private member, set `IncludePrivateMembers`.
+- The engine evaluates the selected members regardless of `EvaluationPolicy`, `DeferEvaluation`, and a deferral by a descriptor.
+  The engine doesn't evaluate a disabled member.
+- An index selects an item at any position, also past `MaxItems`.
+  The search for a key ends after `MaxItems` items.
+
+`MemberPath.Parse` throws a `FormatException` for a text that isn't a path.
+To check the input of a user without an exception, call `MemberPath.TryParse`.
+
+If a path ends before its last step, the result is the step at which it ended.
+The value of this step is an exception.
+The other paths return their values:
+
+| Reason                                                                    | Exception                   |
+|---------------------------------------------------------------------------|-----------------------------|
+| The object doesn't have the member or the item                            | `MissingMemberException`    |
+| The first `MaxItems` items don't contain the key                          | `MissingMemberException`    |
+| The value of the step is `null`, or the member is disabled or unsupported | `InvalidOperationException` |
+| The member throws an exception                                            | The exception of the member |
+
 ## Descriptors
 
 Descriptors describe exactly how the engine should handle types, parametric methods, and provide additional metadata for the object.
@@ -238,6 +292,29 @@ var descriptors = new DescriptorMapBuilder()
 ```
 
 Describing an object is implemented with interfaces.
+
+### Aliases
+
+`Aliases` lists the other names of an object.
+A step of a [member path](#member-paths) selects an item of a collection by its `Name` or by one of its aliases.
+With an identifier as an alias, one path finds the item in every language of the application:
+
+```C#
+public sealed class LayerDescriptor : Descriptor
+{
+    private readonly Layer _layer;
+
+    public LayerDescriptor(Layer layer)
+    {
+        _layer = layer;
+        Name = layer.LocalizedName;
+    }
+
+    public override IReadOnlyList<string> Aliases => [_layer.Id];
+}
+```
+
+The engine reads `Aliases` only for a step with a key, up to the first item that has it.
 
 ### IDescriptorConfigurator
 

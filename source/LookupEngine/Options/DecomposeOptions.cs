@@ -85,6 +85,7 @@ public class DecomposeOptions
     /// <remarks>
     ///     <para>The engine requests one more item to set <see cref="DecomposedObject.HasMoreItems" />.</para>
     ///     <para>If the value is 0, the result contains only the members of the collection itself.</para>
+    ///     <para>The index in a <see cref="MemberPath" /> selects an item at any position. The search for the key in a <see cref="MemberPath" /> ends after this number of items.</para>
     /// </remarks>
     public int MaxItems
     {

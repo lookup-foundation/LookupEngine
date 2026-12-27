@@ -30,7 +30,7 @@ public partial class LookupComposer<TContext> : IMemberConfigurator<TContext>
 
     ExtensionBuilder<TContext> IMemberConfigurator<TContext>.Extension(string name)
     {
-        return new ExtensionBuilder<TContext>(name, EnqueueContextExtension, EnqueueExtensionResult);
+        return new ExtensionBuilder<TContext>(name, AddContextExtensionRegistration, AddExtensionRegistration);
     }
 
     private protected override void ConfigureMembers()
@@ -50,9 +50,9 @@ public partial class LookupComposer<TContext> : IMemberConfigurator<TContext>
         AddMemberRegistration(name, predicate, wrapped, evaluationPolicy);
     }
 
-    private void EnqueueContextExtension(string name, MemberAttributes attributes, Func<TContext, object?> handler, MemberEvaluationPolicy? policy)
+    private void AddContextExtensionRegistration(string name, MemberAttributes attributes, Func<TContext, object?> handler, MemberEvaluationPolicy? evaluationPolicy)
     {
         var options = _options;
-        EnqueueExtension(name, attributes, () => handler.Invoke(options.Context), policy);
+        AddExtensionRegistration(name, attributes, () => handler.Invoke(options.Context), evaluationPolicy);
     }
 }

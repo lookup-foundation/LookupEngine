@@ -42,7 +42,7 @@ public partial class LookupComposer
                     break;
                 }
 
-                WriteEnumerableMember(enumerator.Current, index);
+                DecomposedMembers.Add(CreateEnumerableMember(CreateRuntimeValue(nameof(IEnumerable), enumerator.Current), index));
                 index++;
             }
         }
