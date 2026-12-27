@@ -5,7 +5,6 @@
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
     </PropertyGroup>
 
-    <!-- NuGet package -->
     <PropertyGroup>
         <IsPackable>true</IsPackable>
         <Description>Reads the members of any .NET object through reflection and measures the time and the memory that each member takes.</Description>
@@ -14,7 +13,7 @@
         <EnablePackageValidation>true</EnablePackageValidation>
     </PropertyGroup>
 
-    <!-- GitHub Packages does not support symbol packages -->
+    <!-- GitHub Packages accepts only the symbols that the assembly embeds -->
     <PropertyGroup>
         <DebugType>embedded</DebugType>
     </PropertyGroup>

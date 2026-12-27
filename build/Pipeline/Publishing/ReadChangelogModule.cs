@@ -16,9 +16,6 @@ namespace Build.Pipeline.Publishing;
 [DependsOn<ResolveVersioningModule>]
 public sealed partial class ReadChangelogModule : Module<string>
 {
-    /// <summary>
-    ///     The start of the heading of a version.
-    /// </summary>
     private const string VersionHeadingPrefix = "# ";
 
     /// <inheritdoc />
@@ -48,10 +45,6 @@ public sealed partial class ReadChangelogModule : Module<string>
             $"{section}\n\n**Full changelog**: https://github.com/{context.Tools.GitHub.RepositoryInfo.Identifier}/compare/{previousTag}...{versioning.Version}";
     }
 
-    /// <summary>
-    ///     Reads the lines between the heading of the version and the heading of the previous version.
-    /// </summary>
-    /// <returns>The text without the empty lines around it, or an empty text if the changelog has no heading of the version.</returns>
     private static string ReadSection(string changelog, string version)
     {
         var lines = changelog
@@ -64,10 +57,6 @@ public sealed partial class ReadChangelogModule : Module<string>
         return string.Join('\n', lines).Trim('\n');
     }
 
-    /// <summary>
-    ///     Finds the nearest tag before the released commit.
-    /// </summary>
-    /// <returns>The name of the tag, or an empty text if no earlier commit has a tag.</returns>
     private static async Task<string> GetPreviousTagAsync(IModuleContext context, CancellationToken cancellationToken)
     {
         var describeResult = await context.Tools.Git.Commands.History.DescribeAsync(

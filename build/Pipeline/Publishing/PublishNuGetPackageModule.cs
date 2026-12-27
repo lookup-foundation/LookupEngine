@@ -22,7 +22,7 @@ public sealed partial class PublishNuGetPackageModule(IOptions<NuGetOptions> nug
     /// <summary>
     ///     The line that <c>dotnet nuget push</c> writes in English after the feed accepts a package.
     /// </summary>
-    /// <remarks>The command writes no such line for a package that it skips.</remarks>
+    /// <remarks>The line distinguishes a pushed package from a skipped one.</remarks>
     private const string PackagePushedMessage = "Your package was pushed.";
 
     /// <inheritdoc />
@@ -47,10 +47,6 @@ public sealed partial class PublishNuGetPackageModule(IOptions<NuGetOptions> nug
         }
     }
 
-    /// <summary>
-    ///     Pushes one package to the feed.
-    /// </summary>
-    /// <returns><see langword="true" /> if the feed accepts the package; <see langword="false" /> if its version is already in the feed.</returns>
     private async Task<bool> PushAsync(IModuleContext context, FilePath package, CancellationToken cancellationToken)
     {
         var pushResult = await context.Tools.DotNet.NuGet.PushAsync(new DotNetNuGetPushOptions([package.Path])

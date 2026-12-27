@@ -21,9 +21,6 @@ public sealed class ResolveVersioningModule : Module<ResolveVersioningResult>
         return versioning;
     }
 
-    /// <summary>
-    ///     Resolves the versions from the variables that GitVersion calculates.
-    /// </summary>
     private static async Task<ResolveVersioningResult> CreateFromGitVersioningAsync(IModuleContext context,
         CancellationToken cancellationToken)
     {
@@ -38,10 +35,6 @@ public sealed class ResolveVersioningModule : Module<ResolveVersioningResult>
         };
     }
 
-    /// <summary>
-    ///     Restores the tools of the tool manifest and runs GitVersion in the repository root.
-    /// </summary>
-    /// <returns>The JSON document of the variables that GitVersion calculates.</returns>
     private static async Task<JsonDocument> RunGitVersionAsync(IModuleContext context,
         CancellationToken cancellationToken)
     {

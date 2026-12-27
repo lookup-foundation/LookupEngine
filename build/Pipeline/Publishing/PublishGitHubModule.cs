@@ -7,7 +7,7 @@ namespace Build.Pipeline.Publishing;
 /// <summary>
 ///     Represents the pipeline step that creates the GitHub release of the version.
 /// </summary>
-/// <remarks>GitHub tags the released commit with the version when the tag doesn't exist.</remarks>
+/// <remarks>GitHub tags the released commit with the version.</remarks>
 [DependsOn<ResolveVersioningModule>]
 [DependsOn<ReadChangelogModule>]
 [DependsOn<PublishNuGetPackageModule>]
