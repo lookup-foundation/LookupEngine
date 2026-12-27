@@ -142,6 +142,22 @@ Decomposition output:
 }
 ```
 
+`DecomposedMember.MemberInfo` is the reflection data of a member: its declared type, its parameters, and its setter.
+It tells what a member is when its value is `null`:
+
+```C#
+foreach (var member in decomposition.Members)
+{
+    if (member is { Value.RawValue: null, MemberInfo: PropertyInfo property })
+    {
+        Console.WriteLine($"{member.Name} is a missing {property.PropertyType.Name}");
+    }
+}
+```
+
+`MemberInfo` is `null` for an extension and for an item of a collection.
+The JSON of a result doesn't contain it.
+
 ## Descriptors
 
 Descriptors describe exactly how the engine should handle types, parametric methods, and provide additional metadata for the object.

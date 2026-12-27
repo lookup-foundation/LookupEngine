@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Reflection;
 using System.Text.Json.Serialization;
 using LookupEngine.Abstractions.Enums;
 
@@ -36,6 +37,13 @@ public sealed class DecomposedMember
     ///     Flags describing the kind and visibility of this member.
     /// </summary>
     public MemberAttributes MemberAttributes { get; init; }
+
+    /// <summary>
+    ///     Gets or initializes the reflection data of this member: its declared type, its parameters, and its setter.
+    /// </summary>
+    /// <value><see langword="null" /> for an extension, for an item of a collection, and for a member restored from JSON.</value>
+    [JsonIgnore]
+    public MemberInfo? MemberInfo { get; init; }
 
     /// <summary>
     ///     Time elapsed while evaluating this member, in milliseconds.

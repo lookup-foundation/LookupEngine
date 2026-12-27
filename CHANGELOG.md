@@ -5,6 +5,7 @@
 - Added `DescriptorMap`, an immutable set of descriptors. `DescriptorMapBuilder` registers the descriptors by type, and `DescriptorMap.Combine` merges the sets of several packages. For the same type, the later set wins.
 - Added `SystemDescriptors.Default`, the set of the built-in descriptors.
 - The descriptor of an interface configures the members of every type in the hierarchy that implements the interface.
+- Added `DecomposedMember.MemberInfo`, the reflection data of a member. It contains the declared type of a member whose value is `null`.
 
 ## Breaking changes
 
