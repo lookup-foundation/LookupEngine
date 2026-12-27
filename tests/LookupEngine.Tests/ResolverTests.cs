@@ -173,7 +173,6 @@ file sealed class ResolverDescriptor : Descriptor, IDescriptorConfigurator, IDes
     {
         configuration.Member(nameof(ResolvableObject.UnsupportedMultiMethod)).Resolve(_ => Variants.Values<string>(2)
             .Add("Resolved 1")
-            .Add("Resolved 2", "Value description")
-            .Consume());
+            .Add("Resolved 2", "Value description"));
     }
 }

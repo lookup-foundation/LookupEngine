@@ -30,6 +30,7 @@
 - `DecomposeOptions.Descriptors` of the type `DescriptorMap` replaces `DecomposeOptions.TypeResolver`. Register each branch of the `switch` expression with `DescriptorMapBuilder.Add<T>` and combine the set with `SystemDescriptors.Default`.
 - `MemberState` replaces `MemberEvaluationPolicy`. `DecomposedMember.State` replaces `DecomposedMember.EvaluationPolicy`. The states have other numbers in JSON.
 - `DecomposedMember.CanEvaluate` replaces the check `Evaluator is not null`. The property `Evaluator` is deleted.
+- `IVariantsCollection<T>` derives from `IVariant`. Delete the call of `Consume()` and return the collection. The interface `IVariantsCollection` without a type parameter is deleted.
 - The descriptor of an interface or of `object` adds an extension only to the first type in the hierarchy that it matches. The extension also appeared in each derived type.
 - The result contains the `Name` of a descriptor unchanged. The engine replaced a `Name` that starts with the namespace of the described type with the type name. If the type doesn't override `ToString()`, set `Name` to `null` instead of `value.ToString()`.
 

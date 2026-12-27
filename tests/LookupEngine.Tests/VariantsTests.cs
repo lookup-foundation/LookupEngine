@@ -42,8 +42,7 @@ public sealed class VariantsTests
         // Act
         var variants = Variants.Values<string>(2)
             .Add("First")
-            .Add("Second")
-            .Consume();
+            .Add("Second");
 
         // Assert
         using (Assert.Multiple())
@@ -59,8 +58,7 @@ public sealed class VariantsTests
         // Act
         var variants = Variants.Values<string>(2)
             .Add("First", "First description")
-            .Add("Second", "Second description")
-            .Consume();
+            .Add("Second", "Second description");
 
         // Assert
         await Assert.That(variants).IsNotNull();
@@ -82,8 +80,7 @@ public sealed class VariantsTests
         // Act
         var variants = Variants.Values<string>(2)
             .Add(null)
-            .Add("Valid")
-            .Consume();
+            .Add("Valid");
 
         // Assert
         using (Assert.Multiple())
@@ -99,8 +96,7 @@ public sealed class VariantsTests
         // Act
         var variants = Variants.Values<List<int>>(2)
             .Add(new List<int>())
-            .Add(new List<int> { 1 })
-            .Consume();
+            .Add(new List<int> { 1 });
 
         // Assert
         await Assert.That(variants).IsNotNull();
@@ -111,8 +107,7 @@ public sealed class VariantsTests
     {
         // Act
         var variants = Variants.Values<string>(1)
-            .Add("Only")
-            .Consume();
+            .Add("Only");
 
         // Assert
         using (Assert.Multiple())
@@ -128,8 +123,7 @@ public sealed class VariantsTests
     {
         // Act
         var variants = Variants.Values<string>(1)
-            .Add("Only", "Description")
-            .Consume();
+            .Add("Only", "Description");
 
         // Assert
         using (Assert.Multiple())
@@ -145,8 +139,7 @@ public sealed class VariantsTests
         // Act
         var variants = Variants.Values<string>(2)
             .Add("First")
-            .Add("Second")
-            .Consume();
+            .Add("Second");
 
         // Assert
         using (Assert.Multiple())
