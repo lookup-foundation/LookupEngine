@@ -211,7 +211,8 @@ A path consists of steps:
   To read an extension, set `EnableExtensions`, and to read a private member, set `IncludePrivateMembers`.
 - The engine evaluates the selected members regardless of `EvaluationPolicy`, `DeferEvaluation`, and a deferral by a descriptor.
   A disabled member keeps its state.
-- `MaxItems` limits the items that a path can select.
+- An index selects an item at any position, also past `MaxItems`.
+  The search for a key ends after `MaxItems` items.
 
 `MemberPath.Parse` throws a `FormatException` for a text that isn't a path.
 To check the input of a user without an exception, call `MemberPath.TryParse`.
@@ -222,6 +223,7 @@ The other paths return their values:
 | Reason                                                                   | Exception                       |
 |--------------------------------------------------------------------------|---------------------------------|
 | The object doesn't have the member or the item                           | `MissingMemberException`        |
+| The first `MaxItems` items don't contain the key                         | `MissingMemberException`        |
 | The value of the step is `null`, or the member is disabled or unsupported | `InvalidOperationException`     |
 | The member throws an exception                                           | The exception of the member     |
 

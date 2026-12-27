@@ -424,21 +424,89 @@ public sealed class MemberPathDecompositionTests
     {
         // Arrange
         var collection = new EndlessCollection();
-        var limitedCollection = new EndlessCollection();
 
         // Act
         var members = Decompose(collection, ["[2]", "['1']"]);
-        var limitedMembers = Decompose(limitedCollection, ["[4]", "[5]", "['Missing']"], new DecomposeOptions { MaxItems = 5 });
 
         // Assert
         using (Assert.Multiple())
         {
             await Assert.That(members.Select(static member => member.Value.RawValue!)).IsEquivalentTo(new object[] { 2, 1 }, CollectionOrdering.Matching);
             await Assert.That(collection.ReadItems).IsEqualTo(3);
-            await Assert.That(limitedMembers[0].Value.RawValue).IsEqualTo(4);
-            await Assert.That(limitedMembers[1].Value.RawValue).IsTypeOf<MissingMemberException>();
-            await Assert.That(limitedMembers[2].Value.RawValue).IsTypeOf<MissingMemberException>();
-            await Assert.That(limitedCollection.ReadItems).IsEqualTo(5);
+        }
+    }
+
+    [Test]
+    [Timeout(10_000)]
+    [Arguments(50)]
+    [Arguments(0)]
+    public async Task DecomposeMembers_IndexPastMaxItems_SelectsItem(int maxItems, CancellationToken cancellationToken)
+    {
+        // Arrange
+        var collection = new EndlessCollection();
+
+        // Act
+        var members = Decompose(collection, ["[60]"], new DecomposeOptions { MaxItems = maxItems });
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(members[0].Value.RawValue).IsEqualTo(60);
+            await Assert.That(collection.ReadItems).IsEqualTo(61);
+        }
+    }
+
+    [Test]
+    [Timeout(10_000)]
+    [Arguments(50)]
+    [Arguments(0)]
+    public async Task DecomposeMembers_KeyPastMaxItems_EndsSearchAtLimit(int maxItems, CancellationToken cancellationToken)
+    {
+        // Arrange
+        var collection = new EndlessCollection();
+
+        // Act
+        var members = Decompose(collection, ["['60']"], new DecomposeOptions { MaxItems = maxItems });
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(members[0].Value.RawValue).IsTypeOf<MissingMemberException>();
+            await Assert.That(members[0].Value.Name).IsEqualTo($"The first {maxItems} items don't contain the key of the step '[\"60\"]'");
+            await Assert.That(collection.ReadItems).IsEqualTo(maxItems);
+        }
+    }
+
+    [Test]
+    [Timeout(10_000)]
+    public async Task DecomposeMembers_KeyAndIndexPastMaxItems_SelectsOnlyIndex(CancellationToken cancellationToken)
+    {
+        // Arrange
+        var collection = new EndlessCollection();
+
+        // Act
+        var members = Decompose(collection, ["['55']", "[60]", "['49']"], new DecomposeOptions { MaxItems = 50 });
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(members[0].Value.RawValue).IsTypeOf<MissingMemberException>();
+            await Assert.That(members[1].Value.RawValue).IsEqualTo(60);
+            await Assert.That(members[2].Value.RawValue).IsEqualTo(49);
+        }
+    }
+
+    [Test]
+    public async Task DecomposeMembers_KeyInCollectionBelowMaxItems_ReturnsMissingStep()
+    {
+        // Act
+        var members = Decompose(new List<int> { 1, 2, 3 }, ["['4']", "[3]"], new DecomposeOptions { MaxItems = 50 });
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(members[0].Value.Name).IsEqualTo("The step '[\"4\"]' doesn't exist in the type 'List<Int32>'");
+            await Assert.That(members[1].Value.Name).IsEqualTo("The step '[3]' doesn't exist in the type 'List<Int32>'");
         }
     }
 

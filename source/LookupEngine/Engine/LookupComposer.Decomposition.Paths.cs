@@ -255,12 +255,14 @@ public partial class LookupComposer
     private void DecomposeItemSteps(List<MemberPathNode> steps)
     {
         Exception? failure = null;
+        var isLimitReached = false;
         var selectedItems = new List<(MemberPathNode Step, DecomposedMember Item)>(steps.Count);
         if (Input is IEnumerable enumerable)
         {
             try
             {
-                SelectItems(enumerable, steps, selectedItems);
+                var readItems = SelectItems(enumerable, steps, selectedItems);
+                isLimitReached = readItems >= _options.MaxItems;
             }
             catch (Exception exception)
             {
@@ -276,13 +278,18 @@ public partial class LookupComposer
 
         foreach (var step in steps)
         {
-            if (failure is null)
+            if (failure is not null)
             {
-                FailMissingStep(step, MemberDeclaringType);
+                step.Fail(CreateMissingMember(step.Step.ToString(), MemberDeclaringType, failure));
+            }
+            else if (isLimitReached && step.Step.Key is not null)
+            {
+                var exception = new MissingMemberException($"The first {_options.MaxItems} items don't contain the key of the step '{step}'");
+                step.Fail(CreateMissingMember(step.Step.ToString(), MemberDeclaringType, exception));
             }
             else
             {
-                step.Fail(CreateMissingMember(step.Step.ToString(), MemberDeclaringType, failure));
+                FailMissingStep(step, MemberDeclaringType);
             }
         }
     }
@@ -290,14 +297,15 @@ public partial class LookupComposer
     /// <summary>
     ///     Move the steps that select an item from the remaining steps to the selected items
     /// </summary>
-    private void SelectItems(IEnumerable enumerable, List<MemberPathNode> remainingSteps, List<(MemberPathNode Step, DecomposedMember Item)> selectedItems)
+    /// <returns>The number of the read items.</returns>
+    private int SelectItems(IEnumerable enumerable, List<MemberPathNode> remainingSteps, List<(MemberPathNode Step, DecomposedMember Item)> selectedItems)
     {
-        if (_options.MaxItems == 0)
+        var index = 0;
+        if (IsSearchCompleted())
         {
-            return;
+            return index;
         }
 
-        var index = 0;
         foreach (var item in enumerable)
         {
             DecomposedValue? value = null;
@@ -319,7 +327,7 @@ public partial class LookupComposer
             }
 
             index++;
-            if (remainingSteps.Count == 0 || index == _options.MaxItems)
+            if (IsSearchCompleted())
             {
                 break;
             }
@@ -331,6 +339,11 @@ public partial class LookupComposer
                     return step.Index == index;
                 }
 
+                if (index >= _options.MaxItems)
+                {
+                    return false;
+                }
+
                 value ??= CreateRuntimeValue(nameof(IEnumerable), item);
                 if (step.Key == value.Name || step.Key == (item as IVariant)?.Description)
                 {
@@ -340,6 +353,13 @@ public partial class LookupComposer
                 aliases ??= value.Descriptor?.Aliases ?? [];
                 return aliases.Contains(step.Key);
             }
+        }
+
+        return index;
+
+        bool IsSearchCompleted()
+        {
+            return remainingSteps.Count == 0 || (index >= _options.MaxItems && remainingSteps.TrueForAll(static step => step.Step.Key is not null));
         }
     }
 
