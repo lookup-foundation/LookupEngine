@@ -1,4 +1,3 @@
-using LookupEngine.Abstractions;
 using LookupEngine.Abstractions.Configuration;
 using LookupEngine.Abstractions.Decomposition;
 using LookupEngine.Abstractions.Enums;
@@ -42,7 +41,7 @@ public sealed class FailedConditionTests
                 var member = result.Members.Single(member => member.Name == name);
                 await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Disabled);
                 await Assert.That(member.Value.RawValue).IsTypeOf<TimeoutException>();
-                await Assert.That(() => member.Evaluate()).Throws<InvalidOperationException>();
+                await Assert.That(member.Evaluate).Throws<InvalidOperationException>();
             }
 
             await Assert.That(result.Members.Single(static member => member.Name == nameof(Shop.City)).EvaluationPolicy).IsEqualTo(expectedPolicy);
