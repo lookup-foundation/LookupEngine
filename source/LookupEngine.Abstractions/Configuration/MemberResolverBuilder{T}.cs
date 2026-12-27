@@ -52,7 +52,7 @@ public struct MemberResolverBuilder<TContext>
 
     /// <summary>
     ///     Supplies a context-aware handler whose result replaces the reflected value.
-    ///     The engine's <c>MethodEvaluationPolicy</c> still decides whether to evaluate eagerly or defer.
+    ///     The engine's <c>MethodEvaluationPolicy</c> decides whether to evaluate eagerly or defer.
     /// </summary>
     public readonly void Resolve(Func<TContext, IVariant> handler)
     {
@@ -61,7 +61,7 @@ public struct MemberResolverBuilder<TContext>
 
     /// <summary>
     ///     Supplies a context-aware handler whose result replaces the reflected value.
-    ///     The engine's <c>MethodEvaluationPolicy</c> still decides whether to evaluate eagerly or defer.
+    ///     The engine's <c>MethodEvaluationPolicy</c> decides whether to evaluate eagerly or defer.
     /// </summary>
     public readonly void Resolve(Func<TContext, object?> handler)
     {
