@@ -67,8 +67,8 @@ public sealed class KeyValuePairDescriptorTests
         // Arrange
         object[] collections =
         [
-            new SortedDictionary<string, int> { ["one"] = 1 },
-            new SortedList<string, int> { ["one"] = 1 },
+            new SortedDictionary<string, int>(StringComparer.Ordinal) { ["one"] = 1 },
+            new SortedList<string, int>(StringComparer.Ordinal) { ["one"] = 1 },
             new List<KeyValuePair<string, int>> { new("one", 1) }
         ];
 
