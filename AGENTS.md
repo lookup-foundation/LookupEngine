@@ -6,6 +6,7 @@ Interactive object inspectors call the engine on their hot paths.
 ## Non-negotiables
 
 * Never crash during decomposition. Capture a reflection failure as the value of the member. Unwrap `TargetInvocationException` to its inner exception first.
+* Never evaluate a member of a type whose descriptor failed: the descriptor can disable this member. Add the member as `Disabled` with the exception as its value.
 * Isolate every call. Each `LookupComposer.Decompose*` call creates its own composer and stores all working state in it. A shared cache is immutable or a `ConcurrentDictionary`.
 * Don't make a decomposition slower without a reason in the pull request.
 * Declare every type that a custom descriptor needs in `LookupEngine.Abstractions`. This project never references the engine or a UI framework.

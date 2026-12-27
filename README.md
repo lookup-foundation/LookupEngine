@@ -226,12 +226,13 @@ If a path ends before its last step, the result is the step at which it ended.
 The value of this step is an exception.
 The other paths return their values:
 
-| Reason                                                                    | Exception                   |
-|---------------------------------------------------------------------------|-----------------------------|
-| The object doesn't have the member or the item                            | `MissingMemberException`    |
-| The first `MaxItems` items don't contain the key                          | `MissingMemberException`    |
-| The value of the step is `null`, or the member is disabled or unsupported | `InvalidOperationException` |
-| The member throws an exception                                            | The exception of the member |
+| Reason                                                                    | Exception                       |
+|---------------------------------------------------------------------------|---------------------------------|
+| The object doesn't have the member or the item                            | `MissingMemberException`        |
+| The first `MaxItems` items don't contain the key                          | `MissingMemberException`        |
+| The value of the step is `null`, or the member is disabled or unsupported | `InvalidOperationException`     |
+| The member throws an exception                                            | The exception of the member     |
+| The [descriptor of the type fails](#failed-descriptors)                   | The exception of the descriptor |
 
 ## Descriptors
 
@@ -295,6 +296,16 @@ var descriptors = new DescriptorMapBuilder()
 ```
 
 Describing an object is implemented with interfaces.
+
+### Failed descriptors
+
+A descriptor fails if its constructor or its factory throws an exception, for example for an object that its host deleted.
+`ObjectDescriptor` then describes the object.
+`Description` contains the message of the exception.
+
+The engine evaluates no member of the described type, because a failed descriptor can't disable a member.
+Each of these members has the state `Disabled` and the exception as its value.
+The engine evaluates the members of the other types in the hierarchy.
 
 ### Aliases
 

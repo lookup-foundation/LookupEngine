@@ -109,7 +109,14 @@ public class DecomposeOptions
     /// </summary>
     /// <value>Defaults to <see cref="SystemDescriptors.Default" />.</value>
     /// <exception cref="ArgumentNullException">The value is <see langword="null" />.</exception>
-    /// <remarks>If the set describes neither an object nor <see cref="object" />, <see cref="ObjectDescriptor" /> describes the object.</remarks>
+    /// <remarks>
+    ///     <para>If the set describes neither an object nor <see cref="object" />, <see cref="ObjectDescriptor" /> describes the object.</para>
+    ///     <para>
+    ///         If the creation of a descriptor throws an exception, <see cref="ObjectDescriptor" /> describes the object.
+    ///         <see cref="Descriptor.Description" /> contains the message of the exception.
+    ///         The members of the described type are <see cref="MemberEvaluationPolicy.Disabled" /> and have the exception as their value.
+    ///     </para>
+    /// </remarks>
     public DescriptorMap Descriptors
     {
         get;

@@ -53,6 +53,12 @@ public partial class LookupComposer
                 continue;
             }
 
+            if (_declaringDescriptorFailure is not null)
+            {
+                DecomposedMembers.Add(CreateUnconfiguredMember(member, parameters, _declaringDescriptorFailure));
+                continue;
+            }
+
             var allowEvaluation = evaluationOverride switch
             {
                 MemberEvaluationPolicy.Evaluated => true,

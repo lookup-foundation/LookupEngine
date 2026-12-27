@@ -166,6 +166,27 @@ public partial class LookupComposer
         return CreateUnevaluatedMember(memberInfo, returnType, parameters, MemberEvaluationPolicy.Unsupported, null);
     }
 
+    /// <summary>
+    ///     Create the member of a type whose descriptor failed
+    /// </summary>
+    /// <remarks>The failed descriptor can disable the member, so the engine never evaluates it.</remarks>
+    private DecomposedMember CreateUnconfiguredMember(MemberInfo memberInfo, ParameterInfo[] parameters, Exception failure)
+    {
+        var formatTypeName = ReflexionFormater.FormatTypeName(MemberDeclaringType);
+
+        return new DecomposedMember
+        {
+            Depth = _depth,
+            Name = ReflexionFormater.FormatMemberName(memberInfo, parameters),
+            Value = CreateRuntimeValue(memberInfo.Name, failure),
+            DeclaringTypeName = formatTypeName,
+            DeclaringTypeFullName = ReflexionFormater.FormatTypeFullName(MemberDeclaringType, formatTypeName),
+            MemberAttributes = ModifiersFormater.FormatAttributes(memberInfo),
+            MemberInfo = memberInfo,
+            EvaluationPolicy = MemberEvaluationPolicy.Disabled
+        };
+    }
+
     private DecomposedMember CreateUnevaluatedMember(MemberInfo memberInfo, Type returnType, ParameterInfo[] parameters, MemberEvaluationPolicy policy, Action<DecomposedMember>? evaluator)
     {
         var formatTypeName = ReflexionFormater.FormatTypeName(MemberDeclaringType);

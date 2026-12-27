@@ -16,6 +16,7 @@
 
 - The result of a collection whose enumeration fails contains its members, the items before the failure, and then the exception. `Decompose` and `DecomposeMembers` threw this exception.
 - If `ToString()` of an object or `Message` of an exception throws, the result contains the object under its type name. `Decompose` and `DecomposeMembers` threw this exception.
+- If the creation of a descriptor throws, `ObjectDescriptor` describes the object. `Description` contains the message of the exception. The members of the described type are `Disabled` and have the exception as their value. `Decompose` and `DecomposeMembers` threw this exception.
 
 ## Breaking changes
 
