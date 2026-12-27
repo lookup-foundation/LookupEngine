@@ -20,8 +20,8 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 // ```
 //
 // BenchmarkDotNet v0.15.8, Linux CachyOS
-// AMD Ryzen 9 9950X3D 5.24GHz, 1 CPU, 32 logical and 16 physical cores
-// .NET SDK 10.0.115
+// AMD Ryzen 9 9950X3D 4.30GHz, 1 CPU, 32 logical and 16 physical cores
+// .NET SDK 11.0.101
 //   [Host]     : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
 //   DefaultJob : .NET 10.0.15 (10.0.15, 10.0.1526.53008), X64 RyuJIT x86-64-v4
 //
@@ -29,41 +29,41 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 //
 // | Method | Types | Lookup         |      Mean |     Error |    StdDev | Ratio | RatioSD |   Gen0 | Allocated | Alloc Ratio |
 // |--------|-------|----------------|----------:|----------:|----------:|------:|--------:|-------:|----------:|------------:|
-// | Map    | 10    | FirstType      |  7.038 ns | 0.0438 ns | 0.0365 ns |  1.00 |    0.01 | 0.0008 |      40 B |        1.00 |
-// | Switch | 10    | FirstType      |  5.700 ns | 0.0989 ns | 0.0877 ns |  0.81 |    0.01 | 0.0008 |      40 B |        1.00 |
+// | Map    | 10    | FirstType      |  7.807 ns | 0.0424 ns | 0.0397 ns |  1.00 |    0.01 | 0.0008 |      40 B |        1.00 |
+// | Switch | 10    | FirstType      |  5.726 ns | 0.0815 ns | 0.0763 ns |  0.73 |    0.01 | 0.0008 |      40 B |        1.00 |
 // |        |       |                |           |           |           |       |         |        |           |             |
-// | Map    | 10    | LastType       |  7.076 ns | 0.1091 ns | 0.1299 ns |  1.00 |    0.02 | 0.0008 |      40 B |        1.00 |
-// | Switch | 10    | LastType       |  6.882 ns | 0.1703 ns | 0.2600 ns |  0.97 |    0.04 | 0.0008 |      40 B |        1.00 |
+// | Map    | 10    | LastType       |  8.136 ns | 0.0429 ns | 0.0381 ns |  1.00 |    0.01 | 0.0008 |      40 B |        1.00 |
+// | Switch | 10    | LastType       |  6.728 ns | 0.1308 ns | 0.1223 ns |  0.83 |    0.02 | 0.0008 |      40 B |        1.00 |
 // |        |       |                |           |           |           |       |         |        |           |             |
-// | Map    | 10    | DerivedType    |  7.079 ns | 0.1350 ns | 0.1555 ns |  1.00 |    0.03 | 0.0008 |      40 B |        1.00 |
-// | Switch | 10    | DerivedType    |  6.754 ns | 0.1686 ns | 0.2071 ns |  0.95 |    0.03 | 0.0008 |      40 B |        1.00 |
+// | Map    | 10    | DerivedType    |  7.937 ns | 0.1089 ns | 0.0850 ns |  1.00 |    0.01 | 0.0008 |      40 B |        1.00 |
+// | Switch | 10    | DerivedType    |  6.594 ns | 0.1663 ns | 0.1708 ns |  0.83 |    0.02 | 0.0008 |      40 B |        1.00 |
 // |        |       |                |           |           |           |       |         |        |           |             |
-// | Map    | 10    | Collection     |  7.349 ns | 0.1712 ns | 0.3298 ns |  1.00 |    0.06 | 0.0008 |      40 B |        1.00 |
-// | Switch | 10    | Collection     |  5.398 ns | 0.0346 ns | 0.0324 ns |  0.74 |    0.03 | 0.0008 |      40 B |        1.00 |
+// | Map    | 10    | Collection     |  7.912 ns | 0.0350 ns | 0.0310 ns |  1.00 |    0.01 | 0.0008 |      40 B |        1.00 |
+// | Switch | 10    | Collection     |  5.271 ns | 0.0433 ns | 0.0338 ns |  0.67 |    0.00 | 0.0008 |      40 B |        1.00 |
 // |        |       |                |           |           |           |       |         |        |           |             |
-// | Map    | 10    | Miss           |  6.338 ns | 0.1276 ns | 0.1365 ns |  1.00 |    0.03 | 0.0008 |      40 B |        1.00 |
-// | Switch | 10    | Miss           |  6.507 ns | 0.1408 ns | 0.2352 ns |  1.03 |    0.04 | 0.0008 |      40 B |        1.00 |
+// | Map    | 10    | Miss           |  6.939 ns | 0.0409 ns | 0.0341 ns |  1.00 |    0.01 | 0.0008 |      40 B |        1.00 |
+// | Switch | 10    | Miss           |  6.440 ns | 0.1579 ns | 0.1400 ns |  0.93 |    0.02 | 0.0008 |      40 B |        1.00 |
 // |        |       |                |           |           |           |       |         |        |           |             |
-// | Map    | 10    | HierarchyLevel |  5.316 ns | 0.0842 ns | 0.0746 ns |  1.00 |    0.02 | 0.0008 |      40 B |        1.00 |
-// | Switch | 10    | HierarchyLevel |  6.744 ns | 0.1493 ns | 0.1833 ns |  1.27 |    0.04 | 0.0008 |      40 B |        1.00 |
+// | Map    | 10    | HierarchyLevel |  6.597 ns | 0.1174 ns | 0.1721 ns |  1.00 |    0.04 | 0.0008 |      40 B |        1.00 |
+// | Switch | 10    | HierarchyLevel |  6.569 ns | 0.0649 ns | 0.0575 ns |  1.00 |    0.03 | 0.0008 |      40 B |        1.00 |
 // |        |       |                |           |           |           |       |         |        |           |             |
-// | Map    | 120   | FirstType      |  7.066 ns | 0.1387 ns | 0.1158 ns |  1.00 |    0.02 | 0.0008 |      40 B |        1.00 |
-// | Switch | 120   | FirstType      |  5.567 ns | 0.1200 ns | 0.1122 ns |  0.79 |    0.02 | 0.0008 |      40 B |        1.00 |
+// | Map    | 120   | FirstType      |  7.987 ns | 0.1931 ns | 0.2643 ns |  1.00 |    0.04 | 0.0008 |      40 B |        1.00 |
+// | Switch | 120   | FirstType      |  6.595 ns | 0.1675 ns | 0.4412 ns |  0.83 |    0.06 | 0.0008 |      40 B |        1.00 |
 // |        |       |                |           |           |           |       |         |        |           |             |
-// | Map    | 120   | LastType       |  7.014 ns | 0.0816 ns | 0.0723 ns |  1.00 |    0.01 | 0.0008 |      40 B |        1.00 |
-// | Switch | 120   | LastType       | 39.682 ns | 0.1726 ns | 0.1441 ns |  5.66 |    0.06 | 0.0008 |      40 B |        1.00 |
+// | Map    | 120   | LastType       |  7.995 ns | 0.1631 ns | 0.1526 ns |  1.00 |    0.03 | 0.0008 |      40 B |        1.00 |
+// | Switch | 120   | LastType       | 39.254 ns | 0.6857 ns | 0.6414 ns |  4.91 |    0.12 | 0.0008 |      40 B |        1.00 |
 // |        |       |                |           |           |           |       |         |        |           |             |
-// | Map    | 120   | DerivedType    |  7.036 ns | 0.0310 ns | 0.0259 ns |  1.00 |    0.01 | 0.0008 |      40 B |        1.00 |
-// | Switch | 120   | DerivedType    |  6.482 ns | 0.0635 ns | 0.0594 ns |  0.92 |    0.01 | 0.0008 |      40 B |        1.00 |
+// | Map    | 120   | DerivedType    |  7.946 ns | 0.1611 ns | 0.1345 ns |  1.00 |    0.02 | 0.0008 |      40 B |        1.00 |
+// | Switch | 120   | DerivedType    |  6.612 ns | 0.1569 ns | 0.1225 ns |  0.83 |    0.02 | 0.0008 |      40 B |        1.00 |
 // |        |       |                |           |           |           |       |         |        |           |             |
-// | Map    | 120   | Collection     |  6.963 ns | 0.0525 ns | 0.0491 ns |  1.00 |    0.01 | 0.0008 |      40 B |        1.00 |
-// | Switch | 120   | Collection     |  5.293 ns | 0.0811 ns | 0.0759 ns |  0.76 |    0.01 | 0.0008 |      40 B |        1.00 |
+// | Map    | 120   | Collection     |  7.959 ns | 0.0554 ns | 0.0519 ns |  1.00 |    0.01 | 0.0008 |      40 B |        1.00 |
+// | Switch | 120   | Collection     |  5.314 ns | 0.0977 ns | 0.0914 ns |  0.67 |    0.01 | 0.0008 |      40 B |        1.00 |
 // |        |       |                |           |           |           |       |         |        |           |             |
-// | Map    | 120   | Miss           |  6.237 ns | 0.0593 ns | 0.0554 ns |  1.00 |    0.01 | 0.0008 |      40 B |        1.00 |
-// | Switch | 120   | Miss           | 39.273 ns | 0.1352 ns | 0.1199 ns |  6.30 |    0.06 | 0.0008 |      40 B |        1.00 |
+// | Map    | 120   | Miss           |  6.914 ns | 0.0353 ns | 0.0330 ns |  1.00 |    0.01 | 0.0008 |      40 B |        1.00 |
+// | Switch | 120   | Miss           | 38.227 ns | 0.0643 ns | 0.0570 ns |  5.53 |    0.03 | 0.0008 |      40 B |        1.00 |
 // |        |       |                |           |           |           |       |         |        |           |             |
-// | Map    | 120   | HierarchyLevel |  5.326 ns | 0.0395 ns | 0.0369 ns |  1.00 |    0.01 | 0.0008 |      40 B |        1.00 |
-// | Switch | 120   | HierarchyLevel | 39.490 ns | 0.2113 ns | 0.1976 ns |  7.41 |    0.06 | 0.0008 |      40 B |        1.00 |
+// | Map    | 120   | HierarchyLevel |  6.390 ns | 0.1173 ns | 0.1040 ns |  1.00 |    0.02 | 0.0008 |      40 B |        1.00 |
+// | Switch | 120   | HierarchyLevel | 38.868 ns | 0.2091 ns | 0.1853 ns |  6.08 |    0.10 | 0.0008 |      40 B |        1.00 |
 
 /// <summary>
 ///     Compares a repeated lookup in a <see cref="DescriptorMap" /> with an equivalent <c>switch</c> expression.
