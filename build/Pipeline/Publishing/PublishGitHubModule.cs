@@ -25,14 +25,13 @@ public sealed class PublishGitHubModule : Module
         var repository = await context.Tools.Git.Information.GetRequiredInfoAsync(cancellationToken);
         var repositoryInfo = context.Tools.GitHub.RepositoryInfo;
 
-        await context.Tools.GitHub.Client.Repository.Release.Create(repositoryInfo.Owner, repositoryInfo.RepositoryName,
-            new NewRelease(versioning.Version)
-            {
-                Name = versioning.Version,
-                Body = changelog,
-                Prerelease = versioning.IsPrerelease,
-                TargetCommitish = repository.LastCommitSha,
-                GenerateReleaseNotes = changelog.Length == 0
-            });
+        await context.Tools.GitHub.Client.Repository.Release.Create(repositoryInfo.Owner, repositoryInfo.RepositoryName, new NewRelease(versioning.Version)
+        {
+            Name = versioning.Version,
+            Body = changelog,
+            Prerelease = versioning.IsPrerelease,
+            TargetCommitish = repository.LastCommitSha,
+            GenerateReleaseNotes = changelog.Length == 0
+        });
     }
 }

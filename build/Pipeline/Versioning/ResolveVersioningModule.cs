@@ -12,8 +12,7 @@ namespace Build.Pipeline.Versioning;
 public sealed class ResolveVersioningModule : Module<ResolveVersioningResult>
 {
     /// <inheritdoc />
-    protected override async Task<ResolveVersioningResult> ExecuteAsync(IModuleContext context,
-        CancellationToken cancellationToken)
+    protected override async Task<ResolveVersioningResult> ExecuteAsync(IModuleContext context, CancellationToken cancellationToken)
     {
         var versioning = await CreateFromGitVersioningAsync(context, cancellationToken);
 
@@ -21,8 +20,7 @@ public sealed class ResolveVersioningModule : Module<ResolveVersioningResult>
         return versioning;
     }
 
-    private static async Task<ResolveVersioningResult> CreateFromGitVersioningAsync(IModuleContext context,
-        CancellationToken cancellationToken)
+    private static async Task<ResolveVersioningResult> CreateFromGitVersioningAsync(IModuleContext context, CancellationToken cancellationToken)
     {
         using var gitVersion = await RunGitVersionAsync(context, cancellationToken);
         var variables = gitVersion.RootElement;
@@ -35,8 +33,7 @@ public sealed class ResolveVersioningModule : Module<ResolveVersioningResult>
         };
     }
 
-    private static async Task<JsonDocument> RunGitVersionAsync(IModuleContext context,
-        CancellationToken cancellationToken)
+    private static async Task<JsonDocument> RunGitVersionAsync(IModuleContext context, CancellationToken cancellationToken)
     {
         var repository = await context.Tools.Git.Information.GetRequiredInfoAsync(cancellationToken);
         var executionOptions = new CommandExecutionOptions
@@ -44,8 +41,7 @@ public sealed class ResolveVersioningModule : Module<ResolveVersioningResult>
             WorkingDirectory = repository.Root.Path
         };
 
-        await context.Tools.DotNet.Tool.RestoreAsync(new DotNetToolRestoreOptions(), executionOptions,
-            cancellationToken);
+        await context.Tools.DotNet.Tool.RestoreAsync(new DotNetToolRestoreOptions(), executionOptions, cancellationToken);
 
         var gitVersionResult = await context.Tools.DotNet.Tool.RunAsync(new DotNetToolRunOptions("dotnet-gitversion")
         {

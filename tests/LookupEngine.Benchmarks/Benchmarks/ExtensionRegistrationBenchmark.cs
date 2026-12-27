@@ -594,10 +594,7 @@ public sealed class StructCachedDelegateManager
 ///     Struct builder returned by <see cref="StructCachedDelegateManager" />.
 /// </summary>
 [PublicAPI]
-public struct CachedDelegateBuilder(
-    string name,
-    Action<string, MemberAttributes, Func<Variant>> registerCallback,
-    Action<string, MemberAttributes, MemberEvaluationPolicy> registerResultCallback)
+public struct CachedDelegateBuilder(string name, Action<string, MemberAttributes, Func<Variant>> registerCallback, Action<string, MemberAttributes, MemberEvaluationPolicy> registerResultCallback)
 {
     private MemberAttributes _attributes = MemberAttributes.Extension;
 
