@@ -2,7 +2,6 @@
 
     <PropertyGroup>
         <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
-        <!-- Only Windows runs .NET Framework applications -->
         <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('Windows'))">net48;$(TargetFrameworks)</TargetFrameworks>
         <EnableTUnitPolyfills>false</EnableTUnitPolyfills>
         <NoWarn>$(NoWarn);CS0649;CS0067</NoWarn>

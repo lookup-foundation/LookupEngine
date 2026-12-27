@@ -3,7 +3,6 @@ using System.Collections.Concurrent;
 #if NET
 using System.Collections.Frozen;
 #endif
-using System.Runtime.CompilerServices;
 
 namespace LookupEngine.Abstractions.Decomposition;
 
@@ -25,11 +24,6 @@ namespace LookupEngine.Abstractions.Decomposition;
 [PublicAPI]
 public sealed class DescriptorMap
 {
-    /// <summary>
-    ///     The number of slots for the recent matches, a power of two.
-    /// </summary>
-    private const int RecentMatchCount = 256;
-
 #if NET
     private readonly FrozenDictionary<Type, DescriptorFactory> _factories;
 #else
@@ -50,12 +44,6 @@ public sealed class DescriptorMap
     ///     The descriptor factories of the types that the callers have looked up.
     /// </summary>
     private readonly ConcurrentDictionary<Type, TypeMatch> _matches = new();
-
-    /// <summary>
-    ///     The recent matches by the hash code of the type.
-    /// </summary>
-    /// <remarks>A slot answers a repeated lookup faster than the dictionary. Two types with the same slot replace each other.</remarks>
-    private readonly TypeMatch?[] _recentMatches = new TypeMatch?[RecentMatchCount];
 
     internal DescriptorMap(Dictionary<Type, DescriptorFactory> factories)
     {
@@ -152,37 +140,29 @@ public sealed class DescriptorMap
 
     private TypeMatch GetMatch(Type type)
     {
-        var slot = RuntimeHelpers.GetHashCode(type) & (RecentMatchCount - 1);
-        var recentMatch = _recentMatches[slot];
-        if (recentMatch is not null && recentMatch.Type == type)
+        if (_matches.TryGetValue(type, out var match))
         {
-            return recentMatch;
+            return match;
         }
 
-        if (!_matches.TryGetValue(type, out var match))
-        {
-            match = FindMatch(type);
+        match = FindMatch(type);
 
 #if NET
-            // A reference to the type in the cache prevents the unload of its assembly.
-            if (type.IsCollectible)
-            {
-                return match;
-            }
+        // A reference to the type in the cache prevents the unload of its assembly.
+        if (type.IsCollectible)
+        {
+            return match;
+        }
 #endif
 
-            match = _matches.GetOrAdd(type, match);
-        }
-
-        _recentMatches[slot] = match;
-        return match;
+        return _matches.GetOrAdd(type, match);
     }
 
     private TypeMatch FindMatch(Type type)
     {
         if (_factories.TryGetValue(type, out var ownFactory))
         {
-            return new TypeMatch(type, valueFactory: ownFactory, declaredTypeFactory: ownFactory);
+            return new TypeMatch(valueFactory: ownFactory, declaredTypeFactory: ownFactory);
         }
 
         var isCollection = IsCollection(type);
@@ -191,7 +171,7 @@ public sealed class DescriptorMap
         var valueFactory = isCollection ? FindBaseType(type, collectionsOnly: true) ?? collectionFactory : null;
         valueFactory ??= FindBaseType(type, collectionsOnly: false) ?? interfaceFactory ?? _rootFactory;
 
-        return new TypeMatch(type, valueFactory, declaredTypeFactory: interfaceFactory ?? _rootFactory);
+        return new TypeMatch(valueFactory, declaredTypeFactory: interfaceFactory ?? _rootFactory);
     }
 
     private DescriptorFactory? FindBaseType(Type type, bool collectionsOnly)
@@ -249,12 +229,10 @@ public sealed class DescriptorMap
     /// <summary>
     ///     Represents the descriptor factories of a type.
     /// </summary>
-    /// <param name="type">The type that a caller looked up.</param>
     /// <param name="valueFactory">The factory for an object of the type.</param>
     /// <param name="declaredTypeFactory">The factory for the members that the type declares.</param>
-    private sealed class TypeMatch(Type type, DescriptorFactory? valueFactory, DescriptorFactory? declaredTypeFactory)
+    private sealed class TypeMatch(DescriptorFactory? valueFactory, DescriptorFactory? declaredTypeFactory)
     {
-        public Type Type { get; } = type;
         public DescriptorFactory? ValueFactory { get; } = valueFactory;
         public DescriptorFactory? DeclaredTypeFactory { get; } = declaredTypeFactory;
     }
