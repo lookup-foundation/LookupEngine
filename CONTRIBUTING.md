@@ -124,21 +124,29 @@ After a run, replace the comment with the new report from `BenchmarkDotNet.Artif
 
 ## Releases
 
-GitVersion computes the version from the Git history, the tags, and [GitVersion.yml](GitVersion.yml):
+GitVersion computes the version from the Git history and the tags:
 
-| Commit                                             | Version                                   |
-|----------------------------------------------------|-------------------------------------------|
-| On `main`, `next-version` is above the last tag    | The value of `next-version`.              |
-| On `main`, `next-version` isn't above the last tag | The next patch after the last tag.        |
-| On another branch                                  | A prerelease with the name of the branch. |
+| Commit                           | Version                                    |
+|----------------------------------|--------------------------------------------|
+| On `main`, after the tag `2.0.6` | `2.0.7`, the next patch after the last tag |
+| On `main`, with the tag `3.0.0`  | `3.0.0`                                    |
+| On another branch                | A prerelease with the name of the branch   |
 
-### Preparing the release
+### Updating the changelog
 
-1. To release the next patch, don't change `next-version`.
-   To release another version, set `next-version` in [GitVersion.yml](GitVersion.yml) to it.
-2. Add a section with the version of the release to [CHANGELOG.md](CHANGELOG.md).
-   The section becomes the notes of the GitHub release.
-3. Merge both changes into `main`.
+Add a section with the version of the release to [CHANGELOG.md](CHANGELOG.md) and merge it into `main`.
+The section becomes the notes of the GitHub release.
+
+### Setting the version
+
+Skip this step to release the next patch.
+To release another version, tag the commit on `main` and push the tag:
+
+```shell
+git fetch origin
+git tag 3.0.0 origin/main
+git push origin 3.0.0
+```
 
 ### Publishing the release
 
@@ -146,7 +154,8 @@ GitVersion computes the version from the Git history, the tags, and [GitVersion.
 2. Select the **Publish release** workflow.
 3. Select **Run workflow** on `main`.
 
-The workflow runs the tests, pushes the packages to the NuGet feed of the organization, creates the GitHub release, and tags the commit with the version.
+The workflow runs the tests, pushes the packages to the NuGet feed of the organization, and creates the GitHub release.
+If the commit has no tag, the release creates the tag of the version.
 If a test fails or GitHub already has the release of the version, the workflow pushes nothing.
 
 ### Finishing a failed release
@@ -157,11 +166,11 @@ Don't start another run: the feed already contains packages of this version from
 
 ## Troubleshooting
 
-| Symptom                                                  | Fix                                                                                     |
-|----------------------------------------------------------|-----------------------------------------------------------------------------------------|
-| `A compatible .NET SDK was not found`                    | Install the SDK version that [global.json](global.json) selects.                        |
-| The tests fail with `You must install or update .NET`    | Install the [.NET runtimes](#prerequisites) that the tests target.                      |
-| The version of the packages is below the last release.   | Fetch the tags: `git fetch --tags`.                                                     |
-| The version of the packages contains `no-branch`.        | Check out a branch: GitVersion can't compute the version of a detached checkout.        |
-| Rider marks symbols as unresolved after `pack`.          | Run `dotnet restore` and reload the project in Rider: `pack` deletes the `obj` folders. |
-| The release fails with `GitHub already has its release`. | [Set another version](#preparing-the-release) and merge it into `main`.                 |
+| Symptom                                                  | Fix                                                                                        |
+|----------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| `A compatible .NET SDK was not found`                    | Install the SDK version that [global.json](global.json) selects.                           |
+| The tests fail with `You must install or update .NET`    | Install the [.NET runtimes](#prerequisites) that the tests target.                         |
+| The version of the packages is below the last release.   | Fetch the tags: `git fetch --tags`.                                                        |
+| The version of the packages contains `no-branch`.        | Check out a branch: GitVersion can't compute the version of a detached checkout.           |
+| Rider marks symbols as unresolved after `pack`.          | Run `dotnet restore` and reload the project in Rider: `pack` deletes the `obj` folders.    |
+| The release fails with `GitHub already has its release`. | Merge a change into `main` or [tag the commit](#setting-the-version) with another version. |
