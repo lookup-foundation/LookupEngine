@@ -59,6 +59,9 @@ public class MemberPathBenchmark
     private readonly MemberPath[] _indexPaths = [MemberPath.Parse("[50].Major")];
     private readonly MemberPath[] _keyPaths = [MemberPath.Parse("['50.0'].Major")];
 
+    private readonly Dictionary<int, Version> _entries = Enumerable.Range(0, 100).ToDictionary(static index => index, static index => new Version(index, 0));
+    private readonly MemberPath[] _entryPaths = [MemberPath.Parse("['50'].Value")];
+
     [Benchmark(Baseline = true)]
     public object MembersOfEachObject()
     {
@@ -92,6 +95,12 @@ public class MemberPathBenchmark
     public List<DecomposedMember> ItemByKey()
     {
         return LookupComposer.DecomposeMembers(_versions, _keyPaths, Options);
+    }
+
+    [Benchmark]
+    public List<DecomposedMember> EntryByKey()
+    {
+        return LookupComposer.DecomposeMembers(_entries, _entryPaths, Options);
     }
 
     [Benchmark]
