@@ -146,7 +146,7 @@ public partial class LookupComposer
     [Pure]
     private Descriptor DescribeMembers(object? value, Type type)
     {
-        // An ObjectDescriptor of the value would call ToString(), which reads the members of a record.
+        // An ObjectDescriptor of the value calls ToString(). The ToString() of a record reads its members.
         return _options.Descriptors.GetDescriptor(value, type) ?? UndescribedMembers;
     }
 
