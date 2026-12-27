@@ -12,6 +12,29 @@ A high-performance .NET library for runtime object analysis that provides deep i
 - Deferred method evaluation with namespace and return type policies, per-member descriptor overrides, and on-demand force evaluation.
 - Safe execution model with configurable error handling and member access control.
 
+## Installation
+
+GitHub Packages stores the packages and requires a token to read them.
+
+1. Create a [personal access token](https://github.com/settings/tokens/new?scopes=read:packages) with the `read:packages` scope.
+2. Add the package feed with your GitHub user name and the token:
+
+   ```shell
+   dotnet nuget add source https://nuget.pkg.github.com/lookup-foundation/index.json --name lookup-foundation --username <user name> --password <token>
+   ```
+
+   On Linux and macOS, add the `--store-password-in-clear-text` option.
+   NuGet can encrypt the token only on Windows.
+
+3. Add the engine to your project:
+
+   ```shell
+   dotnet add package LookupEngine
+   ```
+
+A project that only declares descriptors needs only the `LookupEngine.Abstractions` package.
+Both packages support .NET Framework 4.8, .NET 8, and .NET 10.
+
 ## How to use
 
 Basic Example:

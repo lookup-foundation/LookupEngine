@@ -2,7 +2,26 @@
 
     <PropertyGroup>
         <TargetFrameworks>net48;net8.0;net10.0</TargetFrameworks>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
     </PropertyGroup>
+
+    <PropertyGroup>
+        <IsPackable>true</IsPackable>
+        <Description>Reads the members of any .NET object through reflection and measures the time and the memory that each member takes.</Description>
+        <PackageTags>lookup-foundation;reflection;inspection;decomposition;diagnostics</PackageTags>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <EnablePackageValidation>true</EnablePackageValidation>
+    </PropertyGroup>
+
+    <!-- GitHub Packages accepts only the symbols that the assembly embeds -->
+    <PropertyGroup>
+        <DebugType>embedded</DebugType>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="..\..\README.md" Pack="true" PackagePath="" Visible="false"/>
+        <None Include="..\..\LICENSE.md" Pack="true" PackagePath="" Visible="false"/>
+    </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\LookupEngine.Abstractions\LookupEngine.Abstractions.csproj"/>

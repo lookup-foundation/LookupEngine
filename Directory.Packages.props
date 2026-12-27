@@ -11,10 +11,10 @@
     <ItemGroup>
         <!-- Build automation -->
         <PackageVersion Include="Sourcy.DotNet" Version="1.1.1"/>
-        <PackageVersion Include="ModularPipelines" Version="3.2.8"/>
-        <PackageVersion Include="ModularPipelines.Git" Version="3.2.8"/>
-        <PackageVersion Include="ModularPipelines.GitHub" Version="3.2.8"/>
-        <PackageVersion Include="ModularPipelines.DotNet" Version="3.2.8"/>
+        <PackageVersion Include="ModularPipelines" Version="4.2.1"/>
+        <PackageVersion Include="ModularPipelines.Git" Version="4.2.1"/>
+        <PackageVersion Include="ModularPipelines.GitHub" Version="4.2.1"/>
+        <PackageVersion Include="ModularPipelines.DotNet" Version="4.2.1"/>
 
         <!-- Testing -->
         <PackageVersion Include="TUnit" Version="1.73.19"/>
@@ -22,7 +22,7 @@
         <PackageVersion Include="BenchmarkDotNet" Version="0.15.8"/>
 
         <!-- System dependencies -->
-        <PackageVersion Include="System.Text.Json" Version="10.0.12"/>
+        <PackageVersion Include="System.Text.Json" Version="10.0.16"/>
     </ItemGroup>
 
     <!-- Development dependencies -->

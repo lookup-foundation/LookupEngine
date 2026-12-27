@@ -21,6 +21,10 @@ namespace LookupEngine.Descriptors;
 /// </summary>
 public sealed class ExceptionDescriptor : Descriptor
 {
+    /// <summary>
+    ///     Initializes a new instance of the <see cref="ExceptionDescriptor" /> class.
+    /// </summary>
+    /// <param name="exception">The exception to describe.</param>
     public ExceptionDescriptor(Exception exception)
     {
         if (exception.InnerException is null)
