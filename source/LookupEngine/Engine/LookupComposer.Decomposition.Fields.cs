@@ -12,8 +12,8 @@
 // THERE IS NO GUARANTEE THAT THE OPERATION OF THE PROGRAM WILL BE
 // UNINTERRUPTED OR ERROR FREE.
 
-using System.Reflection;
 using LookupEngine.Abstractions.Enums;
+using LookupEngine.Reflection;
 
 // ReSharper disable once CheckNamespace
 namespace LookupEngine;
@@ -23,35 +23,29 @@ public partial class LookupComposer
     /// <summary>
     ///     Add fields to the decomposition
     /// </summary>
-    private void DecomposeFields(BindingFlags bindingFlags)
+    private void DecomposeFields(DeclaredMembers declaredMembers)
     {
         if (!_options.IncludeFields)
         {
             return;
         }
 
-        var members = MemberDeclaringType.GetFields(bindingFlags);
-        foreach (var member in members)
+        foreach (var member in declaredMembers.Fields)
         {
-            if (member.IsSpecialName)
-            {
-                continue;
-            }
-
             if (_declaringDescriptorFailure is not null)
             {
-                DecomposedMembers.Add(CreateUnconfiguredMember(member, [], _declaringDescriptorFailure));
+                DecomposedMembers.Add(CreateUnconfiguredMember(member, _declaringDescriptorFailure));
                 continue;
             }
 
             if (_options.DeferEvaluation)
             {
-                DecomposedMembers.Add(CreateDeferredMember(member, member.FieldType, [], handler: null, MemberState.Pending));
+                DecomposedMembers.Add(CreateDeferredMember(member, handler: null, MemberState.Pending));
                 continue;
             }
 
             var state = Evaluate(member, handler: null, out var value);
-            DecomposedMembers.Add(CreateEvaluatedMember(value, state, member, [], handler: null));
+            DecomposedMembers.Add(CreateEvaluatedMember(value, state, member, handler: null));
         }
     }
 }

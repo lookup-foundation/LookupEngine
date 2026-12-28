@@ -18,6 +18,7 @@ using System.Reflection;
 using LookupEngine.Abstractions;
 using LookupEngine.Abstractions.Configuration;
 using LookupEngine.Abstractions.Enums;
+using LookupEngine.Reflection;
 
 // ReSharper disable once CheckNamespace
 namespace LookupEngine;
@@ -53,7 +54,7 @@ public partial class LookupComposer : IMemberConfigurator
     /// </summary>
     private void ConfigureDeclaringType(object? value)
     {
-        MemberDeclaringDescriptor = DescribeMembers(value, MemberDeclaringType, out _declaringDescriptorFailure);
+        MemberDeclaringDescriptor = DescribeMembers(value, MemberDeclaringType.Type, out _declaringDescriptorFailure);
 
         try
         {
@@ -163,13 +164,13 @@ public partial class LookupComposer : IMemberConfigurator
     ///     Find the member configuration matching the member name and runtime parameters
     /// </summary>
     /// <remarks>If a <see cref="MemberResolverBuilder.When" /> condition throws, the search ends with this exception as the <paramref name="failure" />.</remarks>
-    private void FindConfiguration(string name, ParameterInfo[] parameters, out Func<object?>? handler, out MemberState? configuredState, out Exception? failure)
+    private void FindConfiguration(MemberMetadata member, out Func<object?>? handler, out MemberState? configuredState, out Exception? failure)
     {
         handler = null;
         configuredState = null;
         failure = null;
 
-        if (!_memberRegistrations.TryGetValue(name, out var registrations))
+        if (!_memberRegistrations.TryGetValue(member.MemberInfo.Name, out var registrations))
         {
             return;
         }
@@ -178,7 +179,7 @@ public partial class LookupComposer : IMemberConfigurator
         {
             try
             {
-                if (registration.Predicate is not null && !registration.Predicate.Invoke(parameters))
+                if (registration.Predicate is not null && !registration.Predicate.Invoke([.. member.Parameters]))
                 {
                     continue;
                 }

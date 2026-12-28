@@ -12,8 +12,8 @@
 // THERE IS NO GUARANTEE THAT THE OPERATION OF THE PROGRAM WILL BE
 // UNINTERRUPTED OR ERROR FREE.
 
-using System.Reflection;
 using LookupEngine.Abstractions.Enums;
+using LookupEngine.Reflection;
 
 // ReSharper disable once CheckNamespace
 namespace LookupEngine;
@@ -24,76 +24,55 @@ public partial class LookupComposer
     /// <summary>
     ///     Add properties to the decomposition
     /// </summary>
-    private void DecomposeProperties(BindingFlags bindingFlags)
+    private void DecomposeProperties(DeclaredMembers declaredMembers)
     {
-        var members = MemberDeclaringType.GetProperties(bindingFlags);
-        foreach (var member in members)
+        foreach (var member in declaredMembers.Properties)
         {
-            if (member.IsSpecialName)
-            {
-                continue;
-            }
-
-            var parameters = member.CanRead ? member.GetMethod!.GetParameters() : [];
-            FindConfiguration(member.Name, parameters, out var handler, out var configuredState, out var conditionFailure);
+            FindConfiguration(member, out var handler, out var configuredState, out var conditionFailure);
 
             if (conditionFailure is not null)
             {
-                DecomposedMembers.Add(CreateUnconfiguredMember(member, parameters, conditionFailure));
+                DecomposedMembers.Add(CreateUnconfiguredMember(member, conditionFailure));
                 continue;
             }
 
             if (configuredState == MemberState.Disabled)
             {
-                DecomposedMembers.Add(CreateDisabledMember(member, member.PropertyType, parameters));
+                DecomposedMembers.Add(CreateDisabledMember(member));
                 continue;
             }
 
-            if (handler is null)
+            if (handler is null && !member.IsReadable)
             {
-                if (!member.CanRead)
+                if (!_options.IncludeUnsupported)
                 {
-                    if (!_options.IncludeUnsupported)
-                    {
-                        continue;
-                    }
-
-                    DecomposedMembers.Add(CreateUnsupportedMember(member, member.PropertyType, parameters));
                     continue;
                 }
 
-                if (parameters.Length > 0)
-                {
-                    if (!_options.IncludeUnsupported)
-                    {
-                        continue;
-                    }
-
-                    DecomposedMembers.Add(CreateUnsupportedMember(member, member.PropertyType, parameters));
-                    continue;
-                }
+                DecomposedMembers.Add(CreateUnsupportedMember(member));
+                continue;
             }
 
             if (_declaringDescriptorFailure is not null)
             {
-                DecomposedMembers.Add(CreateUnconfiguredMember(member, parameters, _declaringDescriptorFailure));
+                DecomposedMembers.Add(CreateUnconfiguredMember(member, _declaringDescriptorFailure));
                 continue;
             }
 
             if (configuredState == MemberState.Deferred)
             {
-                DecomposedMembers.Add(CreateDeferredMember(member, member.PropertyType, parameters, handler, MemberState.Deferred));
+                DecomposedMembers.Add(CreateDeferredMember(member, handler, MemberState.Deferred));
                 continue;
             }
 
             if (_options.DeferEvaluation)
             {
-                DecomposedMembers.Add(CreateDeferredMember(member, member.PropertyType, parameters, handler, MemberState.Pending));
+                DecomposedMembers.Add(CreateDeferredMember(member, handler, MemberState.Pending));
                 continue;
             }
 
             var state = Evaluate(member, handler, out var value);
-            DecomposedMembers.Add(CreateEvaluatedMember(value, state, member, parameters, handler));
+            DecomposedMembers.Add(CreateEvaluatedMember(value, state, member, handler));
         }
     }
 }

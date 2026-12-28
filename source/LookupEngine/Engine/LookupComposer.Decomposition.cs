@@ -16,6 +16,7 @@ using System.Reflection;
 using LookupEngine.Abstractions;
 using LookupEngine.Abstractions.Decomposition;
 using LookupEngine.Descriptors;
+using LookupEngine.Reflection;
 
 // ReSharper disable once CheckNamespace
 namespace LookupEngine;
@@ -91,19 +92,20 @@ public partial class LookupComposer
         var objectTypeHierarchy = GetTypeHierarchy(objectType);
         for (var i = objectTypeHierarchy.Count - 1; i >= 0; i--)
         {
-            MemberDeclaringType = objectTypeHierarchy[i];
+            MemberDeclaringType = TypeMetadata.Get(objectTypeHierarchy[i]);
             ConfigureDeclaringType(Input);
 
-            DecomposeFields(flags);
-            DecomposeProperties(flags);
-            DecomposeMethods(flags);
-            DecomposeEvents(flags);
+            var declaredMembers = MemberDeclaringType.GetDeclaredMembers(flags);
+            DecomposeFields(declaredMembers);
+            DecomposeProperties(declaredMembers);
+            DecomposeMethods(declaredMembers);
+            DecomposeEvents(declaredMembers);
             DecomposeExtensions(hasNextLevel: i > 0);
 
             _depth--;
         }
 
-        MemberDeclaringType = objectType;
+        MemberDeclaringType = TypeMetadata.Get(objectType);
         AddEnumerableItems();
 
         return DecomposedMembers;
@@ -121,12 +123,13 @@ public partial class LookupComposer
         var objectTypeHierarchy = GetTypeHierarchy(objectType);
         for (var i = objectTypeHierarchy.Count - 1; i >= 0; i--)
         {
-            MemberDeclaringType = objectTypeHierarchy[i];
+            MemberDeclaringType = TypeMetadata.Get(objectTypeHierarchy[i]);
             ConfigureDeclaringType(value: null);
 
-            DecomposeFields(flags);
-            DecomposeProperties(flags);
-            DecomposeMethods(flags);
+            var declaredMembers = MemberDeclaringType.GetDeclaredMembers(flags);
+            DecomposeFields(declaredMembers);
+            DecomposeProperties(declaredMembers);
+            DecomposeMethods(declaredMembers);
             DecomposeExtensions(hasNextLevel: i > 0);
 
             _depth--;

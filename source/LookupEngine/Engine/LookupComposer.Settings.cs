@@ -15,6 +15,7 @@
 using LookupEngine.Abstractions;
 using LookupEngine.Abstractions.Decomposition;
 using LookupEngine.Exceptions;
+using LookupEngine.Reflection;
 
 // ReSharper disable once CheckNamespace
 namespace LookupEngine;
@@ -67,9 +68,9 @@ public partial class LookupComposer
     }
 
     /// <summary>
-    ///     The object type for the current hierarchy depth
+    ///     The metadata of the object type for the current hierarchy depth
     /// </summary>
-    internal Type MemberDeclaringType
+    internal TypeMetadata MemberDeclaringType
     {
         get
         {

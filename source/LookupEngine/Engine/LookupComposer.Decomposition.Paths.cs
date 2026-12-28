@@ -3,8 +3,8 @@ using System.Reflection;
 using LookupEngine.Abstractions;
 using LookupEngine.Abstractions.Decomposition;
 using LookupEngine.Abstractions.Enums;
-using LookupEngine.Formatters;
 using LookupEngine.Paths;
+using LookupEngine.Reflection;
 
 // ReSharper disable once CheckNamespace
 namespace LookupEngine;
@@ -78,7 +78,7 @@ public partial class LookupComposer
 
         if (itemSteps is not null)
         {
-            MemberDeclaringType = objectType;
+            MemberDeclaringType = TypeMetadata.Get(objectType);
             _depth = -objectTypeHierarchy.Count;
             DecomposeItemSteps(itemSteps);
         }
@@ -128,7 +128,7 @@ public partial class LookupComposer
 
     private void SetHierarchyLevel(List<Type> objectTypeHierarchy, int level)
     {
-        MemberDeclaringType = objectTypeHierarchy[level];
+        MemberDeclaringType = TypeMetadata.Get(objectTypeHierarchy[level]);
         _depth = level + 1 - objectTypeHierarchy.Count;
     }
 
@@ -137,27 +137,26 @@ public partial class LookupComposer
     /// </summary>
     private bool TryDecomposeMember(MemberPathNode step, string name, BindingFlags flags)
     {
-        if (FindMember(name, flags) is not var (member, parameters, handler, isDisabled, conditionFailure))
+        if (FindMember(name, flags) is not var (member, handler, isDisabled, conditionFailure))
         {
             return false;
         }
 
         if ((conditionFailure ?? _declaringDescriptorFailure) is { } failure)
         {
-            CompleteStep(step, CreateUnconfiguredMember(member, parameters, failure));
+            CompleteStep(step, CreateUnconfiguredMember(member, failure));
             return true;
         }
 
         if (isDisabled)
         {
-            var returnType = member is PropertyInfo property ? property.PropertyType : ((MethodInfo)member).ReturnType;
-            CompleteStep(step, CreateDisabledMember(member, returnType, parameters));
+            CompleteStep(step, CreateDisabledMember(member));
             return true;
         }
 
         var state = Evaluate(member, handler, out var value);
         step.Variant = value as IVariant;
-        CompleteStep(step, CreateEvaluatedMember(value, state, member, parameters, handler));
+        CompleteStep(step, CreateEvaluatedMember(value, state, member, handler));
         return true;
     }
 
@@ -166,42 +165,37 @@ public partial class LookupComposer
     /// </summary>
     private MemberSelection? FindMember(string name, BindingFlags flags)
     {
-        MemberSelection? configuredOverload = null;
-        foreach (var member in MemberDeclaringType.GetMember(name, MemberTypes.Field | MemberTypes.Property | MemberTypes.Method, flags))
+        var declaredMembers = MemberDeclaringType.GetDeclaredMembers(flags);
+        if (_options.IncludeFields && Array.Find(declaredMembers.Fields, member => member.MemberInfo.Name == name) is { } field)
         {
-            // GetMember selects by a prefix if the name ends with an asterisk.
-            if (member.Name != name)
+            return new MemberSelection(field, Handler: null, IsDisabled: false, ConditionFailure: null);
+        }
+
+        return SelectOverload(declaredMembers.Properties, name) ?? SelectOverload(declaredMembers.Methods, name);
+    }
+
+    /// <summary>
+    ///     Select the overload without parameters or the first overload that the descriptor configures
+    /// </summary>
+    private MemberSelection? SelectOverload(MemberMetadata[] members, string name)
+    {
+        MemberSelection? configuredOverload = null;
+        foreach (var member in members)
+        {
+            if (member.MemberInfo.Name != name)
             {
                 continue;
             }
 
-            bool isReadable;
-            ParameterInfo[] parameters;
-            switch (member)
-            {
-                case FieldInfo { IsSpecialName: false } when _options.IncludeFields:
-                    return new MemberSelection(member, [], Handler: null, IsDisabled: false, ConditionFailure: null);
-                case PropertyInfo { IsSpecialName: false } property:
-                    parameters = property.CanRead ? property.GetMethod!.GetParameters() : [];
-                    isReadable = property.CanRead && parameters.Length == 0;
-                    break;
-                case MethodInfo method when IsSupported(method):
-                    parameters = method.GetParameters();
-                    isReadable = parameters.Length == 0;
-                    break;
-                default:
-                    continue;
-            }
-
-            FindConfiguration(name, parameters, out var handler, out var configuredState, out var conditionFailure);
+            FindConfiguration(member, out var handler, out var configuredState, out var conditionFailure);
             var isDisabled = configuredState == MemberState.Disabled;
-            if (!isReadable && handler is null && !isDisabled && conditionFailure is null)
+            if (!member.IsReadable && handler is null && !isDisabled && conditionFailure is null)
             {
                 continue;
             }
 
-            var selection = new MemberSelection(member, parameters, handler, isDisabled, conditionFailure);
-            if (parameters.Length == 0)
+            var selection = new MemberSelection(member, handler, isDisabled, conditionFailure);
+            if (member.Parameters.Length == 0)
             {
                 return selection;
             }
@@ -301,20 +295,20 @@ public partial class LookupComposer
         {
             if (failure is not null)
             {
-                step.Fail(CreateMissingMember(step.Step.ToString(), MemberDeclaringType, failure));
+                step.Fail(CreateMissingMember(step.Step.ToString(), MemberDeclaringType.Type, failure));
             }
             else if (itemFailure is not null && step.Step is MemberPathStep.Key)
             {
-                step.Fail(CreateMissingMember(step.Step.ToString(), MemberDeclaringType, itemFailure));
+                step.Fail(CreateMissingMember(step.Step.ToString(), MemberDeclaringType.Type, itemFailure));
             }
             else if (isLimitReached && step.Step is MemberPathStep.Key)
             {
                 var exception = new MissingMemberException($"The first {_options.MaxItems} items don't contain the key of the step '{step}'");
-                step.Fail(CreateMissingMember(step.Step.ToString(), MemberDeclaringType, exception));
+                step.Fail(CreateMissingMember(step.Step.ToString(), MemberDeclaringType.Type, exception));
             }
             else
             {
-                FailMissingStep(step, MemberDeclaringType);
+                FailMissingStep(step, MemberDeclaringType.Type);
             }
         }
     }
@@ -441,12 +435,12 @@ public partial class LookupComposer
 
     private void FailMissingStep(MemberPathNode step, Type objectType)
     {
-        var exception = new MissingMemberException($"The step '{step}' doesn't exist in the type '{ReflectionFormatter.FormatTypeName(objectType)}'");
+        var exception = new MissingMemberException($"The step '{step}' doesn't exist in the type '{TypeMetadata.Get(objectType).Name}'");
         step.Fail(CreateMissingMember(step.Step.ToString(), objectType, exception));
     }
 
     /// <summary>
     ///     A member that a step selects
     /// </summary>
-    private readonly record struct MemberSelection(MemberInfo Member, ParameterInfo[] Parameters, Func<object?>? Handler, bool IsDisabled, Exception? ConditionFailure);
+    private readonly record struct MemberSelection(MemberMetadata Member, Func<object?>? Handler, bool IsDisabled, Exception? ConditionFailure);
 }
