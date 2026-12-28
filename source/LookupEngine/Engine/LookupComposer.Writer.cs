@@ -44,13 +44,10 @@ public partial class LookupComposer
     private DecomposedObject CreateInstanceDecomposition(object instance, Type type, Descriptor descriptor, string? description, List<DecomposedMember> members)
     {
         var formatTypeName = ReflexionFormater.FormatTypeName(type);
-        var hasUnknownName = descriptor.Name is null ||
-                             type.Namespace is null ||
-                             descriptor.Name!.StartsWith(type.Namespace, StringComparison.OrdinalIgnoreCase);
 
         return new DecomposedObject
         {
-            Name = hasUnknownName ? formatTypeName : descriptor.Name!,
+            Name = descriptor.Name ?? formatTypeName,
             Description = description,
             RawValue = instance,
             TypeName = formatTypeName,
@@ -64,13 +61,10 @@ public partial class LookupComposer
     private static DecomposedObject CreateStaticDecomposition(Type type, Descriptor descriptor, List<DecomposedMember> members)
     {
         var formatTypeName = ReflexionFormater.FormatTypeName(type);
-        var hasUnknownName = descriptor.Name is null ||
-                             type.Namespace is null ||
-                             descriptor.Name!.StartsWith(type.Namespace, StringComparison.OrdinalIgnoreCase);
 
         return new DecomposedObject
         {
-            Name = hasUnknownName ? formatTypeName : descriptor.Name!,
+            Name = descriptor.Name ?? formatTypeName,
             Description = descriptor.Description,
             RawValue = type,
             TypeName = formatTypeName,
@@ -308,14 +302,11 @@ public partial class LookupComposer
 
         var valueType = value.GetType();
         var formatTypeName = ReflexionFormater.FormatTypeName(valueType);
-        var hasUnknownName = valueDescriptor.Name is null ||
-                             valueType.Namespace is null ||
-                             valueDescriptor.Name.StartsWith(valueType.Namespace, StringComparison.OrdinalIgnoreCase);
 
         return new DecomposedValue
         {
             RawValue = value,
-            Name = hasUnknownName ? formatTypeName : valueDescriptor.Name!,
+            Name = valueDescriptor.Name ?? formatTypeName,
             Description = description,
             TypeName = formatTypeName,
             TypeFullName = ReflexionFormater.FormatTypeFullName(valueType, formatTypeName),

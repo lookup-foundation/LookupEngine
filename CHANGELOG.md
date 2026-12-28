@@ -16,6 +16,7 @@
 ## Fixes
 
 - The result of a collection whose enumeration fails contains its members, the items before the failure, and then the exception. `Decompose` and `DecomposeMembers` threw this exception.
+- The result contains the text of an object also if the text starts with the namespace of its type or if the type has no namespace. The result contained the type name instead of the text.
 - If `ToString()` of an object or `Message` of an exception throws, the result contains the object under its type name. `Decompose` and `DecomposeMembers` threw this exception.
 - If the creation of a descriptor throws, `ObjectDescriptor` describes the object. `Description` contains the message of the exception. The members of the described type are `Disabled` and have the exception as their value. `Decompose` and `DecomposeMembers` threw this exception.
 - If `Configure` of a descriptor throws, no part of the configuration applies. The members of the described type are `Disabled` and have the exception as their value. `Decompose` and `DecomposeMembers` threw this exception.
@@ -27,6 +28,7 @@
 
 - `DecomposeOptions.Descriptors` of the type `DescriptorMap` replaces `DecomposeOptions.TypeResolver`. Register each branch of the `switch` expression with `DescriptorMapBuilder.Add<T>` and combine the set with `SystemDescriptors.Default`.
 - The descriptor of an interface or of `object` adds an extension only to the first type in the hierarchy that it matches. The extension also appeared in each derived type.
+- The result contains the `Name` of a descriptor unchanged. The engine replaced a `Name` that starts with the namespace of the described type with the type name. If the type doesn't override `ToString()`, set `Name` to `null` instead of `value.ToString()`.
 
 # 2.0.6
 
