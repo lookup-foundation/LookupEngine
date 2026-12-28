@@ -15,6 +15,7 @@
 using System.Reflection;
 using LookupEngine.Abstractions;
 using LookupEngine.Abstractions.Enums;
+using LookupEngine.Reflection;
 
 // ReSharper disable once CheckNamespace
 namespace LookupEngine;
@@ -32,7 +33,7 @@ public partial class LookupComposer
     /// <summary>
     ///     Evaluate a deferred member, updating the value, the state, and the metrics in place
     /// </summary>
-    internal void EvaluateDeferredMember(DecomposedMember target, MemberInfo member, Func<object?>? handler)
+    internal void EvaluateDeferredMember(DecomposedMember target, MemberMetadata member, Func<object?>? handler)
     {
         var state = Evaluate(member, handler, out var value);
         target.Update(CreateMemberValue(member, value), state, TimeDiagnoser.GetElapsed().TotalMilliseconds, MemoryDiagnoser.GetAllocatedBytes());
@@ -51,11 +52,11 @@ public partial class LookupComposer
     ///     Evaluate a member through its handler or by reflection
     /// </summary>
     /// <returns><see cref="MemberState.Failed" /> if the member threw the exception that <paramref name="value" /> contains, otherwise <see cref="MemberState.Evaluated" />.</returns>
-    private MemberState Evaluate(MemberInfo member, Func<object?>? handler, out object? value)
+    private MemberState Evaluate(MemberMetadata member, Func<object?>? handler, out object? value)
     {
         try
         {
-            value = handler is not null ? EvaluateValue(handler) : EvaluateMember(member);
+            value = handler is not null ? EvaluateValue(handler) : EvaluateMember(member.MemberInfo);
             return MemberState.Evaluated;
         }
         catch (TargetInvocationException exception)

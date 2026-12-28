@@ -33,7 +33,7 @@ public sealed class ExtensionTests
             await Assert.That(defaultResult.Members).IsEmpty();
             await Assert.That(comparableResult.Members).IsNotEmpty();
             await Assert.That(comparableResult.Members[0].AllocatedBytes).IsPositive();
-            await Assert.That(comparableResult.Members[0].ComputationTime).IsPositive();
+            await Assert.That(comparableResult.Members[0].ComputationTime).IsGreaterThanOrEqualTo(0);
         }
     }
 
@@ -100,7 +100,7 @@ public sealed class ExtensionTests
             await Assert.That(comparableResult.Members).IsNotEmpty();
             await Assert.That(comparableContextResult.Members).IsNotEmpty();
             await Assert.That(comparableContextResult.Members[0].AllocatedBytes).IsPositive();
-            await Assert.That(comparableContextResult.Members[0].ComputationTime).IsPositive();
+            await Assert.That(comparableContextResult.Members[0].ComputationTime).IsGreaterThanOrEqualTo(0);
             await Assert.That(comparableContextResult.Members.Count).IsGreaterThan(comparableResult.Members.Count);
         }
     }

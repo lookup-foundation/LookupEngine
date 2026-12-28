@@ -14,6 +14,7 @@
 
 using System.Reflection;
 using LookupEngine.Abstractions.Enums;
+using LookupEngine.Reflection;
 
 // ReSharper disable once CheckNamespace
 namespace LookupEngine;
@@ -23,45 +24,38 @@ public partial class LookupComposer
     /// <summary>
     ///     Add methods to the decomposition
     /// </summary>
-    private void DecomposeMethods(BindingFlags bindingFlags)
+    private void DecomposeMethods(DeclaredMembers declaredMembers)
     {
-        var members = MemberDeclaringType.GetMethods(bindingFlags);
-        foreach (var member in members)
+        foreach (var member in declaredMembers.Methods)
         {
-            if (!IsSupported(member))
-            {
-                continue;
-            }
-
-            var parameters = member.GetParameters();
-            FindConfiguration(member.Name, parameters, out var handler, out var configuredState, out var conditionFailure);
+            FindConfiguration(member, out var handler, out var configuredState, out var conditionFailure);
 
             if (conditionFailure is not null)
             {
-                DecomposedMembers.Add(CreateUnconfiguredMember(member, parameters, conditionFailure));
+                DecomposedMembers.Add(CreateUnconfiguredMember(member, conditionFailure));
                 continue;
             }
 
             if (configuredState == MemberState.Disabled)
             {
-                DecomposedMembers.Add(CreateDisabledMember(member, member.ReturnType, parameters));
+                DecomposedMembers.Add(CreateDisabledMember(member));
                 continue;
             }
 
-            if (handler is null && parameters.Length > 0)
+            if (handler is null && !member.IsReadable)
             {
                 if (!_options.IncludeUnsupported)
                 {
                     continue;
                 }
 
-                DecomposedMembers.Add(CreateUnsupportedMember(member, member.ReturnType, parameters));
+                DecomposedMembers.Add(CreateUnsupportedMember(member));
                 continue;
             }
 
             if (_declaringDescriptorFailure is not null)
             {
-                DecomposedMembers.Add(CreateUnconfiguredMember(member, parameters, _declaringDescriptorFailure));
+                DecomposedMembers.Add(CreateUnconfiguredMember(member, _declaringDescriptorFailure));
                 continue;
             }
 
@@ -69,37 +63,23 @@ public partial class LookupComposer
             {
                 MemberState.Evaluated => true,
                 MemberState.Deferred => false,
-                _ => _options.EvaluationPolicy.IsEvaluationAllowed(member, MemberDeclaringType)
+                _ => _options.EvaluationPolicy.IsEvaluationAllowed((MethodInfo)member.MemberInfo, MemberDeclaringType.Type)
             };
 
             if (!allowEvaluation)
             {
-                DecomposedMembers.Add(CreateDeferredMember(member, member.ReturnType, parameters, handler, MemberState.Deferred));
+                DecomposedMembers.Add(CreateDeferredMember(member, handler, MemberState.Deferred));
                 continue;
             }
 
             if (_options.DeferEvaluation)
             {
-                DecomposedMembers.Add(CreateDeferredMember(member, member.ReturnType, parameters, handler, MemberState.Pending));
+                DecomposedMembers.Add(CreateDeferredMember(member, handler, MemberState.Pending));
                 continue;
             }
 
             var state = Evaluate(member, handler, out var value);
-            DecomposedMembers.Add(CreateEvaluatedMember(value, state, member, parameters, handler));
+            DecomposedMembers.Add(CreateEvaluatedMember(value, state, member, handler));
         }
-    }
-
-    /// <summary>
-    ///     Check whether reflection can call the method
-    /// </summary>
-    private static bool IsSupported(MethodInfo member)
-    {
-        if (member.IsSpecialName)
-        {
-            return false;
-        }
-
-        // Object-critical methods cause CLR exception
-        return member is not { IsFamily: true, IsSecurityCritical: true };
     }
 }

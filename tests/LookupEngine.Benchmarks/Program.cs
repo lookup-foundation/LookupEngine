@@ -20,3 +20,4 @@ BenchmarkRunner.Run<DescriptorFirstLookupBenchmark>(configuration);
 BenchmarkRunner.Run<ItemLimitBenchmark>(configuration);
 BenchmarkRunner.Run<MemberPathBenchmark>(configuration);
 BenchmarkRunner.Run<DecomposeBenchmark>(configuration);
+BenchmarkRunner.Run<TypeReuseBenchmark>(configuration);

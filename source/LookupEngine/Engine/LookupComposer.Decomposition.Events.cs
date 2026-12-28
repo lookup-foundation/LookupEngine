@@ -1,5 +1,4 @@
-using System.Reflection;
-using LookupEngine.Formatters;
+using LookupEngine.Reflection;
 
 // ReSharper disable once CheckNamespace
 namespace LookupEngine;
@@ -9,18 +8,16 @@ public partial class LookupComposer
     /// <summary>
     ///     Add events to the decomposition
     /// </summary>
-    private void DecomposeEvents(BindingFlags bindingFlags)
+    private void DecomposeEvents(DeclaredMembers declaredMembers)
     {
         if (!_options.IncludeEvents)
         {
             return;
         }
 
-        var members = MemberDeclaringType.GetEvents(bindingFlags);
-        foreach (var member in members)
+        foreach (var member in declaredMembers.Events)
         {
-            // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract
-            DecomposedMembers.Add(CreateEventMember(ReflectionFormatter.FormatTypeName(member.EventHandlerType ?? typeof(object)), member));
+            DecomposedMembers.Add(CreateEventMember(TypeMetadata.Get(member.ValueType).Name, member));
         }
     }
 }

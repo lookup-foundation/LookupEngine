@@ -72,6 +72,8 @@ For a small, bounded scratch buffer, use `stackalloc` behind a size guard so it 
 ### Step 5: Cache reflection metadata and touch it once
 
 Compute binding flags once per hierarchy level, not once per member, and build the type hierarchy once with `GetTypeHierarchy` before walking the inheritance chain.
+Read the name, the full name, and the declared members of a type from `TypeMetadata.Get(type)`; all decompositions share them.
+`TypeMetadata` references the members weakly: a `MemberInfo` in a static cache prevents the release of about 16 KB of reflection data for a type of 20 properties.
 Cache a repeated reflection lookup in an immutable or concurrent structure: the composer caches the per-type interface-map check in a static `ConcurrentDictionary`; `GetInterfaceMap` runs once per descriptor type.
 
 ```csharp

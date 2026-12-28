@@ -28,15 +28,15 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 //
 // ```
 //
-// | Method              |        Mean |     Error |    StdDev | Ratio |   Gen0 |   Gen1 | Allocated | Alloc Ratio |
-// |---------------------|------------:|----------:|----------:|------:|-------:|-------:|----------:|------------:|
-// | MembersOfEachObject | 23,539.9 ns | 187.32 ns | 175.22 ns | 1.000 | 1.2207 | 0.2441 |   64720 B |        1.00 |
-// | MembersByPaths      |  1,058.6 ns |   6.32 ns |   5.91 ns | 0.045 | 0.0820 |      - |    4168 B |        0.06 |
-// | ItemFromList        | 17,542.0 ns | 128.96 ns | 120.63 ns | 0.745 | 1.3733 | 0.1526 |   70133 B |        1.08 |
-// | ItemByIndex         |    723.1 ns |   2.80 ns |   2.48 ns | 0.031 | 0.0505 |      - |    2584 B |        0.04 |
-// | ItemByKey           |  2,910.8 ns |  12.61 ns |  10.53 ns | 0.124 | 0.2327 |      - |   11864 B |        0.18 |
-// | EntryByKey          |  8,475.6 ns |  34.91 ns |  30.94 ns | 0.360 | 0.8545 |      - |   43577 B |        0.67 |
-// | Parse               |    108.6 ns |   1.63 ns |   1.27 ns | 0.005 | 0.0138 |      - |     696 B |        0.01 |
+// | Method              |        Mean |    Error |   StdDev | Ratio |   Gen0 |   Gen1 | Allocated | Alloc Ratio |
+// |---------------------|------------:|---------:|---------:|------:|-------:|-------:|----------:|------------:|
+// | MembersOfEachObject | 19,204.3 ns | 57.67 ns | 53.95 ns | 1.000 | 0.8545 | 0.0610 |   45406 B |        1.00 |
+// | MembersByPaths      |    926.8 ns | 18.34 ns | 21.83 ns | 0.048 | 0.0715 |      - |    3624 B |        0.08 |
+// | ItemFromList        |  7,882.8 ns | 12.55 ns | 11.13 ns | 0.410 | 0.7172 | 0.0763 |   36729 B |        0.81 |
+// | ItemByIndex         |    557.5 ns |  8.85 ns |  8.28 ns | 0.029 | 0.0439 |      - |    2224 B |        0.05 |
+// | ItemByKey           |  2,552.4 ns |  5.20 ns |  4.61 ns | 0.133 | 0.1717 |      - |    8704 B |        0.19 |
+// | EntryByKey          |  3,363.2 ns |  2.95 ns |  2.76 ns | 0.175 | 0.2785 |      - |   13984 B |        0.31 |
+// | Parse               |    107.8 ns |  0.65 ns |  0.60 ns | 0.006 | 0.0138 |      - |     696 B |        0.02 |
 
 /// <summary>
 ///     Compares the values that paths select with the same values from the complete list of members of each object.

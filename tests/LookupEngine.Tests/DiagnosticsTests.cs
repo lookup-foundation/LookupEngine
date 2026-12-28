@@ -13,7 +13,7 @@ public sealed class DiagnosticsTests
     public async Task Decompose_Member_TracksComputationTime()
     {
         // Arrange
-        var testObject = new { Name = "Test", Value = 42 };
+        var testObject = new MeasurableObject();
 
         // Act
         var result = LookupComposer.Decompose(testObject);
@@ -21,8 +21,8 @@ public sealed class DiagnosticsTests
         // Assert
         using (Assert.Multiple())
         {
-            await Assert.That(result.Members).IsNotEmpty();
-            foreach (var member in result.Members.Where(member => member.State == MemberState.Evaluated))
+            await Assert.That(result.Members).Count().IsEqualTo(2);
+            foreach (var member in result.Members)
             {
                 await Assert.That(member.ComputationTime).IsGreaterThan(0);
             }
@@ -199,7 +199,31 @@ file sealed class ExtensionDescriptor : Descriptor, IDescriptorConfigurator
 
         IVariant Extension()
         {
+            Thread.Sleep(1);
             return Variants.Value("Extended");
+        }
+    }
+}
+
+/// <remarks>The computation time has a resolution of 100 nanoseconds. A property that returns a constant can have a time of 0.</remarks>
+[PublicAPI]
+file sealed class MeasurableObject
+{
+    public string Text
+    {
+        get
+        {
+            Thread.Sleep(1);
+            return "Text";
+        }
+    }
+
+    public int Number
+    {
+        get
+        {
+            Thread.Sleep(1);
+            return 42;
         }
     }
 }
