@@ -22,7 +22,7 @@ namespace LookupEngine.Abstractions.Decomposition.Containers;
 /// <typeparam name="T">The variant type</typeparam>
 /// <param name="capacity">The initial variants capacity. Required for atomic performance optimizations</param>
 [PublicAPI]
-internal sealed class Variants<T>(int capacity) : IVariant, IVariantsCollection<T>, IReadOnlyCollection<Variant>
+internal sealed class Variants<T>(int capacity) : IVariantsCollection<T>, IReadOnlyCollection<Variant>
 {
     private readonly List<Variant> _items = new(capacity);
 
@@ -93,15 +93,6 @@ internal sealed class Variants<T>(int capacity) : IVariant, IVariantsCollection<
 
         _items.Add(new Variant(result, description));
 
-        return this;
-    }
-
-    /// <summary>
-    ///     Consume variants and evaluate values
-    /// </summary>
-    /// <returns>The evaluated variant</returns>
-    public IVariant Consume()
-    {
         return this;
     }
 }

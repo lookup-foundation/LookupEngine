@@ -1,10 +1,10 @@
 namespace LookupEngine.Abstractions.Decomposition;
 
 /// <summary>
-///     A typed, mutable accumulator for multiple <see cref="IVariant" /> values produced by a single member.
+///     Represents the variants of a single member. A descriptor handler adds the values and returns the collection.
 /// </summary>
 /// <typeparam name="T">The element type of each added value.</typeparam>
-public interface IVariantsCollection<in T> : IVariantsCollection
+public interface IVariantsCollection<in T> : IVariant
 {
     /// <summary>
     ///     Adds a value to the collection and returns the collection for chaining.

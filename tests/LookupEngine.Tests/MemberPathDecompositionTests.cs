@@ -834,8 +834,8 @@ file sealed class BuildingDescriptor(Building value) : Descriptor, IDescriptorCo
         configuration.Member(nameof(Building.GetOwner)).Defer();
         configuration.Member(nameof(Building.GetNumber)).Resolve(() => value.GetNumber(7));
         configuration.Member(nameof(Building.Find)).When(static parameters => parameters.Length == 1).Resolve(static () => "Resolved");
-        configuration.Member(nameof(Building.GetHeight)).Resolve(static () => Variants.Values<int>(2).Add(10, "Wall").Add(12, "Roof").Consume());
-        configuration.Member(nameof(Building.GetArea)).Resolve(static () => Variants.Values<int>(1).Add(80, "Total").Consume());
+        configuration.Member(nameof(Building.GetHeight)).Resolve(static () => Variants.Values<int>(2).Add(10, "Wall").Add(12, "Roof"));
+        configuration.Member(nameof(Building.GetArea)).Resolve(static () => Variants.Values<int>(1).Add(80, "Total"));
         configuration.Extension("Extension").Register(static () => "Extension");
         configuration.Extension("StaticExtension").AsStatic().Register(static () => "Static");
         configuration.Extension("DeferredExtension").Defer(static () => "Deferred");

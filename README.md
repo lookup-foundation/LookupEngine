@@ -391,8 +391,7 @@ public sealed class ElementDescriptor(Element element) : Descriptor, IDescriptor
 
         configuration.Member(nameof(Element.GetBoundingBox)).Resolve(() => Variants.Values<BoundingBoxXYZ>(2) // multiple values
             .Add(element.get_BoundingBox(null), "Model")
-            .Add(element.get_BoundingBox(Context.ActiveView), "Active view")
-            .Consume());
+            .Add(element.get_BoundingBox(Context.ActiveView), "Active view"));
     }
 }
 ```
