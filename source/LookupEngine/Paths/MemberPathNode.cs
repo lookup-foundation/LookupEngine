@@ -8,11 +8,14 @@ namespace LookupEngine.Paths;
 /// </summary>
 internal sealed class MemberPathNode
 {
+    private static readonly MemberPathStep RootStep = new MemberPathStep.Member(string.Empty);
+
     private readonly MemberPathNode? _parent;
     private readonly List<MemberPathNode> _children = [];
 
     public MemberPathNode()
     {
+        Step = RootStep;
     }
 
     private MemberPathNode(MemberPathNode parent, MemberPathStep step)
@@ -75,7 +78,11 @@ internal sealed class MemberPathNode
             return Step.ToString();
         }
 
-        return Step.Member is null ? $"{_parent}{Step}" : $"{_parent}.{Step}";
+        return Step switch
+        {
+            MemberPathStep.Member => $"{_parent}.{Step}",
+            MemberPathStep.Key or MemberPathStep.Item => $"{_parent}{Step}"
+        };
     }
 
     private MemberPathNode GetOrAddChild(MemberPathStep step)

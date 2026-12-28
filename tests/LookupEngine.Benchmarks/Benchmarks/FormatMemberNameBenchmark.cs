@@ -35,7 +35,7 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 // | StringBuilderSpanTrim | 106.3 ns | 0.56 ns | 0.47 ns |  1.00 |    0.01 | 0.0130 |     656 B |        1.00 |
 
 /// <summary>
-///     Compares strategies for the <c>Name (Type1, ref Type2, ...)</c> member name format, as implemented in <c>ReflexionFormater.FormatMemberName</c>.
+///     Compares strategies for the <c>Name (Type1, ref Type2, ...)</c> member name format, as implemented in <c>ReflectionFormatter.FormatMemberName</c>.
 /// </summary>
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public class FormatMemberNameBenchmark

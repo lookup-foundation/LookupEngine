@@ -42,7 +42,7 @@ namespace LookupEngine.Benchmarks.Benchmarks;
 // | SpanWithStringBuilder  | String                                      |   0.9322 ns | 0.0161 ns | 0.0143 ns |   0.9325 ns |  1.09 |    0.02 |      - |         - |          NA |
 
 /// <summary>
-///     Compares strategies for the <c>Name&lt;Arg1, Arg2&gt;</c> generic type name format, as implemented in <c>ReflexionFormater.FormatTypeName</c>.
+///     Compares strategies for the <c>Name&lt;Arg1, Arg2&gt;</c> generic type name format, as implemented in <c>ReflectionFormatter.FormatTypeName</c>.
 /// </summary>
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public class FormatTypeNameBenchmark

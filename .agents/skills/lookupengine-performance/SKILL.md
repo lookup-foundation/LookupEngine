@@ -60,7 +60,7 @@ foreach (var member in members)
 ### Step 4: Use spans for slicing and scanning
 
 Slice, trim, and scan with `Span<T>` / `ReadOnlySpan<T>`, not substrings or intermediate arrays.
-`ReflexionFormater.FormatMemberName` trims a trailing `&` from a by-ref type name through a span, not by allocating a new string.
+`ReflectionFormatter.FormatMemberName` trims a trailing `&` from a by-ref type name through a span, not by allocating a new string.
 
 ```csharp
 var name = FormatTypeName(parameterType).AsSpan();

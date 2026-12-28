@@ -3,7 +3,7 @@ using System.Reflection;
 using LookupEngine.Abstractions;
 using LookupEngine.Abstractions.Decomposition;
 using LookupEngine.Abstractions.Enums;
-using LookupEngine.Formaters;
+using LookupEngine.Formatters;
 using LookupEngine.Paths;
 
 // ReSharper disable once CheckNamespace
@@ -51,21 +51,21 @@ public partial class LookupComposer
     /// </summary>
     private void DecomposeSteps(MemberPathNode parent)
     {
-        List<MemberPathNode>? memberSteps = null;
+        List<(MemberPathNode Step, string Name)>? memberSteps = null;
         List<MemberPathNode>? itemSteps = null;
         foreach (var step in parent.Children)
         {
-            if (step.Step.Member is not null)
+            switch (step.Step)
             {
-                (memberSteps ??= []).Add(step);
-            }
-            else if (step.Step.Key is not null && step.Step.Key == parent.Variant?.Description)
-            {
-                CompleteStep(step, parent.Result!);
-            }
-            else
-            {
-                (itemSteps ??= []).Add(step);
+                case MemberPathStep.Member member:
+                    (memberSteps ??= []).Add((step, member.Name));
+                    break;
+                case MemberPathStep.Key key when key.Text == parent.Variant?.Description:
+                    CompleteStep(step, parent.Result!);
+                    break;
+                case MemberPathStep.Key or MemberPathStep.Item:
+                    (itemSteps ??= []).Add(step);
+                    break;
             }
         }
 
@@ -87,7 +87,7 @@ public partial class LookupComposer
     /// <summary>
     ///     Decompose the selected members, starting from the most derived type
     /// </summary>
-    private void DecomposeMemberSteps(List<MemberPathNode> steps, Type objectType, List<Type> objectTypeHierarchy)
+    private void DecomposeMemberSteps(List<(MemberPathNode Step, string Name)> steps, Type objectType, List<Type> objectTypeHierarchy)
     {
         Exception? failure = null;
         var isStatic = Input is Type;
@@ -100,7 +100,8 @@ public partial class LookupComposer
 
             for (var j = 0; j < steps.Count;)
             {
-                if (TryDecomposeMember(steps[j], flags) || TryDecomposeExtension(steps[j], objectTypeHierarchy, i))
+                var (step, name) = steps[j];
+                if (TryDecomposeMember(step, name, flags) || TryDecomposeExtension(step, name, objectTypeHierarchy, i))
                 {
                     steps.RemoveAt(j);
                 }
@@ -111,7 +112,7 @@ public partial class LookupComposer
             }
         }
 
-        foreach (var step in steps)
+        foreach (var (step, _) in steps)
         {
             if (failure is null)
             {
@@ -134,9 +135,9 @@ public partial class LookupComposer
     /// <summary>
     ///     Decompose the selected member if the current hierarchy level declares it
     /// </summary>
-    private bool TryDecomposeMember(MemberPathNode step, BindingFlags flags)
+    private bool TryDecomposeMember(MemberPathNode step, string name, BindingFlags flags)
     {
-        if (FindMember(step.Step.Member!, flags) is not var (member, parameters, handler, isDisabled, conditionFailure))
+        if (FindMember(name, flags) is not var (member, parameters, handler, isDisabled, conditionFailure))
         {
             return false;
         }
@@ -217,7 +218,7 @@ public partial class LookupComposer
     /// <summary>
     ///     Decompose the selected extension if the descriptor of the current hierarchy level registers it
     /// </summary>
-    private bool TryDecomposeExtension(MemberPathNode step, List<Type> objectTypeHierarchy, int level)
+    private bool TryDecomposeExtension(MemberPathNode step, string name, List<Type> objectTypeHierarchy, int level)
     {
         if (!_options.EnableExtensions)
         {
@@ -226,8 +227,8 @@ public partial class LookupComposer
 
         foreach (var registration in _extensionRegistrations)
         {
-            var (name, attributes, handler, configuredState) = registration;
-            if (name != step.Step.Member || !IsIncluded(registration))
+            var (extensionName, attributes, handler, configuredState) = registration;
+            if (extensionName != name || !IsIncluded(registration))
             {
                 continue;
             }
@@ -302,11 +303,11 @@ public partial class LookupComposer
             {
                 step.Fail(CreateMissingMember(step.Step.ToString(), MemberDeclaringType, failure));
             }
-            else if (itemFailure is not null && step.Step.Key is not null)
+            else if (itemFailure is not null && step.Step is MemberPathStep.Key)
             {
                 step.Fail(CreateMissingMember(step.Step.ToString(), MemberDeclaringType, itemFailure));
             }
-            else if (isLimitReached && step.Step.Key is not null)
+            else if (isLimitReached && step.Step is MemberPathStep.Key)
             {
                 var exception = new MissingMemberException($"The first {_options.MaxItems} items don't contain the key of the step '{step}'");
                 step.Fail(CreateMissingMember(step.Step.ToString(), MemberDeclaringType, exception));
@@ -361,24 +362,24 @@ public partial class LookupComposer
 
             bool IsSelected(MemberPathStep step)
             {
-                if (step.Key is null)
+                return step switch
                 {
-                    return step.Index == index;
-                }
+                    MemberPathStep.Item selectedItem => selectedItem.Index == index,
+                    MemberPathStep.Key key => index < _options.MaxItems && HasKey(key.Text),
+                    MemberPathStep.Member => false
+                };
+            }
 
-                if (index >= _options.MaxItems)
-                {
-                    return false;
-                }
-
+            bool HasKey(string key)
+            {
                 value ??= CreateRuntimeValue(nameof(IEnumerable), item);
-                if (step.Key == value.Name || step.Key == (item as IVariant)?.Description)
+                if (key == value.Name || key == (item as IVariant)?.Description)
                 {
                     return true;
                 }
 
                 aliases ??= GetAliases(value.Descriptor);
-                if (aliases.Contains(step.Key))
+                if (aliases.Contains(key))
                 {
                     return true;
                 }
@@ -392,7 +393,7 @@ public partial class LookupComposer
 
         bool IsSearchCompleted()
         {
-            return remainingSteps.Count == 0 || (index >= _options.MaxItems && remainingSteps.TrueForAll(static step => step.Step.Key is not null));
+            return remainingSteps.Count == 0 || (index >= _options.MaxItems && remainingSteps.TrueForAll(static step => step.Step is MemberPathStep.Key));
         }
     }
 
@@ -440,7 +441,7 @@ public partial class LookupComposer
 
     private void FailMissingStep(MemberPathNode step, Type objectType)
     {
-        var exception = new MissingMemberException($"The step '{step}' doesn't exist in the type '{ReflexionFormater.FormatTypeName(objectType)}'");
+        var exception = new MissingMemberException($"The step '{step}' doesn't exist in the type '{ReflectionFormatter.FormatTypeName(objectType)}'");
         step.Fail(CreateMissingMember(step.Step.ToString(), objectType, exception));
     }
 
