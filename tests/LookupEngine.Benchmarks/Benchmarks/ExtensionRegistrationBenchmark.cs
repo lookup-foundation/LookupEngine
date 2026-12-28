@@ -150,7 +150,7 @@ public class ExtensionRegistrationBenchmark
         _composerManager.Reset();
         for (var i = 0; i < Count; i++)
         {
-            _composerManager.EnqueueExtensionResult("Extension", MemberAttributes.Extension, MemberEvaluationPolicy.Unsupported);
+            _composerManager.EnqueueExtensionResult("Extension", MemberAttributes.Extension, MemberState.Unsupported);
         }
 
         _composerManager.Flush();
@@ -177,7 +177,7 @@ public class ExtensionRegistrationBenchmark
         for (var i = 0; i < Count; i++)
         {
             _composerManager.EnqueueExtension("Extension", MemberAttributes.Extension, static () => new Variant(42));
-            _composerManager.EnqueueExtensionResult("Disabled", MemberAttributes.Extension, MemberEvaluationPolicy.Disabled);
+            _composerManager.EnqueueExtensionResult("Disabled", MemberAttributes.Extension, MemberState.Disabled);
         }
 
         _composerManager.Flush();
@@ -240,7 +240,7 @@ public enum MemberAttributes
 ///     The evaluation policy recorded for a non-evaluated extension.
 /// </summary>
 [PublicAPI]
-public enum MemberEvaluationPolicy
+public enum MemberState
 {
     Evaluated = 0,
     Disabled = 2,
@@ -297,7 +297,7 @@ public sealed class ComposerManager
         });
     }
 
-    public void EnqueueExtensionResult(string name, MemberAttributes attributes, MemberEvaluationPolicy policy)
+    public void EnqueueExtensionResult(string name, MemberAttributes attributes, MemberState policy)
     {
         _extensionQueue.Add(() =>
         {
@@ -370,7 +370,7 @@ public sealed class StructManager
         });
     }
 
-    public void EnqueueExtensionResult(string name, MemberAttributes attributes, MemberEvaluationPolicy policy)
+    public void EnqueueExtensionResult(string name, MemberAttributes attributes, MemberState policy)
     {
         _extensionQueue.Add(() =>
         {
@@ -423,12 +423,12 @@ public struct StructBuilder(StructManager manager, string name)
 
     public readonly void NotSupported()
     {
-        manager.EnqueueExtensionResult(name, _attributes, MemberEvaluationPolicy.Unsupported);
+        manager.EnqueueExtensionResult(name, _attributes, MemberState.Unsupported);
     }
 
     public readonly void Disable()
     {
-        manager.EnqueueExtensionResult(name, _attributes, MemberEvaluationPolicy.Disabled);
+        manager.EnqueueExtensionResult(name, _attributes, MemberState.Disabled);
     }
 }
 
@@ -521,7 +521,7 @@ public sealed class StructCachedDelegateManager
     private readonly bool _includeUnsupported = true;
     private readonly List<object> _members = new(64);
     private readonly Action<string, MemberAttributes, Func<Variant>> _registerCallback;
-    private readonly Action<string, MemberAttributes, MemberEvaluationPolicy> _registerResultCallback;
+    private readonly Action<string, MemberAttributes, MemberState> _registerResultCallback;
 
     public StructCachedDelegateManager()
     {
@@ -571,7 +571,7 @@ public sealed class StructCachedDelegateManager
         });
     }
 
-    private void EnqueueExtensionResult(string name, MemberAttributes attributes, MemberEvaluationPolicy policy)
+    private void EnqueueExtensionResult(string name, MemberAttributes attributes, MemberState policy)
     {
         _extensionQueue.Add(() =>
         {
@@ -594,7 +594,7 @@ public sealed class StructCachedDelegateManager
 ///     Struct builder returned by <see cref="StructCachedDelegateManager" />.
 /// </summary>
 [PublicAPI]
-public struct CachedDelegateBuilder(string name, Action<string, MemberAttributes, Func<Variant>> registerCallback, Action<string, MemberAttributes, MemberEvaluationPolicy> registerResultCallback)
+public struct CachedDelegateBuilder(string name, Action<string, MemberAttributes, Func<Variant>> registerCallback, Action<string, MemberAttributes, MemberState> registerResultCallback)
 {
     private MemberAttributes _attributes = MemberAttributes.Extension;
 
@@ -616,12 +616,12 @@ public struct CachedDelegateBuilder(string name, Action<string, MemberAttributes
 
     public readonly void NotSupported()
     {
-        registerResultCallback(name, _attributes, MemberEvaluationPolicy.Unsupported);
+        registerResultCallback(name, _attributes, MemberState.Unsupported);
     }
 
     public readonly void Disable()
     {
-        registerResultCallback(name, _attributes, MemberEvaluationPolicy.Disabled);
+        registerResultCallback(name, _attributes, MemberState.Disabled);
     }
 }
 

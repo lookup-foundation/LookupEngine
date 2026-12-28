@@ -22,7 +22,7 @@ public sealed class DiagnosticsTests
         using (Assert.Multiple())
         {
             await Assert.That(result.Members).IsNotEmpty();
-            foreach (var member in result.Members.Where(member => member.EvaluationPolicy == MemberEvaluationPolicy.Evaluated))
+            foreach (var member in result.Members.Where(member => member.State == MemberState.Evaluated))
             {
                 await Assert.That(member.ComputationTime).IsGreaterThan(0);
             }

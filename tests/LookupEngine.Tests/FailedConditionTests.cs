@@ -33,18 +33,18 @@ public sealed class FailedConditionTests
         var result = LookupComposer.Decompose(shop, options);
 
         // Assert
-        var expectedPolicy = deferEvaluation ? MemberEvaluationPolicy.Pending : MemberEvaluationPolicy.Evaluated;
+        var expectedPolicy = deferEvaluation ? MemberState.Pending : MemberState.Evaluated;
         using (Assert.Multiple())
         {
             foreach (var name in (string[])[nameof(Shop.Close), nameof(Shop.Owner)])
             {
                 var member = result.Members.Single(member => member.Name == name);
-                await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Disabled);
+                await Assert.That(member.State).IsEqualTo(MemberState.Disabled);
                 await Assert.That(member.Value.RawValue).IsTypeOf<TimeoutException>();
                 await Assert.That(member.Evaluate).Throws<InvalidOperationException>();
             }
 
-            await Assert.That(result.Members.Single(static member => member.Name == nameof(Shop.City)).EvaluationPolicy).IsEqualTo(expectedPolicy);
+            await Assert.That(result.Members.Single(static member => member.Name == nameof(Shop.City)).State).IsEqualTo(expectedPolicy);
             await Assert.That(shop.Calls).IsEqualTo(0);
         }
     }
@@ -101,7 +101,7 @@ public sealed class FailedConditionTests
         using (Assert.Multiple())
         {
             await Assert.That(members[0].Value.RawValue).IsTypeOf<TimeoutException>();
-            await Assert.That(members[0].EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Disabled);
+            await Assert.That(members[0].State).IsEqualTo(MemberState.Disabled);
             await Assert.That(members[1].Value.RawValue).IsTypeOf<TimeoutException>();
             await Assert.That(members[2].Value.RawValue).IsEqualTo("Oslo");
             await Assert.That(shop.Calls).IsEqualTo(0);

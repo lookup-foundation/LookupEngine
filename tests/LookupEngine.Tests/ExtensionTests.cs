@@ -143,15 +143,15 @@ public sealed class ExtensionTests
         var member = result.Members.Single(member => member.Name == "DeferredExtension");
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+            await Assert.That(member.State).IsEqualTo(MemberState.Deferred);
             await Assert.That(member.Value.RawValue).IsNull();
-            await Assert.That(member.Evaluator).IsNotNull();
+            await Assert.That(member.CanEvaluate).IsTrue();
         }
 
         member.Evaluate();
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
             await Assert.That(member.Value.RawValue).IsEqualTo("Computed");
             await Assert.That(member.ComputationTime).IsGreaterThanOrEqualTo(0);
         }
@@ -172,9 +172,9 @@ public sealed class ExtensionTests
         var member = result.Members.Single(member => member.Name == "VoidExtension");
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+            await Assert.That(member.State).IsEqualTo(MemberState.Deferred);
             await Assert.That(member.Value.RawValue).IsNull();
-            await Assert.That(member.Evaluator).IsNotNull();
+            await Assert.That(member.CanEvaluate).IsTrue();
             await Assert.That(invoked).IsFalse();
         }
 
@@ -182,7 +182,7 @@ public sealed class ExtensionTests
         using (Assert.Multiple())
         {
             await Assert.That(invoked).IsTrue();
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
             await Assert.That(member.Value.RawValue).IsNull();
         }
     }
@@ -209,7 +209,7 @@ public sealed class ExtensionTests
         var member = result.Members.Single(member => member.Name == "VoidContextExtension");
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+            await Assert.That(member.State).IsEqualTo(MemberState.Deferred);
             await Assert.That(observedVersion).IsEqualTo(0);
         }
 
@@ -239,8 +239,8 @@ public sealed class ExtensionTests
         using (Assert.Multiple())
         {
             await Assert.That(hiddenResult.Members.Where(member => member.Name == "DisabledExtension")).IsEmpty();
-            await Assert.That(decomposedMember.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Disabled);
-            await Assert.That(decomposedMember.Evaluator).IsNull();
+            await Assert.That(decomposedMember.State).IsEqualTo(MemberState.Disabled);
+            await Assert.That(decomposedMember.CanEvaluate).IsFalse();
             await Assert.That(decomposedMember.Value.RawValue).IsNull();
             await Assert.That(decomposedMember.Evaluate).Throws<InvalidOperationException>();
             await Assert.That(decomposedMember.Value.RawValue).IsNull();
@@ -265,8 +265,8 @@ public sealed class ExtensionTests
         using (Assert.Multiple())
         {
             await Assert.That(hiddenResult.Members.Where(member => member.Name == "UnsupportedExtension")).IsEmpty();
-            await Assert.That(decomposedMember.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Unsupported);
-            await Assert.That(decomposedMember.Evaluator).IsNull();
+            await Assert.That(decomposedMember.State).IsEqualTo(MemberState.Unsupported);
+            await Assert.That(decomposedMember.CanEvaluate).IsFalse();
         }
     }
 
@@ -290,7 +290,7 @@ public sealed class ExtensionTests
         using (Assert.Multiple())
         {
             await Assert.That(member.MemberAttributes).HasFlag(MemberAttributes.Static);
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+            await Assert.That(member.State).IsEqualTo(MemberState.Deferred);
         }
 
         member.Evaluate();
@@ -316,7 +316,7 @@ public sealed class ExtensionTests
 
         // Assert
         var member = result.Members.Single(member => member.Name == "ContextDeferred");
-        await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+        await Assert.That(member.State).IsEqualTo(MemberState.Deferred);
 
         member.Evaluate();
         await Assert.That(member.Value.RawValue).IsEqualTo(1);

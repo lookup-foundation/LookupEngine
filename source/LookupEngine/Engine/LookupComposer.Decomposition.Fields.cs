@@ -46,12 +46,12 @@ public partial class LookupComposer
 
             if (_options.DeferEvaluation)
             {
-                DecomposedMembers.Add(CreateDeferredMember(member, member.FieldType, [], handler: null, MemberEvaluationPolicy.Pending));
+                DecomposedMembers.Add(CreateDeferredMember(member, member.FieldType, [], handler: null, MemberState.Pending));
                 continue;
             }
 
-            TryEvaluate(member, handler: null, out var value);
-            DecomposedMembers.Add(CreateEvaluatedMember(value, member, [], handler: null));
+            var state = Evaluate(member, handler: null, out var value);
+            DecomposedMembers.Add(CreateEvaluatedMember(value, state, member, [], handler: null));
         }
     }
 }

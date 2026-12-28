@@ -13,6 +13,8 @@ namespace LookupEngine.Abstractions;
 [DebuggerDisplay("Name = {Name}, Value = {Value.Name}")]
 public sealed class DecomposedMember
 {
+    private MemberState _state;
+
     /// <summary>
     ///     Inheritance depth at which this member was declared, where 0 is the most derived type.
     /// </summary>
@@ -58,29 +60,40 @@ public sealed class DecomposedMember
     public long AllocatedBytes { get; set; }
 
     /// <summary>
-    ///     The evaluation state of this member.
+    ///     Gets or initializes the state of this member.
     /// </summary>
-    public MemberEvaluationPolicy EvaluationPolicy { get; set; }
+    /// <remarks><see cref="Evaluate" /> changes the state to <see cref="MemberState.Evaluated" /> or <see cref="MemberState.Failed" />.</remarks>
+    public MemberState State
+    {
+        get => _state;
+        init => _state = value;
+    }
 
     /// <summary>
-    ///     The evaluated value of this member.
+    ///     The value of this member. If <see cref="State" /> is <see cref="MemberState.Failed" />, the value is the exception.
     /// </summary>
     public required DecomposedValue Value { get; set; }
 
     /// <summary>
-    ///     Engine-provided handle that evaluates this member on demand.
-    ///     Present for pending, deferred, and evaluated members; <see langword="null" /> for disabled and unsupported members.
+    ///     Gets a value that indicates whether <see cref="Evaluate" /> can evaluate this member.
     /// </summary>
+    /// <value>
+    ///     <see langword="true" /> for a field, a property, a method, and an extension that is pending, deferred, evaluated, or failed.
+    ///     <see langword="false" /> for a disabled or unsupported member, an event, an item of a collection, a member restored from JSON, and the result of a member path that ended before its last step.
+    /// </value>
     [JsonIgnore]
-    public Action<DecomposedMember>? Evaluator { get; set; }
+    public bool CanEvaluate => Evaluator is not null;
 
     /// <summary>
-    ///     Triggers evaluation of this member through the engine, updating <see cref="Value" />, <see cref="ComputationTime" />, and <see cref="AllocatedBytes" /> in place.
-    ///     May be called to refresh the value.
+    ///     Initializes the function of the engine that evaluates this member
     /// </summary>
-    /// <exception cref="InvalidOperationException">
-    ///     The member cannot be evaluated (it is disabled or unsupported).
-    /// </exception>
+    internal Action<DecomposedMember>? Evaluator { private get; init; }
+
+    /// <summary>
+    ///     Evaluates this member and updates <see cref="Value" />, <see cref="State" />, <see cref="ComputationTime" />, and <see cref="AllocatedBytes" />.
+    /// </summary>
+    /// <remarks>Each call evaluates the member again.</remarks>
+    /// <exception cref="InvalidOperationException"><see cref="CanEvaluate" /> is <see langword="false" />.</exception>
     public void Evaluate()
     {
         if (Evaluator is null)
@@ -89,5 +102,16 @@ public sealed class DecomposedMember
         }
 
         Evaluator.Invoke(this);
+    }
+
+    /// <summary>
+    ///     Sets the result of an evaluation
+    /// </summary>
+    internal void Update(DecomposedValue value, MemberState state, double computationTime, long allocatedBytes)
+    {
+        Value = value;
+        _state = state;
+        ComputationTime = computationTime;
+        AllocatedBytes = allocatedBytes;
     }
 }

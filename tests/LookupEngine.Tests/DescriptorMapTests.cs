@@ -549,7 +549,7 @@ public sealed class DescriptorMapTests
         {
             var disposeMembers = result.Members.Where(static member => member.Name == nameof(IDisposable.Dispose)).ToList();
             await Assert.That(disposeMembers).Count().IsEqualTo(2);
-            await Assert.That(disposeMembers).All(static member => member.EvaluationPolicy == MemberEvaluationPolicy.Disabled);
+            await Assert.That(disposeMembers).All(static member => member.State == MemberState.Disabled);
 
             var extension = result.Members.Single(static member => member.Name == "Released");
             await Assert.That(extension.DeclaringTypeName).IsEqualTo(disposeMembers[0].DeclaringTypeName).Because("the base type is the first level that implements the interface");

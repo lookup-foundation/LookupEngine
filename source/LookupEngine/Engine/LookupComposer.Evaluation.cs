@@ -30,41 +30,33 @@ public partial class LookupComposer
     }
 
     /// <summary>
-    ///     Evaluate a deferred member, updating the value and metrics in place
+    ///     Evaluate a deferred member, updating the value, the state, and the metrics in place
     /// </summary>
     internal void EvaluateDeferredMember(DecomposedMember target, MemberInfo member, Func<object?>? handler)
     {
-        TryEvaluate(member, handler, out var value);
-
-        target.Value = CreateMemberValue(member, value);
-        target.ComputationTime = TimeDiagnoser.GetElapsed().TotalMilliseconds;
-        target.AllocatedBytes = MemoryDiagnoser.GetAllocatedBytes();
-        target.EvaluationPolicy = MemberEvaluationPolicy.Evaluated;
+        var state = Evaluate(member, handler, out var value);
+        target.Update(CreateMemberValue(member, value), state, TimeDiagnoser.GetElapsed().TotalMilliseconds, MemoryDiagnoser.GetAllocatedBytes());
     }
 
     /// <summary>
-    ///     Evaluate a deferred extension, updating the value and metrics in place
+    ///     Evaluate a deferred extension, updating the value, the state, and the metrics in place
     /// </summary>
     internal void EvaluateDeferredExtension(DecomposedMember target, string name, Func<object?> handler)
     {
-        TryEvaluate(handler, out var value);
-
-        target.Value = CreateRuntimeValue(name, value);
-        target.ComputationTime = TimeDiagnoser.GetElapsed().TotalMilliseconds;
-        target.AllocatedBytes = MemoryDiagnoser.GetAllocatedBytes();
-        target.EvaluationPolicy = MemberEvaluationPolicy.Evaluated;
+        var state = Evaluate(handler, out var value);
+        target.Update(CreateRuntimeValue(name, value), state, TimeDiagnoser.GetElapsed().TotalMilliseconds, MemoryDiagnoser.GetAllocatedBytes());
     }
 
     /// <summary>
     ///     Evaluate a member through its handler or by reflection
     /// </summary>
-    /// <returns><see langword="false" /> if the member threw the exception that <paramref name="value" /> contains.</returns>
-    private bool TryEvaluate(MemberInfo member, Func<object?>? handler, out object? value)
+    /// <returns><see cref="MemberState.Failed" /> if the member threw the exception that <paramref name="value" /> contains, otherwise <see cref="MemberState.Evaluated" />.</returns>
+    private MemberState Evaluate(MemberInfo member, Func<object?>? handler, out object? value)
     {
         try
         {
             value = handler is not null ? EvaluateValue(handler) : EvaluateMember(member);
-            return true;
+            return MemberState.Evaluated;
         }
         catch (TargetInvocationException exception)
         {
@@ -75,24 +67,24 @@ public partial class LookupComposer
             value = exception;
         }
 
-        return false;
+        return MemberState.Failed;
     }
 
     /// <summary>
     ///     Evaluate an extension through its handler
     /// </summary>
-    /// <returns><see langword="false" /> if the extension threw the exception that <paramref name="value" /> contains.</returns>
-    private bool TryEvaluate(Func<object?> handler, out object? value)
+    /// <returns><see cref="MemberState.Failed" /> if the extension threw the exception that <paramref name="value" /> contains, otherwise <see cref="MemberState.Evaluated" />.</returns>
+    private MemberState Evaluate(Func<object?> handler, out object? value)
     {
         try
         {
             value = EvaluateValue(handler);
-            return true;
+            return MemberState.Evaluated;
         }
         catch (Exception exception)
         {
             value = exception;
-            return false;
+            return MemberState.Failed;
         }
     }
 

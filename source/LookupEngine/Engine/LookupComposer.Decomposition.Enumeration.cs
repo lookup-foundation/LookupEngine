@@ -13,6 +13,7 @@
 // UNINTERRUPTED OR ERROR FREE.
 
 using System.Collections;
+using LookupEngine.Abstractions.Enums;
 
 // ReSharper disable once CheckNamespace
 namespace LookupEngine;
@@ -41,13 +42,13 @@ public partial class LookupComposer
                     break;
                 }
 
-                DecomposedMembers.Add(CreateEnumerableMember(CreateRuntimeValue(nameof(IEnumerable), item), index));
+                DecomposedMembers.Add(CreateEnumerableMember(CreateRuntimeValue(nameof(IEnumerable), item), index, MemberState.Evaluated));
                 index++;
             }
         }
         catch (Exception exception)
         {
-            DecomposedMembers.Add(CreateEnumerableMember(CreateRuntimeValue(nameof(IEnumerable), exception), index));
+            DecomposedMembers.Add(CreateEnumerableMember(CreateRuntimeValue(nameof(IEnumerable), exception), index, MemberState.Failed));
         }
     }
 }

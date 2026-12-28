@@ -25,9 +25,9 @@ public sealed class EvaluationOverrideTests
         var policyMember = result.Members.First(member => member.Name == nameof(OverridableObject.GetHeavy));
         using (Assert.Multiple())
         {
-            await Assert.That(overriddenMember.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(overriddenMember.State).IsEqualTo(MemberState.Evaluated);
             await Assert.That(overriddenMember.Value.RawValue).IsEqualTo("Text");
-            await Assert.That(policyMember.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+            await Assert.That(policyMember.State).IsEqualTo(MemberState.Deferred);
         }
     }
 
@@ -45,7 +45,7 @@ public sealed class EvaluationOverrideTests
         var member = result.Members.First(member => member.Name == nameof(OverridableObject.Run));
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
             await Assert.That(data.RunCount).IsEqualTo(1);
         }
     }
@@ -63,14 +63,14 @@ public sealed class EvaluationOverrideTests
         // Assert
         var deferredMember = result.Members.First(member => member.Name == nameof(OverridableObject.GetHeavy));
         var policyMember = result.Members.First(member => member.Name == nameof(OverridableObject.GetText));
-        await Assert.That(deferredMember.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+        await Assert.That(deferredMember.State).IsEqualTo(MemberState.Deferred);
 
         deferredMember.Evaluate();
         using (Assert.Multiple())
         {
-            await Assert.That(deferredMember.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(deferredMember.State).IsEqualTo(MemberState.Evaluated);
             await Assert.That(deferredMember.Value.RawValue).IsEqualTo("Heavy");
-            await Assert.That(policyMember.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(policyMember.State).IsEqualTo(MemberState.Evaluated);
         }
     }
 
@@ -86,12 +86,12 @@ public sealed class EvaluationOverrideTests
 
         // Assert
         var member = result.Members.First(member => member.Name.StartsWith(nameof(OverridableObject.WithParameter)));
-        await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+        await Assert.That(member.State).IsEqualTo(MemberState.Deferred);
 
         member.Evaluate();
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
             await Assert.That(member.Value.RawValue).IsEqualTo("Resolved");
         }
     }
@@ -110,7 +110,7 @@ public sealed class EvaluationOverrideTests
         var member = result.Members.First(member => member.Name == nameof(OverridableObject.GetHeavy));
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
             await Assert.That(member.Value.RawValue).IsEqualTo("Plain");
         }
     }
@@ -129,11 +129,11 @@ public sealed class EvaluationOverrideTests
         var member = result.Members.First(member => member.Name == nameof(OverridableObject.Delete));
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Disabled);
-            await Assert.That(member.Evaluator).IsNull();
+            await Assert.That(member.State).IsEqualTo(MemberState.Disabled);
+            await Assert.That(member.CanEvaluate).IsFalse();
             await Assert.That(member.Value.RawValue).IsNull();
             await Assert.That(member.Evaluate).Throws<InvalidOperationException>();
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Disabled);
+            await Assert.That(member.State).IsEqualTo(MemberState.Disabled);
             await Assert.That(member.Value.RawValue).IsNull();
             await Assert.That(data.DeleteCount).IsEqualTo(0);
         }
@@ -153,8 +153,8 @@ public sealed class EvaluationOverrideTests
         var member = result.Members.First(member => member.Name == nameof(OverridableObject.Run));
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
-            await Assert.That(member.Evaluator).IsNotNull();
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
+            await Assert.That(member.CanEvaluate).IsTrue();
             await Assert.That(data.RunCount).IsEqualTo(1);
         }
 
@@ -162,8 +162,8 @@ public sealed class EvaluationOverrideTests
         member.Evaluate();
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
-            await Assert.That(member.Evaluator).IsNotNull();
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
+            await Assert.That(member.CanEvaluate).IsTrue();
             await Assert.That(data.RunCount).IsEqualTo(3);
         }
     }
@@ -180,14 +180,14 @@ public sealed class EvaluationOverrideTests
 
         // Assert
         var member = result.Members.First(member => member.Name == nameof(OverridableObject.Delete));
-        await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+        await Assert.That(member.State).IsEqualTo(MemberState.Deferred);
 
         member.Evaluate();
         member.Evaluate();
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
-            await Assert.That(member.Evaluator).IsNotNull();
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
+            await Assert.That(member.CanEvaluate).IsTrue();
             await Assert.That(member.Value.RawValue).IsEqualTo("Deleted");
             await Assert.That(data.DeleteCount).IsEqualTo(2);
         }
@@ -205,7 +205,7 @@ public sealed class EvaluationOverrideTests
 
         // Assert
         var member = result.Members.First(member => member.Name.StartsWith(nameof(OverridableObject.WithParameter)));
-        await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Disabled);
+        await Assert.That(member.State).IsEqualTo(MemberState.Disabled);
     }
 
     [Test]
@@ -226,8 +226,8 @@ public sealed class EvaluationOverrideTests
         using (Assert.Multiple())
         {
             await Assert.That(hiddenResult.Members.Where(decomposedMember => decomposedMember.Name.StartsWith(nameof(OverridableObject.WithParameter)))).IsEmpty();
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Unsupported);
-            await Assert.That(member.Evaluator).IsNull();
+            await Assert.That(member.State).IsEqualTo(MemberState.Unsupported);
+            await Assert.That(member.CanEvaluate).IsFalse();
         }
     }
 
@@ -255,8 +255,8 @@ public sealed class EvaluationOverrideTests
         var evaluatedMember = members.First(item => item.Name.Contains(nameof(Int32)));
         using (Assert.Multiple())
         {
-            await Assert.That(disabledMember.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Disabled);
-            await Assert.That(evaluatedMember.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(disabledMember.State).IsEqualTo(MemberState.Disabled);
+            await Assert.That(evaluatedMember.State).IsEqualTo(MemberState.Evaluated);
             await Assert.That(evaluatedMember.Value.RawValue).IsEqualTo("By int");
         }
     }
@@ -275,7 +275,7 @@ public sealed class EvaluationOverrideTests
         var member = result.Members.First(member => member.Name == nameof(OverridablePropertyObject.Text));
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+            await Assert.That(member.State).IsEqualTo(MemberState.Deferred);
             await Assert.That(member.Value.RawValue).IsNull();
             await Assert.That(member.Value.TypeName).IsEqualTo(nameof(String));
         }
@@ -283,7 +283,7 @@ public sealed class EvaluationOverrideTests
         member.Evaluate();
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
             await Assert.That(member.Value.RawValue).IsEqualTo("Text");
         }
     }
@@ -302,14 +302,14 @@ public sealed class EvaluationOverrideTests
         var member = result.Members.First(member => member.Name == nameof(OverridablePropertyObject.Secret));
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Disabled);
+            await Assert.That(member.State).IsEqualTo(MemberState.Disabled);
             await Assert.That(member.Value.RawValue).IsNull();
             await Assert.That(data.SecretReadCount).IsEqualTo(0);
         }
 
         using (Assert.Multiple())
         {
-            await Assert.That(member.Evaluator).IsNull();
+            await Assert.That(member.CanEvaluate).IsFalse();
             await Assert.That(member.Evaluate).Throws<InvalidOperationException>();
             await Assert.That(member.Value.RawValue).IsNull();
             await Assert.That(data.SecretReadCount).IsEqualTo(0);
@@ -334,7 +334,7 @@ public sealed class EvaluationOverrideTests
 
         // Assert
         var member = result.Members.First(member => member.Name == nameof(OverridablePropertyObject.ContextResolvable));
-        await Assert.That(member.EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Deferred);
+        await Assert.That(member.State).IsEqualTo(MemberState.Deferred);
 
         member.Evaluate();
         await Assert.That(member.Value.RawValue).IsEqualTo("Context metadata");

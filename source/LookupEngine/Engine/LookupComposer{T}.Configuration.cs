@@ -43,16 +43,16 @@ public partial class LookupComposer<TContext> : IMemberConfigurator<TContext>
         }
     }
 
-    private void AddContextMemberRegistration(string name, Func<ParameterInfo[], bool>? predicate, Func<TContext, object?>? handler, MemberEvaluationPolicy? evaluationPolicy)
+    private void AddContextMemberRegistration(string name, Func<ParameterInfo[], bool>? predicate, Func<TContext, object?>? handler, MemberState? state)
     {
         var options = _options;
         var wrapped = handler is null ? null : new Func<object?>(() => handler.Invoke(options.Context));
-        AddMemberRegistration(name, predicate, wrapped, evaluationPolicy);
+        AddMemberRegistration(name, predicate, wrapped, state);
     }
 
-    private void AddContextExtensionRegistration(string name, MemberAttributes attributes, Func<TContext, object?> handler, MemberEvaluationPolicy? evaluationPolicy)
+    private void AddContextExtensionRegistration(string name, MemberAttributes attributes, Func<TContext, object?> handler, MemberState? state)
     {
         var options = _options;
-        AddExtensionRegistration(name, attributes, () => handler.Invoke(options.Context), evaluationPolicy);
+        AddExtensionRegistration(name, attributes, () => handler.Invoke(options.Context), state);
     }
 }

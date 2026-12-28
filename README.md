@@ -224,6 +224,7 @@ To check the input of a user without an exception, call `MemberPath.TryParse`.
 
 If a path ends before its last step, the result is the step at which it ended.
 The value of this step is an exception.
+The [state](#member-state) of this step is `Failed` or `Disabled`.
 The other paths return their values:
 
 | Reason                                                                    | Exception                       |
@@ -536,7 +537,7 @@ var members = LookupComposer.DecomposeMembers(data, options);
 
 foreach (var member in members)
 {
-    if (member.EvaluationPolicy == MemberEvaluationPolicy.Pending)
+    if (member.State == MemberState.Pending)
     {
         member.Evaluate();
     }
@@ -544,13 +545,6 @@ foreach (var member in members)
 ```
 
 The preceding code requests the whole list and then evaluates the members one by one.
-The state of a member tells whether the engine evaluates it without `DeferEvaluation`:
-
-| State                        | Member                                                     |
-|------------------------------|------------------------------------------------------------|
-| `Pending`                    | The engine evaluates the member without `DeferEvaluation`. |
-| `Deferred`                   | `EvaluationPolicy` or the descriptor defers the member.    |
-| `Disabled` and `Unsupported` | `DeferEvaluation` has no effect on the member.             |
 
 - A pending or a deferred member contains its declared type instead of the value.
 - The engine reads the items of a collection, up to `MaxItems`.
@@ -558,25 +552,43 @@ The state of a member tells whether the engine evaluates it without `DeferEvalua
 `Decompose` also reads the name of the object: `ObjectDescriptor` calls `ToString()`.
 The `ToString()` of a record reads its properties.
 
+### Member state
+
+`State` tells how the engine obtained the value of a member:
+
+| State         | Member                                                                           | `CanEvaluate` |
+|---------------|----------------------------------------------------------------------------------|---------------|
+| `Evaluated`   | The member returned its value.                                                   | `true`        |
+| `Failed`      | The member threw an exception. The exception is its value.                       | `true`        |
+| `Pending`     | `DeferEvaluation` lists the member. Without the option, the engine evaluates it. | `true`        |
+| `Deferred`    | `EvaluationPolicy` or the descriptor defers the member.                          | `true`        |
+| `Disabled`    | The descriptor disables the member or [fails](#failed-descriptors).              | `false`       |
+| `Unsupported` | The engine can't evaluate the member.                                            | `false`       |
+
+If a member returns an exception without throwing it, its state is `Evaluated`.
+`CanEvaluate` is also `false` for an event, an item of a collection, and a member restored from JSON.
+
 ### Force evaluation
 
-A deferred member is marked with the `EvaluationPolicy` property, and its value contains the method return type instead of the evaluation result.
 To evaluate a member on demand, for example by a user action in the UI, call `Evaluate()`.
-`Evaluate()` works for pending, deferred, and evaluated members. Each call refreshes the value.
-For a disabled or an unsupported member, `Evaluate()` throws an `InvalidOperationException`.
-The value and performance metrics are updated in place:
+The call updates the value, the state, and the performance metrics of the member:
 
 ```C#
-var data = Colors.Red;
-var decomposition = LookupComposer.Decompose(data);
-
-foreach (var member in decomposition.Members)
+foreach (var member in LookupComposer.DecomposeMembers(data))
 {
-    if (member.EvaluationPolicy == MemberEvaluationPolicy.Deferred)
+    if (member.State == MemberState.Deferred)
     {
         member.Evaluate();
     }
+
+    if (member.State == MemberState.Failed)
+    {
+        ShowError((Exception)member.Value.RawValue!);
+    }
 }
 ```
+
+Each call of `Evaluate()` evaluates the member again.
+If `CanEvaluate` is `false`, the call throws an `InvalidOperationException`.
 
 Force evaluation runs the same pipeline as the decomposition: the resolver handler or the method invocation, with redirection, type resolution and metrics.

@@ -139,34 +139,34 @@ public partial class LookupComposer : IMemberConfigurator
     /// </summary>
     private DecomposedMember DecomposeExtension(ExtensionRegistration registration)
     {
-        var (name, attributes, handler, evaluationPolicy) = registration;
+        var (name, attributes, handler, configuredState) = registration;
         if (handler is null)
         {
-            return CreateExtensionResultMember(name, attributes, evaluationPolicy);
+            return CreateExtensionResultMember(name, attributes, configuredState);
         }
 
-        if (evaluationPolicy == MemberEvaluationPolicy.Deferred)
+        if (configuredState == MemberState.Deferred)
         {
-            return CreateDeferredExtension(name, attributes, handler, MemberEvaluationPolicy.Deferred);
+            return CreateDeferredExtension(name, attributes, handler, MemberState.Deferred);
         }
 
         if (_options.DeferEvaluation)
         {
-            return CreateDeferredExtension(name, attributes, handler, MemberEvaluationPolicy.Pending);
+            return CreateDeferredExtension(name, attributes, handler, MemberState.Pending);
         }
 
-        TryEvaluate(handler, out var value);
-        return CreateExtensionMember(value, name, attributes, handler);
+        var state = Evaluate(handler, out var value);
+        return CreateExtensionMember(value, state, name, attributes, handler);
     }
 
     /// <summary>
     ///     Find the member configuration matching the member name and runtime parameters
     /// </summary>
     /// <remarks>If a <see cref="MemberResolverBuilder.When" /> condition throws, the search ends with this exception as the <paramref name="failure" />.</remarks>
-    private void FindConfiguration(string name, ParameterInfo[] parameters, out Func<object?>? handler, out MemberEvaluationPolicy? evaluationPolicy, out Exception? failure)
+    private void FindConfiguration(string name, ParameterInfo[] parameters, out Func<object?>? handler, out MemberState? configuredState, out Exception? failure)
     {
         handler = null;
-        evaluationPolicy = null;
+        configuredState = null;
         failure = null;
 
         if (!_memberRegistrations.TryGetValue(name, out var registrations))
@@ -190,12 +190,12 @@ public partial class LookupComposer : IMemberConfigurator
             }
 
             handler = registration.Handler;
-            evaluationPolicy = registration.EvaluationPolicy;
+            configuredState = registration.State;
             return;
         }
     }
 
-    private protected void AddMemberRegistration(string name, Func<ParameterInfo[], bool>? predicate, Func<object?>? handler, MemberEvaluationPolicy? evaluationPolicy)
+    private protected void AddMemberRegistration(string name, Func<ParameterInfo[], bool>? predicate, Func<object?>? handler, MemberState? state)
     {
         if (!_memberRegistrations.TryGetValue(name, out var registrations))
         {
@@ -203,17 +203,17 @@ public partial class LookupComposer : IMemberConfigurator
             _memberRegistrations[name] = registrations;
         }
 
-        registrations.Add(new MemberRegistration(predicate, handler, evaluationPolicy));
+        registrations.Add(new MemberRegistration(predicate, handler, state));
     }
 
-    private protected void AddExtensionRegistration(string name, MemberAttributes attributes, Func<object?> handler, MemberEvaluationPolicy? evaluationPolicy)
+    private protected void AddExtensionRegistration(string name, MemberAttributes attributes, Func<object?> handler, MemberState? state)
     {
-        _extensionRegistrations.Add(new ExtensionRegistration(name, attributes, handler, evaluationPolicy ?? MemberEvaluationPolicy.Evaluated));
+        _extensionRegistrations.Add(new ExtensionRegistration(name, attributes, handler, state ?? MemberState.Evaluated));
     }
 
-    private protected void AddExtensionRegistration(string name, MemberAttributes attributes, MemberEvaluationPolicy evaluationPolicy)
+    private protected void AddExtensionRegistration(string name, MemberAttributes attributes, MemberState state)
     {
-        _extensionRegistrations.Add(new ExtensionRegistration(name, attributes, Handler: null, evaluationPolicy));
+        _extensionRegistrations.Add(new ExtensionRegistration(name, attributes, Handler: null, state));
     }
 
     /// <summary>
@@ -239,15 +239,15 @@ public partial class LookupComposer : IMemberConfigurator
     /// <summary>
     ///     A descriptor-declared configuration of a member
     /// </summary>
-    private readonly struct MemberRegistration(Func<ParameterInfo[], bool>? predicate, Func<object?>? handler, MemberEvaluationPolicy? evaluationPolicy)
+    private readonly struct MemberRegistration(Func<ParameterInfo[], bool>? predicate, Func<object?>? handler, MemberState? state)
     {
         public readonly Func<ParameterInfo[], bool>? Predicate = predicate;
         public readonly Func<object?>? Handler = handler;
-        public readonly MemberEvaluationPolicy? EvaluationPolicy = evaluationPolicy;
+        public readonly MemberState? State = state;
     }
 
     /// <summary>
     ///     A descriptor-declared extension
     /// </summary>
-    private readonly record struct ExtensionRegistration(string Name, MemberAttributes Attributes, Func<object?>? Handler, MemberEvaluationPolicy EvaluationPolicy);
+    private readonly record struct ExtensionRegistration(string Name, MemberAttributes Attributes, Func<object?>? Handler, MemberState State);
 }

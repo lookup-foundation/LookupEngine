@@ -36,7 +36,7 @@ public sealed class MemberPathDecompositionTests
         using (Assert.Multiple())
         {
             await Assert.That(members.Select(static member => member.Name)).IsEquivalentTo(["Property42", "Property7", "Property99"], CollectionOrdering.Matching);
-            await Assert.That(members.All(static member => member.EvaluationPolicy == MemberEvaluationPolicy.Evaluated)).IsTrue();
+            await Assert.That(members.All(static member => member.State == MemberState.Evaluated)).IsTrue();
             await Assert.That(value.GetGetterCalls()).IsEqualTo(3);
         }
     }
@@ -104,9 +104,9 @@ public sealed class MemberPathDecompositionTests
         // Assert
         using (Assert.Multiple())
         {
-            await Assert.That(members[0].EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Disabled);
+            await Assert.That(members[0].State).IsEqualTo(MemberState.Disabled);
             await Assert.That(members[0].Value.RawValue).IsNull();
-            await Assert.That(members[1].EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Disabled);
+            await Assert.That(members[1].State).IsEqualTo(MemberState.Disabled);
             await Assert.That(members[1].Value.Name).IsEqualTo("The step 'Delete' has the state Disabled");
             await Assert.That(members[2].Value.RawValue).IsTypeOf<MissingMemberException>();
             await Assert.That(members[3].Value.RawValue).IsEqualTo("Ann");
@@ -131,7 +131,7 @@ public sealed class MemberPathDecompositionTests
         // Assert
         using (Assert.Multiple())
         {
-            await Assert.That(members[0].EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Disabled);
+            await Assert.That(members[0].State).IsEqualTo(MemberState.Disabled);
             await Assert.That(members[1].Value.Name).IsEqualTo("The step 'DisabledExtension' has the state Disabled");
         }
     }
@@ -149,7 +149,7 @@ public sealed class MemberPathDecompositionTests
         using (Assert.Multiple())
         {
             await Assert.That(connection.Calls).IsEquivalentTo([nameof(Connection.Close)]);
-            await Assert.That(members[0].EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(members[0].State).IsEqualTo(MemberState.Evaluated);
             await Assert.That(members[0].Value.RawValue).IsNull();
             await Assert.That(members[0].Value.TypeName).IsEqualTo("Void");
         }
@@ -167,7 +167,7 @@ public sealed class MemberPathDecompositionTests
         // Assert
         using (Assert.Multiple())
         {
-            await Assert.That(members[0].EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Evaluated);
+            await Assert.That(members[0].State).IsEqualTo(MemberState.Failed);
             await Assert.That(members[0].Value.RawValue).IsTypeOf<TimeoutException>();
             await Assert.That(members[1].Value.TypeName).IsEqualTo("Void");
             await Assert.That(connection.Calls).IsEquivalentTo([nameof(Connection.Abort), nameof(Connection.Close)], CollectionOrdering.Matching);
@@ -193,7 +193,7 @@ public sealed class MemberPathDecompositionTests
         using (Assert.Multiple())
         {
             await Assert.That(connection.Calls).IsEmpty();
-            await Assert.That(members[0].EvaluationPolicy).IsEqualTo(MemberEvaluationPolicy.Disabled);
+            await Assert.That(members[0].State).IsEqualTo(MemberState.Disabled);
             await Assert.That(members[0].Value.RawValue).IsNull();
         }
     }
@@ -362,7 +362,7 @@ public sealed class MemberPathDecompositionTests
         using (Assert.Multiple())
         {
             await Assert.That(members.Select(static member => member.Value.RawValue!)).IsEquivalentTo(new object[] { "Brick", "Deferred", "Ann" }, CollectionOrdering.Matching);
-            await Assert.That(members.All(static member => member.EvaluationPolicy == MemberEvaluationPolicy.Evaluated)).IsTrue();
+            await Assert.That(members.All(static member => member.State == MemberState.Evaluated)).IsTrue();
         }
     }
 

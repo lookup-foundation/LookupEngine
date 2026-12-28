@@ -45,12 +45,12 @@ public sealed class MemberInfoTests
     }
 
     [Test]
-    [Arguments(nameof(DescribedMembers.Field), MemberTypes.Field, MemberEvaluationPolicy.Evaluated)]
-    [Arguments(nameof(DescribedMembers.Changed), MemberTypes.Event, MemberEvaluationPolicy.Evaluated)]
-    [Arguments(nameof(DescribedMembers.Create), MemberTypes.Method, MemberEvaluationPolicy.Evaluated)]
-    [Arguments(nameof(DescribedMembers.DeferredMethod), MemberTypes.Method, MemberEvaluationPolicy.Deferred)]
-    [Arguments(nameof(DescribedMembers.DisabledMethod), MemberTypes.Method, MemberEvaluationPolicy.Disabled)]
-    public async Task Decompose_MemberKind_ReturnsMemberOfType(string name, MemberTypes memberType, MemberEvaluationPolicy policy)
+    [Arguments(nameof(DescribedMembers.Field), MemberTypes.Field, MemberState.Evaluated)]
+    [Arguments(nameof(DescribedMembers.Changed), MemberTypes.Event, MemberState.Evaluated)]
+    [Arguments(nameof(DescribedMembers.Create), MemberTypes.Method, MemberState.Evaluated)]
+    [Arguments(nameof(DescribedMembers.DeferredMethod), MemberTypes.Method, MemberState.Deferred)]
+    [Arguments(nameof(DescribedMembers.DisabledMethod), MemberTypes.Method, MemberState.Disabled)]
+    public async Task Decompose_MemberKind_ReturnsMemberOfType(string name, MemberTypes memberType, MemberState policy)
     {
         // Arrange
         var options = new DecomposeOptions
@@ -68,7 +68,7 @@ public sealed class MemberInfoTests
         var member = result.Members.Single(member => member.Name.StartsWith(name, StringComparison.Ordinal));
         using (Assert.Multiple())
         {
-            await Assert.That(member.EvaluationPolicy).IsEqualTo(policy);
+            await Assert.That(member.State).IsEqualTo(policy);
             await Assert.That(member.MemberInfo).IsEqualTo(typeof(DescribedMembers).GetMember(name, memberType, BindingFlags.Public | BindingFlags.Instance).Single());
         }
     }
@@ -83,7 +83,7 @@ public sealed class MemberInfoTests
         var result = LookupComposer.Decompose(new DescribedMembers(), options);
 
         // Assert
-        var member = result.Members.Single(member => member.EvaluationPolicy == MemberEvaluationPolicy.Unsupported);
+        var member = result.Members.Single(member => member.State == MemberState.Unsupported);
         var parameters = (member.MemberInfo as MethodInfo)?.GetParameters();
         await Assert.That(parameters?.Select(parameter => parameter.ParameterType)).IsEquivalentTo([typeof(int)]);
     }
