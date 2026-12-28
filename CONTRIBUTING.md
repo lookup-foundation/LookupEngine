@@ -126,27 +126,31 @@ After a run, replace the comment with the new report from `BenchmarkDotNet.Artif
 
 GitVersion computes the version from the Git history and the tags:
 
-| Commit                           | Version                                    |
-|----------------------------------|--------------------------------------------|
-| On `main`, after the tag `2.0.6` | `2.0.7`, the next patch after the last tag |
-| On `main`, with the tag `3.0.0`  | `3.0.0`                                    |
-| On another branch                | A prerelease with the name of the branch   |
+| Commit                                    | Version                                                    |
+|-------------------------------------------|------------------------------------------------------------|
+| On `main`, with the tag `3.0.0`           | `3.0.0`                                                    |
+| On `main`, with the tag `3.0.0-preview.1` | `3.0.0-preview.1`                                          |
+| On `main`, without a tag                  | A preview of the next patch, for example `3.0.1-preview.4` |
+| On another branch                         | A prerelease with the name of the branch                   |
 
 ### Updating the changelog
 
 Add a section with the version of the release to [CHANGELOG.md](CHANGELOG.md) and merge it into `main`.
 The section becomes the notes of the GitHub release.
+A preview without a section has the notes that GitHub generates from the merged pull requests.
 
 ### Setting the version
 
-Skip this step to release the next patch.
-To release another version, tag the commit on `main` and push the tag:
+Tag the commit on `main` and push the tag:
 
 ```shell
 git fetch origin
 git tag 3.0.0 origin/main
 git push origin 3.0.0
 ```
+
+To publish a preview, add the label and its number to the tag: `3.0.0-preview.1`.
+Without a tag, the workflow publishes a preview of the next patch.
 
 ### Publishing the release
 

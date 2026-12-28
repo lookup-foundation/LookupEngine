@@ -1,5 +1,5 @@
 mode: ContinuousDelivery
 branches:
   main:
-    mode: ContinuousDeployment
+    label: preview
     increment: Patch
