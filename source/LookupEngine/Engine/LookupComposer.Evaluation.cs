@@ -14,6 +14,7 @@
 
 using System.Reflection;
 using LookupEngine.Abstractions;
+using LookupEngine.Abstractions.Decomposition;
 using LookupEngine.Abstractions.Enums;
 using LookupEngine.Reflection;
 
@@ -51,13 +52,13 @@ public partial class LookupComposer
     /// <summary>
     ///     Evaluate a member through its handler or by reflection
     /// </summary>
-    /// <returns><see cref="MemberState.Failed" /> if the member threw the exception that <paramref name="value" /> contains, otherwise <see cref="MemberState.Evaluated" />.</returns>
+    /// <returns><see cref="MemberState.Failed" /> if the member threw the exception that <paramref name="value" /> contains or if the only variant failed, otherwise <see cref="MemberState.Evaluated" />.</returns>
     private MemberState Evaluate(MemberMetadata member, Func<object?>? handler, out object? value)
     {
         try
         {
             value = handler is not null ? EvaluateValue(handler) : EvaluateMember(member.MemberInfo);
-            return MemberState.Evaluated;
+            return GetState(value);
         }
         catch (TargetInvocationException exception)
         {
@@ -74,19 +75,28 @@ public partial class LookupComposer
     /// <summary>
     ///     Evaluate an extension through its handler
     /// </summary>
-    /// <returns><see cref="MemberState.Failed" /> if the extension threw the exception that <paramref name="value" /> contains, otherwise <see cref="MemberState.Evaluated" />.</returns>
+    /// <returns><see cref="MemberState.Failed" /> if the extension threw the exception that <paramref name="value" /> contains or if the only variant failed, otherwise <see cref="MemberState.Evaluated" />.</returns>
     private MemberState Evaluate(Func<object?> handler, out object? value)
     {
         try
         {
             value = EvaluateValue(handler);
-            return MemberState.Evaluated;
+            return GetState(value);
         }
         catch (Exception exception)
         {
             value = exception;
             return MemberState.Failed;
         }
+    }
+
+    /// <summary>
+    ///     Get the state of a member or an item with the evaluated value
+    /// </summary>
+    /// <returns><see cref="MemberState.Failed" /> if the value is a variant with an exception, otherwise <see cref="MemberState.Evaluated" />.</returns>
+    private static MemberState GetState(object? value)
+    {
+        return value is IVariant { Exception: not null } ? MemberState.Failed : MemberState.Evaluated;
     }
 
     /// <summary>

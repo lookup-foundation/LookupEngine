@@ -284,7 +284,7 @@ public partial class LookupComposer
             return CreateNullableValue();
         }
 
-        if (value is IVariant { Value: null })
+        if (value is IVariant { Value: null, Exception: null })
         {
             return CreateNullableValue();
         }

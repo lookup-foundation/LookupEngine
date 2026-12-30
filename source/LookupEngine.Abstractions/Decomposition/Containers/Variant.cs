@@ -46,6 +46,11 @@ internal sealed class Variant : IVariant
     public object? Value { get; }
 
     /// <summary>
+    ///     The exception that the evaluation threw
+    /// </summary>
+    public Exception? Exception { get; init; }
+
+    /// <summary>
     ///     The description of the evaluation context
     /// </summary>
     public string? Description { get; }

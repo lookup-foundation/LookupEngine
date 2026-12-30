@@ -44,7 +44,7 @@ public partial class LookupComposer
         var variant = value as IVariant;
         if (variant is not null)
         {
-            value = variant.Value ?? throw new EngineException("Nullable variant must be handled before decomposition");
+            value = variant.Exception ?? variant.Value ?? throw new EngineException("Nullable variant must be handled before decomposition");
         }
 
         valueDescriptor = DescribeValue(value);

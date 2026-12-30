@@ -103,6 +103,63 @@ public sealed class VariantsTests
     }
 
     [Test]
+    public async Task Variants_AddFunction_ReturnsItsResult()
+    {
+        // Act
+        var variants = Variants.Values<string>(1)
+            .Add(static () => "Only", "Description");
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(variants.Value).IsEqualTo("Only");
+            await Assert.That(variants.Exception).IsNull();
+            await Assert.That(variants.Description).IsEqualTo("Description");
+        }
+    }
+
+    [Test]
+    public async Task Variants_AddFunctionThatThrows_ReturnsException()
+    {
+        // Arrange
+        var exception = new InvalidOperationException();
+
+        // Act
+        var variants = Variants.Values<string>(1)
+            .Add(() => throw exception, "Description");
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(variants.Value).IsNull();
+            await Assert.That(variants.Exception).IsSameReferenceAs(exception);
+            await Assert.That(variants.Description).IsEqualTo("Description");
+        }
+    }
+
+    [Test]
+    public async Task Variants_AddFunctionWithoutResult_SkipsIt()
+    {
+        // Act
+        var variants = (IReadOnlyCollection<IVariant>)Variants.Values<List<int>>(2)
+            .Add(static () => null, "Null")
+            .Add(static () => [], "Empty");
+
+        // Assert
+        await Assert.That(variants).IsEmpty();
+    }
+
+    [Test]
+    public async Task Variants_AddNoFunction_ThrowsArgumentNull()
+    {
+        // Arrange
+        Func<string?> resolve = null!;
+
+        // Assert
+        await Assert.That(() => Variants.Values<string>(1).Add(resolve, "Description")).Throws<ArgumentNullException>();
+    }
+
+    [Test]
     public async Task Variants_SingleVariantInCollection_ReturnsSingleValue()
     {
         // Act

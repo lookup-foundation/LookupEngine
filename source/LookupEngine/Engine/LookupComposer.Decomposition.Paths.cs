@@ -342,7 +342,7 @@ public partial class LookupComposer
                 }
 
                 value ??= CreateRuntimeValue(nameof(IEnumerable), item);
-                member ??= CreateEnumerableMember(value, index, MemberState.Evaluated);
+                member ??= CreateEnumerableMember(value, index, GetState(item));
                 step.Variant = item as IVariant;
                 selectedItems.Add((step, member));
                 remainingSteps.RemoveAt(i);

@@ -1,3 +1,4 @@
+using System.Collections;
 using LookupEngine.Abstractions;
 using LookupEngine.Abstractions.Configuration;
 using LookupEngine.Abstractions.Decomposition;
@@ -83,6 +84,65 @@ public sealed class VariantsHandlerTests
         }
     }
 
+    [Test]
+    [Arguments("Failed")]
+    [Arguments("DeferredFailed")]
+    public async Task DecomposeMembers_OneVariantThrows_ReturnsOtherVariants(string name)
+    {
+        // Arrange
+        var line = new Line(1, 5);
+
+        // Act
+        var member = ReadMember(line, name);
+        var items = LookupComposer.DecomposeMembers(member.Value.RawValue, Options).Where(static item => item.DeclaringTypeName == nameof(IEnumerable)).ToArray();
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(member.State).IsEqualTo(MemberState.Evaluated);
+            await Assert.That(items.Select(static item => item.State)).IsEquivalentTo([MemberState.Evaluated, MemberState.Failed, MemberState.Evaluated], CollectionOrdering.Matching);
+            await Assert.That(items.Select(static item => item.Value.Description!)).IsEquivalentTo(["Start", "Middle", "End"], CollectionOrdering.Matching);
+            await Assert.That(items[1].Value.RawValue).IsTypeOf<ArgumentOutOfRangeException>();
+        }
+    }
+
+    [Test]
+    [Arguments("SingleFailed")]
+    [Arguments("DeferredSingleFailed")]
+    public async Task DecomposeMembers_OnlyVariantThrows_FailsMember(string name)
+    {
+        // Arrange
+        var line = new Line(1, 5);
+
+        // Act
+        var member = ReadMember(line, name);
+
+        // Assert
+        using (Assert.Multiple())
+        {
+            await Assert.That(member.State).IsEqualTo(MemberState.Failed);
+            await Assert.That(member.Value.RawValue).IsTypeOf<ArgumentOutOfRangeException>();
+            await Assert.That(member.Value.Description).IsEqualTo("Middle");
+        }
+    }
+
+    [Test]
+    [Arguments("""Failed["Start"]""", MemberState.Evaluated)]
+    [Arguments("""Failed["Middle"]""", MemberState.Failed)]
+    [Arguments("Failed[1]", MemberState.Failed)]
+    [Arguments("""SingleFailed["Middle"]""", MemberState.Failed)]
+    public async Task DecomposeMembers_PathToVariant_ReturnsStateOfVariant(string path, MemberState expectedState)
+    {
+        // Arrange
+        var line = new Line(1, 5);
+
+        // Act
+        var member = LookupComposer.DecomposeMembers(line, [MemberPath.Parse(path)], Options).Single();
+
+        // Assert
+        await Assert.That(member.State).IsEqualTo(expectedState);
+    }
+
     private static DecomposedMember ReadMember(Line line, string name)
     {
         var member = LookupComposer.DecomposeMembers(line, Options).Single(member => member.Name.StartsWith(name) && (member.Name == name || member.MemberInfo is not null));
@@ -98,7 +158,12 @@ public sealed class VariantsHandlerTests
     {
         public int GetEndPoint(int index)
         {
-            return index == 0 ? start : end;
+            return index switch
+            {
+                0 => start,
+                1 => end,
+                _ => throw new ArgumentOutOfRangeException(nameof(index))
+            };
         }
     }
 
@@ -114,6 +179,10 @@ public sealed class VariantsHandlerTests
             configuration.Extension("Single").Register(() => CreateVariants().Add(line.GetEndPoint(0), "Start"));
             configuration.Extension("EmptyCollection").Register(static () => CreateVariants());
             configuration.Extension("EmptyVariant").Register(Variants.Empty<int>);
+            configuration.Extension("Failed").Register(ResolveFailedVariant);
+            configuration.Extension("DeferredFailed").Defer(ResolveFailedVariant);
+            configuration.Extension("SingleFailed").Register(() => CreateVariants().Add(() => line.GetEndPoint(2), "Middle"));
+            configuration.Extension("DeferredSingleFailed").Defer(() => CreateVariants().Add(() => line.GetEndPoint(2), "Middle"));
             configuration.Extension("Local").Register(() =>
             {
                 var variants = CreateVariants();
@@ -128,6 +197,14 @@ public sealed class VariantsHandlerTests
             configuration.Extension("Context").Register(context => CreateVariants().Add(line.GetEndPoint(0), "Start").Add(line.GetEndPoint(context), "End"));
             configuration.Extension("ContextMethodGroup").Register(ResolveContextEndPoints);
             configuration.Extension("DeferredContext").Defer(ResolveContextEndPoints);
+        }
+
+        private IVariant ResolveFailedVariant()
+        {
+            return Variants.Values<int>(3)
+                .Add(() => line.GetEndPoint(0), "Start")
+                .Add(() => line.GetEndPoint(2), "Middle")
+                .Add(() => line.GetEndPoint(1), "End");
         }
 
         private IVariant ResolveEndPoints()

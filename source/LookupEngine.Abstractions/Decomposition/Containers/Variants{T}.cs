@@ -44,7 +44,12 @@ internal sealed class Variants<T>(int capacity) : IVariantsCollection<T>, IReadO
     /// <summary>
     ///     The value of the stored variants
     /// </summary>
-    public object Value => _items.Count == 1 ? _items[0].Value! : this;
+    public object? Value => _items.Count == 1 ? _items[0].Value : this;
+
+    /// <summary>
+    ///     The exception of the only stored variant
+    /// </summary>
+    public Exception? Exception => _items.Count == 1 ? _items[0].Exception : null;
 
     /// <summary>
     ///     The description of the evaluation context
@@ -94,5 +99,29 @@ internal sealed class Variants<T>(int capacity) : IVariantsCollection<T>, IReadO
         _items.Add(new Variant(result, description));
 
         return this;
+    }
+
+    /// <summary>
+    ///     Evaluates a value and adds it as a new variant with description
+    /// </summary>
+    /// <param name="resolve">The function that returns the value</param>
+    /// <param name="description">The description of the evaluation context</param>
+    /// <returns>The variant collection with a new value or with the exception of the evaluation</returns>
+    public IVariantsCollection<T> Add(Func<T?> resolve, string description)
+    {
+        ArgumentNullException.ThrowIfNull(resolve);
+
+        T? result;
+        try
+        {
+            result = resolve.Invoke();
+        }
+        catch (Exception exception)
+        {
+            _items.Add(new Variant(null, description) { Exception = exception });
+            return this;
+        }
+
+        return Add(result, description);
     }
 }
