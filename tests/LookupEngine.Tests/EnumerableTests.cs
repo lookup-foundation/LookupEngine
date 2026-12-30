@@ -1,4 +1,5 @@
 using System.Collections;
+using LookupEngine.Abstractions.Enums;
 using LookupEngine.Descriptors;
 using TUnit.Assertions.Enums;
 
@@ -41,6 +42,24 @@ public sealed class EnumerableTests
         var arrayMembers = result.Members.Where(member => member.Name.Contains(nameof(String))).ToList();
 
         await Assert.That(arrayMembers).Count().IsEqualTo(3);
+    }
+
+    [Test]
+    public async Task Decompose_ListWithMethods_DisablesEnumerator()
+    {
+        // Arrange
+        var options = new DecomposeOptions { IncludeUnsupported = true };
+
+        // Act
+        var result = LookupComposer.Decompose(new List<int> { 1, 2, 3 }, options);
+
+        // Assert
+        var enumerator = result.Members.Single(static member => member.Name.StartsWith(nameof(IEnumerable.GetEnumerator)));
+        using (Assert.Multiple())
+        {
+            await Assert.That(enumerator.State).IsEqualTo(MemberState.Disabled);
+            await Assert.That(result.Members.Count(static member => member.DeclaringTypeName == nameof(IEnumerable))).IsEqualTo(3);
+        }
     }
 
     [Test]
