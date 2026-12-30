@@ -17,6 +17,7 @@
 
 ## Fixes
 
+- The method `GetEnumerator` of a collection is `Disabled`. Its value was an empty list of variants.
 - The result of a collection whose enumeration fails contains its members, the items before the failure, and then the exception. `Decompose` and `DecomposeMembers` threw this exception.
 - The result contains the text of an object also if the text starts with the namespace of its type or if the type has no namespace. The result contained the type name instead of the text.
 - If `ToString()` of an object or `Message` of an exception throws, the result contains the object under its type name. `Decompose` and `DecomposeMembers` threw this exception.

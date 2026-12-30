@@ -6,7 +6,7 @@ using LookupEngine.Abstractions.Decomposition;
 namespace LookupEngine.Descriptors;
 
 /// <summary>
-///     Descriptor for any <see cref="IEnumerable" /> value. Exposes its elements as indexed members and suppresses the <c>GetEnumerator</c> method from the decomposition result.
+///     Descriptor for any <see cref="IEnumerable" /> value. Exposes its elements as indexed members and disables the <c>GetEnumerator</c> method, which returns the same elements.
 /// </summary>
 [SuppressMessage("ReSharper", "NotDisposedResourceIsReturnedByProperty")]
 public sealed class EnumerableDescriptor(IEnumerable value) : Descriptor, IDescriptorEnumerator, IDescriptorConfigurator
@@ -16,7 +16,7 @@ public sealed class EnumerableDescriptor(IEnumerable value) : Descriptor, IDescr
     /// <inheritdoc />
     public void Configure(IMemberConfigurator configuration)
     {
-        configuration.Member(nameof(IEnumerable.GetEnumerator)).Resolve(Variants.Empty<IEnumerator>);
+        configuration.Member(nameof(IEnumerable.GetEnumerator)).Disable();
     }
 
     /// <summary>
