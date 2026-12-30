@@ -366,8 +366,13 @@ public partial class LookupComposer
 
             bool HasKey(string key)
             {
+                if (item is IVariant { Description: { } description })
+                {
+                    return key == description;
+                }
+
                 value ??= CreateRuntimeValue(nameof(IEnumerable), item);
-                if (key == value.Name || key == (item as IVariant)?.Description)
+                if (key == value.Name)
                 {
                     return true;
                 }

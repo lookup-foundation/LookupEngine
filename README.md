@@ -210,6 +210,8 @@ A path consists of steps:
 
 - Names and keys are case-sensitive.
 - The name of an item is the `Value.Name` that the complete list of members shows for it.
+- A key selects a variant with a description only by this description.
+  It selects a variant without a description by the name or an alias of its value.
 - In a key, a backslash precedes each backslash and each quotation mark that encloses the key, for example `['5\' 6"']`.
 - The options that include members apply to each object on the path.
   To read an extension, set `EnableExtensions`.
