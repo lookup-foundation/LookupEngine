@@ -398,6 +398,19 @@ public sealed class ElementDescriptor(Element element) : Descriptor, IDescriptor
 }
 ```
 
+If a call can throw an exception, pass it to `Add` as a function:
+
+```c#
+var variants = Variants.Values<double>(segmentIds.Count);
+foreach (var segmentId in segmentIds)
+{
+    variants.Add(() => section.GetSegmentLength(segmentId), segmentId.ToString());
+}
+```
+
+The state of the item with the exception is `Failed`.
+The other items contain their values.
+
 `When` can filter members by its runtime parameters:
 
 ```c#

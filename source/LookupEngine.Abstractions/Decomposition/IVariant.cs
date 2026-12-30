@@ -25,6 +25,11 @@ public interface IVariant
     object? Value { get; }
 
     /// <summary>
+    ///     The exception that the evaluation threw, or <see langword="null" /> if the evaluation succeeded.
+    /// </summary>
+    Exception? Exception { get; }
+
+    /// <summary>
     ///     An optional description of the context in which this value was resolved.
     /// </summary>
     string? Description { get; }

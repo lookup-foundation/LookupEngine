@@ -13,6 +13,7 @@
 - Added `MemberPath` and the overloads of `LookupComposer.DecomposeMembers` that read only the members on the paths, for example `GetLayers()[0].Width`.
 - Added `Descriptor.Aliases`, the other names of an object. The step `["Glass"]` of a path selects an item by its name or by an alias, and a variant by its description.
 - Added `KeyValuePairDescriptor<TKey, TValue>`, the descriptor of a dictionary entry. The key of the entry is its alias: the path `Prices["one"]` selects the entry with the key `one`.
+- Added the overload of `IVariantsCollection<T>.Add` that takes a function. If the function throws an exception, only this variant is `Failed`. `IVariant.Exception` contains the exception.
 - The objects of a type share its formatted names and the list of its members. The decomposition of 1,000 objects with 20 properties takes 25 to 40% less time and allocates 32 to 43% less memory on .NET 10.
 
 ## Fixes
