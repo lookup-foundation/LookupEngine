@@ -309,6 +309,53 @@ public sealed class MemberPathDecompositionTests
     }
 
     [Test]
+    [Arguments("['Sunday']", "Monday")]
+    [Arguments("['Monday']", "Tuesday")]
+    public async Task DecomposeMembers_KeyIsNameOfOtherValue_SelectsVariantByItsDescription(string path, string expectedValue)
+    {
+        // Arrange
+        var variants = Variants.Values<string>(2).Add("Monday", "Sunday").Add("Tuesday", "Monday");
+
+        // Act
+        var members = Decompose(variants, [path]);
+
+        // Assert
+        await Assert.That(members[0].Value.RawValue).IsEqualTo(expectedValue);
+    }
+
+    [Test]
+    [Arguments("['Glass']")]
+    [Arguments("['layer-2']")]
+    public async Task DecomposeMembers_KeyIsNameOrAliasOfDescribedVariant_ReturnsMissingMemberException(string path)
+    {
+        // Arrange
+        var layers = new Building().GetLayers();
+        var variants = Variants.Values<Layer>(2).Add(layers[0], "Outside").Add(layers[1], "Inside");
+
+        // Act
+        var members = Decompose(variants, [path], BuildingOptions);
+
+        // Assert
+        await Assert.That(members[0].Value.RawValue).IsTypeOf<MissingMemberException>();
+    }
+
+    [Test]
+    [Arguments("['Glass']")]
+    [Arguments("['layer-2']")]
+    public async Task DecomposeMembers_VariantHasNoDescription_SelectsVariantByNameOrAlias(string path)
+    {
+        // Arrange
+        var layers = new Building().GetLayers();
+        var variants = Variants.Values<Layer>(2).Add(layers[0]).Add(layers[1]);
+
+        // Act
+        var members = Decompose(variants, [path], BuildingOptions);
+
+        // Assert
+        await Assert.That(members[0].Value.RawValue).IsSameReferenceAs(layers[1]);
+    }
+
+    [Test]
     [Arguments("FrontWall['Front']")]
     [Arguments("FrontExtension['Front']")]
     [Arguments("BrokenWall['Front']")]
